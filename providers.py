@@ -3886,17 +3886,17 @@ def resolve_node_exit_and_net_type(
                         cache_exit_nt = ent_nt
                         break
 
+    fallback_ing_nt = ""
     if primary_exit and not exit_code:
         if primary_exit == ip and ing_code:
             exit_code = ing_code
             if not raw_exit_isp:
                 raw_exit_isp = raw_ing_isp
         elif ("exit_asn" not in item or not str(item.get("exit_asn") or "").strip()) and ing_code:
-            # 兼容旧版 15 列 proxyip.csv 平滑升级与空 exit_asn 节点平滑继承：若原记录无有效 exit_asn 且原 asn 为非机房，将其作为出口 ASN
-            if classify_asn(ing_code, raw_ing_isp) != "datacenter":
-                exit_code = ing_code
-                if not raw_exit_isp:
-                    raw_exit_isp = raw_ing_isp
+            # 兼容旧版 15 列 proxyip.csv 平滑升级与空 exit_asn 节点平滑继承：若原记录无有效 exit_asn 且原 asn 为非机房，暂沿用入口非机房属性作归池兜底，但不伪造 exit_code 覆盖异址出口 ASN
+            ing_nt = classify_asn(ing_code, raw_ing_isp)
+            if ing_nt != "datacenter":
+                fallback_ing_nt = ing_nt
 
     if exit_code and not raw_exit_isp:
         raw_exit_isp = ASN_TO_PROVIDER.get(exit_code) or ASN_DATABASE_ASN_TO_ISP.get(exit_code) or ""
@@ -3909,6 +3909,8 @@ def resolve_node_exit_and_net_type(
     if primary_exit:
         if cache_exit_nt:
             return (cache_exit_nt != "datacenter"), cache_exit_nt, "", raw_exit_isp
+        if fallback_ing_nt:
+            return True, fallback_ing_nt, "", ""
         return False, "datacenter", "", raw_exit_isp
 
     # 2. 尚未探测出口 IP：按入口有效 ASN -> 缓存 -> 存量合法标签兜底

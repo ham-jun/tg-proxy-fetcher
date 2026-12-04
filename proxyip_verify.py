@@ -49,6 +49,7 @@ from providers import (
     format_proxyip_txt,
     save_proxyip_by_country,
     save_proxyip_json,
+    ASN_TO_PROVIDER,
     classify_asn,
     _extract_asn_code,
     resolve_node_exit_and_net_type,
@@ -56,6 +57,7 @@ from providers import (
     apply_authoritative_ip_cache,
     merge_demoted_into_scan_ips,
     load_ip_cache,
+    save_ip_cache,
     is_cloudflare_asn_or_isp,
     is_cloudflare_node,
     rescue_mislabeled_cloudflare_rows,
@@ -533,6 +535,7 @@ async def verify_proxyips(
     check_endpoint: str = "",
     check_executor: concurrent.futures.ThreadPoolExecutor | None = None,
     ip_cache: dict | None = None,
+    worker_degraded: bool = False,
 ) -> list:
     """
     并发调度对所有 ProxyIP 进行穿透鉴真：
@@ -584,6 +587,8 @@ async def verify_proxyips(
             return
 
         lock_key = f"{ip}:{port}"
+        was_verified = safe_int(row.get("delay_ms"), 0) > 0
+        fell_back_from_worker = False
         async with sem, get_keyed_lock(lock_key):
             needs_worker = _needs_external_exit_verification(row, ip_cache)
 
@@ -595,6 +600,7 @@ async def verify_proxyips(
                 )
                 if is_net_err:
                     # 外部 Worker 自身网络/限流异常，自动降级回退本地原生探针，防止误杀正常节点
+                    fell_back_from_worker = True
                     worker_fallback_cnt += 1
                     local_checked_cnt += 1
                     alive, latency, colo, reason = await probe_proxyip(
@@ -633,7 +639,11 @@ async def verify_proxyips(
                         row["net_type"] = classify_asn(exit_asn, exit_isp)
                         if not is_asn_recorded(exit_asn):
                             row["_pending_exit_asn"] = (exit_asn, exit_isp, exit_ip or exit_ipv6 or ip)
+                        if exit_ip or exit_ipv6:
+                            row["_worker_exit_cache"] = (exit_ip or exit_ipv6, exit_asn, exit_isp, p_cc, p_city)
             else:
+                if worker_degraded and needs_worker:
+                    fell_back_from_worker = True
                 local_checked_cnt += 1
                 # 本地直接 TLS 穿透 + /cdn-cgi/trace 鉴真
                 alive, latency, colo, reason = await probe_proxyip(
@@ -646,12 +656,14 @@ async def verify_proxyips(
         fc = _get_fc(row)
         if alive:
             row["fail_count"] = 0
-            row["delay_ms"] = latency
+            # 当启用了外部 Worker 但本轮因降级/限流回退到本地探针，且节点此前尚未完成过首次实测时，
+            # 保持 delay_ms=0，确保下一轮仍触发 Worker 真实出口复核，而不被误标为已完成出口验证。
+            if not (fell_back_from_worker and not was_verified):
+                row["delay_ms"] = latency
             if colo:
                 row["colo"] = colo
             pass_count += 1
         else:
-            was_verified = safe_int(row.get("delay_ms"), 0) > 0
             if reason == "invalid_row" or (reason in FATAL_FAIL_STATUSES and not was_verified):
                 row["fail_count"] = max_fails
             else:
@@ -682,6 +694,31 @@ async def verify_proxyips(
         for r in pending_asn_rows:
             e_asn, e_isp, _ = r.pop("_pending_exit_asn")
             r["net_type"] = classify_asn(e_asn, e_isp)
+
+    # 仅在 ip_cache 尚无权威 BGP 记录时补全 Worker 实测出口画像（严禁覆盖 ip-api 对 Cogent/过境 AS174 的机房纠偏）
+    for r in rows:
+        w_meta = r.pop("_worker_exit_cache", None)
+        if not w_meta:
+            continue
+        w_ip, w_asn, w_isp, w_cc, w_city = w_meta
+        if not (is_valid_ipv4(w_ip) or is_valid_ipv6(w_ip)):
+            continue
+        if resolve_authoritative_cache_asn(ip_cache, w_ip)[0]:
+            continue
+        w_code = _extract_asn_code(w_asn, w_isp)
+        if not w_code:
+            continue
+        std_isp = ASN_TO_PROVIDER.get(w_code) or w_isp
+        norm_cc = str(w_cc or "").strip().upper()
+        w_entry = {
+            "asn": w_code,
+            "isp": std_isp,
+            "net_type": classify_asn(w_code, std_isp),
+            "country": norm_cc if (len(norm_cc) == 2 and norm_cc.isalpha() and norm_cc != "UN") else "",
+        }
+        if w_city:
+            w_entry["city"] = w_city
+        ip_cache[w_ip] = w_entry
 
     sorted_reasons = sorted(reasons_counter.items(), key=lambda x: x[1], reverse=True)
     reason_summary = ", ".join(f"{k}: {v}" for k, v in sorted_reasons)
@@ -830,6 +867,7 @@ async def async_main(args):
     check_executor = None
 
     need_worker_cnt = sum(1 for r in rows if _needs_external_exit_verification(r, ip_cache))
+    worker_degraded = False
     if endpoint and need_worker_cnt == 0:
         log.info(
             "所有 %d 条存量节点均已具备完整出口画像，跳过外部端点健康探针，100%% 采用本地原生 TLS 穿透质检（0 消耗 Worker 额度）",
@@ -854,8 +892,15 @@ async def async_main(args):
                 endpoint,
             )
             endpoint = ""
+            worker_degraded = True
     else:
         log.info("未配置外部检测端点，采用本地原生 TLS 穿透质检（零外部依赖，并发: %d）", args.concurrency)
+
+    had_auth_asn_before = {
+        k: bool(resolve_authoritative_cache_asn(ip_cache, k)[0])
+        for k, v in ip_cache.items()
+        if isinstance(v, dict)
+    }
 
     try:
         rows = await verify_proxyips(
@@ -867,6 +912,7 @@ async def async_main(args):
             check_endpoint=endpoint,
             check_executor=check_executor,
             ip_cache=ip_cache,
+            worker_degraded=worker_degraded,
         )
     finally:
         if check_executor:
@@ -876,8 +922,24 @@ async def async_main(args):
     survivors_all = [r for r in rows if _get_fc(r) < args.max_fails]
     eliminated = total - len(survivors_all)
 
-    # 机房归池闭环：先过滤 Cloudflare 入口（直接抛弃、不进入 scan_ips），再将非 CF 机房移入 scan_ips.csv
-    ip_cache = load_ip_cache(filepath=_ip_cache_path())
+    # 机房归池闭环：仅落盘 fill-missing-only 新增出口缓存；非 dry-run 与磁盘合并，dry-run 保留内存快照
+    newly_filled_cache = {
+        k: v
+        for k, v in ip_cache.items()
+        if isinstance(v, dict)
+        and not had_auth_asn_before.get(k, False)
+        and resolve_authoritative_cache_asn(ip_cache, k)[0]
+    }
+    if not is_dry_run:
+        disk_cache = load_ip_cache(filepath=cache_path)
+        cache_dirty = False
+        for k, v in newly_filled_cache.items():
+            if not resolve_authoritative_cache_asn(disk_cache, k)[0]:
+                disk_cache[k] = v
+                cache_dirty = True
+        if cache_dirty:
+            save_ip_cache(disk_cache, filepath=cache_path)
+        ip_cache = disk_cache
     survivors: list[dict] = []
     demoted_dc_rows: list[dict] = []
     for r in survivors_all:

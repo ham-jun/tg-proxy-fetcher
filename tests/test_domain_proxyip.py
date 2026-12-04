@@ -2,10 +2,12 @@
 """Unit tests for file-based domain manifests (ProxyIP & CF IPs), DoH parsing, cleanup guards, and merge preservation."""
 
 import asyncio
+import csv
 import json
 import os
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -904,6 +906,10 @@ class TestDomainProxyIPAndCFIntegration(unittest.TestCase):
             "@Xiaobei09/proxyip",
         )
         self.assertEqual(
+            tg_fetch._channel_tag_for_url("https://ghfast.top/https://raw.githubusercontent.com/Xiaobei09/proxyip/main/data/valid/all.json"),
+            "@Xiaobei09/proxyip",
+        )
+        self.assertEqual(
             tg_fetch._channel_tag_for_url("https://776771.xyz/all.txt"),
             "@776771.xyz",
         )
@@ -916,13 +922,19 @@ class TestDomainProxyIPAndCFIntegration(unittest.TestCase):
             "https://zip.cm.edu.kg.cmliussss.net/all.json",
             "https://raw.githubusercontent.com/Xiaobei09/proxyip/main/data/valid/all.json",
             "https://github.cmliussss.net/raw.githubusercontent.com/Xiaobei09/proxyip/main/data/valid/all.json",
+            "https://ghfast.top/https://raw.githubusercontent.com/Xiaobei09/proxyip/main/data/valid/all.json",
+            "https://cdn.jsdelivr.net/gh/Xiaobei09/proxyip@main/data/valid/all.json",
             "https://github.cmliussss.net/raw.githubusercontent.com/Xiaobei09/proxyip/main/data/valid/all.json",
+            "https://raw.githubusercontent.com/example/proxyip/main/us.json",
+            "https://raw.githubusercontent.com/example/proxyip/main/jp.json",
         ])
-        self.assertEqual(len(grouped), 2)
+        self.assertEqual(len(grouped), 4)
         self.assertEqual(grouped[0][0], "@cmliussss_all")
         self.assertEqual(len(grouped[0][1]), 1)
         self.assertEqual(grouped[1][0], "@Xiaobei09/proxyip")
-        self.assertEqual(len(grouped[1][1]), 2)
+        self.assertEqual(len(grouped[1][1]), 4)
+        self.assertEqual(grouped[2], ("@example/proxyip", ["https://raw.githubusercontent.com/example/proxyip/main/us.json"]))
+        self.assertEqual(grouped[3], ("@example/proxyip", ["https://raw.githubusercontent.com/example/proxyip/main/jp.json"]))
 
     def test_fetch_zip_proxyips_xiaobei_high_purity_filtering_and_field_extraction(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -978,12 +990,18 @@ class TestDomainProxyIPAndCFIntegration(unittest.TestCase):
             def _fake_resolve(targets, max_chunk_size=100, persist=True, db_path="", cache_path="", **kwargs):
                 queried_targets.extend(targets)
                 disk = providers.load_ip_cache(filepath=cache_path)
+                out = {}
                 for t in targets:
                     if t in resolved_meta:
-                        disk[t] = dict(resolved_meta[t])
+                        meta_ent = dict(resolved_meta[t])
+                        if meta_ent.get("country"):
+                            providers._record_online_country(t, meta_ent["country"])
+                        if persist:
+                            disk[t] = meta_ent
+                        out[t] = (meta_ent["asn"], meta_ent["isp"])
                 if persist and cache_path:
                     providers.save_ip_cache(disk, filepath=cache_path)
-                return {t: (disk[t]["asn"], disk[t]["isp"]) for t in targets if t in disk}
+                return out
 
             def _fake_enrich(items, proxy=""):
                 enriched_asns.extend(x["asn"] for x in items)
@@ -998,8 +1016,9 @@ class TestDomainProxyIPAndCFIntegration(unittest.TestCase):
             existing_proxyips = {"42.98.74.174:443": {"ip": "42.98.74.174", "port": "443"}}
             tombstone = {"43.130.240.100:443": 9999999999}
 
-            self.assertTrue(tg_fetch._should_keep_json_proxyip_record({"ip": "1.2.3.4", "port": 443}))
-            self.assertFalse(tg_fetch._should_keep_json_proxyip_record({"ip": "1.2.3.4", "port": 443, "type": None}))
+            self.assertTrue(tg_fetch._should_keep_json_proxyip_record({"ip": "1.2.3.4", "port": 443}, source_kind="generic"))
+            self.assertTrue(tg_fetch._should_keep_json_proxyip_record({"ip": "1.2.3.4", "port": 443, "type": "proxyip"}, source_kind="generic"))
+            self.assertFalse(tg_fetch._should_keep_json_proxyip_record({"ip": "1.2.3.4", "port": 443, "type": None}, source_kind="xiaobei09"))
 
             try:
                 with patch.object(tg_fetch, "DATA_DIR", tmpdir), \
@@ -1118,6 +1137,501 @@ class TestDomainProxyIPAndCFIntegration(unittest.TestCase):
         self.assertFalse(is_p)
         self.assertEqual(eff_nt, "datacenter")
         self.assertEqual(exit_code, "AS212336")
+
+    def test_fetch_zip_proxyips_generic_json_with_type_field_not_dropped(self):
+        generic_feed = [
+            {"ip": "24.63.24.17", "port": 443, "type": "proxyip", "asn": "AS7922", "isp": "Comcast Cable Communications"},
+            {"ip": "66.51.146.14", "port": 8443, "type": "isp", "asn": "AS12129", "isp": "123.Net, Inc."},
+            {"ip": "45.33.10.2", "port": 443, "type": "https", "asn": "AS63949", "isp": "Akamai Connected Cloud"},
+        ]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ip_cache_file = os.path.join(tmpdir, "ip_cache.json")
+            with open(ip_cache_file, "w", encoding="utf-8") as f:
+                json.dump({}, f)
+            scraped_proxyips = {}
+            with patch.object(tg_fetch, "DATA_DIR", tmpdir), \
+                 patch("tg_fetch.fetch_web_page", return_value=json.dumps(generic_feed)), \
+                 patch("tg_fetch.resolve_asn_batch_online", return_value={}), \
+                 patch("tg_fetch.auto_enrich_and_save_asns", return_value=0):
+                added, _ = tg_fetch.fetch_zip_proxyips(
+                    ["https://custom-feed.example.invalid/proxyip.json"],
+                    proxy="",
+                    tombstone={},
+                    scraped_proxyips=scraped_proxyips,
+                    ip_cache={},
+                )
+            self.assertEqual(added, 2)
+            self.assertEqual(set(scraped_proxyips.keys()), {"24.63.24.17:443", "66.51.146.14:8443"})
+            self.assertNotIn("45.33.10.2:443", scraped_proxyips)
+
+    def test_fetch_zip_proxyips_cmliussss_exit_semantics_error_drop_and_no_overwrite(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ip_cache_file = os.path.join(tmpdir, "ip_cache.json")
+            with open(ip_cache_file, "w", encoding="utf-8") as f:
+                json.dump({}, f)
+
+            cm_payload = {
+                "generated_at": "2026-12-04T12:00:00Z",
+                "data": [
+                    # Broken /meta 404 item (no asn, no clientIp) -> must be dropped without online lookup
+                    {"ip": "31.56.229.229", "port": [443], "meta": {"detail": "Not Found", "_port": 443}},
+                    # Dual-hop: cached DC ingress + new non-DC exit (meta.asn is exit ASN) -> MUST be admitted
+                    {
+                        "ip": "143.42.66.91",
+                        "port": [443],
+                        "meta": {
+                            "hostname": "speed.cloudflare.com",
+                            "clientIp": "112.199.233.89",
+                            "asn": 4773,
+                            "asOrganization": "M1 Ltd",
+                            "country": "SG",
+                            "city": "Singapore",
+                            "colo": {"iata": "SIN"},
+                        },
+                    },
+                    # Dual-hop with uncached ingress & uncached non-DC exit -> ingress asn MUST stay "" (no exit->ingress pollution)
+                    {
+                        "ip": "203.0.113.10",
+                        "port": [8443],
+                        "meta": {
+                            "hostname": "speed.cloudflare.com",
+                            "clientIp": "24.63.24.17",
+                            "asn": 7922,
+                            "asOrganization": "Comcast Cable Communications, LLC",
+                            "country": "US",
+                            "city": "Boston",
+                            "colo": {"iata": "BOS"},
+                        },
+                    },
+                    # Dual-hop whose meta.asn/exit is known DC, while ingress has unrecorded ASN -> must NOT enrich ingress ASN
+                    {
+                        "ip": "45.134.48.112",
+                        "port": [443],
+                        "meta": {
+                            "hostname": "speed.cloudflare.com",
+                            "clientIp": "45.134.48.99",
+                            "asn": 63949,
+                            "asOrganization": "Akamai Connected Cloud",
+                            "country": "US",
+                            "colo": {"iata": "LAX"},
+                        },
+                    },
+                    # Single-hop where meta reports AS174 Cogent while ip_cache says DC -> must be rejected by ip_cache override
+                    {
+                        "ip": "154.62.226.66",
+                        "port": [443],
+                        "meta": {
+                            "hostname": "speed.cloudflare.com",
+                            "clientIp": "154.62.226.66",
+                            "asn": 174,
+                            "asOrganization": "Cogent Communications, LLC",
+                            "country": "ES",
+                            "colo": {"iata": "MAD"},
+                        },
+                    },
+                    # Existing verified node -> must be skipped, never overwrite verified colo/cf_location
+                    {
+                        "ip": "45.88.90.76",
+                        "port": [2053],
+                        "meta": {
+                            "hostname": "speed.cloudflare.com",
+                            "clientIp": "45.88.90.76",
+                            "asn": 7922,
+                            "asOrganization": "Comcast Cable Communications, LLC",
+                            "country": "SE",
+                            "city": "Stockholm",
+                            "colo": {"iata": "ARN"},
+                        },
+                    },
+                    # Same-run TG node already in scraped_proxyips without exit_ip -> should still backfill
+                    {
+                        "ip": "76.250.141.252",
+                        "port": [443],
+                        "meta": {
+                            "hostname": "speed.cloudflare.com",
+                            "clientIp": "2600:1700:dc30:a10::1",
+                            "asn": 7018,
+                            "asOrganization": "AT&T Enterprises, LLC",
+                            "country": "US",
+                            "city": "Pewaukee",
+                            "colo": {"iata": "STL"},
+                        },
+                    },
+                ],
+            }
+            ip_cache = {
+                "143.42.66.91": {"asn": "AS63949", "isp": "Akamai Connected Cloud", "net_type": "datacenter", "country": "SG"},
+                "45.134.48.112": {"asn": "AS499998", "isp": "Unrecorded Ingress Net", "net_type": "isp", "country": "RO"},
+                "154.62.226.66": {"asn": "AS214036", "isp": "Ultahost, Inc.", "net_type": "datacenter", "country": "ES"},
+            }
+            existing_proxyips = {
+                "45.88.90.76:2053": {
+                    "ip": "45.88.90.76",
+                    "port": "2053",
+                    "colo": "WAW",
+                    "cf_location": "欧洲 · 波兰 · Warsaw",
+                    "channel": "@otcjlq",
+                    "exit_ip": "45.88.90.76",
+                }
+            }
+            scraped_proxyips = {
+                "76.250.141.252:443": {
+                    "ip": "76.250.141.252",
+                    "port": "443",
+                    "tls": "true",
+                    "colo": "",
+                    "cf_location": "",
+                    "asn": "AS7018 AT&T Enterprises, LLC",
+                    "isp": "AT&T Enterprises, LLC",
+                    "exit_ip": "",
+                    "exit_ipv6": "",
+                    "exit_asn": "",
+                    "exit_isp": "",
+                    "channel": "@otcjlq",
+                }
+            }
+            queried_ips = []
+            enriched_asns = []
+
+            def _fake_enrich(items, proxy=""):
+                enriched_asns.extend(x["asn"] for x in items)
+                return 0
+
+            with patch.object(tg_fetch, "DATA_DIR", tmpdir), \
+                 patch("tg_fetch.fetch_web_page", return_value=json.dumps(cm_payload)), \
+                 patch("tg_fetch.resolve_asn_batch_online", side_effect=lambda targets, **kw: queried_ips.extend(targets) or {}), \
+                 patch("tg_fetch.auto_enrich_and_save_asns", side_effect=_fake_enrich):
+                added, _ = tg_fetch.fetch_zip_proxyips(
+                    ["https://zip.cm.edu.kg.cmliussss.net/all.json"],
+                    proxy="",
+                    tombstone={},
+                    scraped_proxyips=scraped_proxyips,
+                    ip_cache=ip_cache,
+                    existing_proxyips=existing_proxyips,
+                    existing_scan_ips={},
+                )
+
+            self.assertEqual(queried_ips, [])
+            self.assertNotIn("AS499998", enriched_asns)
+            self.assertEqual(added, 2)
+            self.assertNotIn("31.56.229.229:443", scraped_proxyips)
+            self.assertNotIn("154.62.226.66:443", scraped_proxyips)
+            self.assertNotIn("45.88.90.76:2053", scraped_proxyips)
+
+            dual_cached = scraped_proxyips["143.42.66.91:443"]
+            self.assertEqual(dual_cached["exit_ip"], "112.199.233.89")
+            self.assertTrue(dual_cached["asn"].startswith("AS63949"))
+            self.assertTrue(dual_cached["exit_asn"].startswith("AS4773"))
+            self.assertEqual(dual_cached["net_type"], "isp")
+
+            dual_uncached = scraped_proxyips["203.0.113.10:8443"]
+            self.assertEqual(dual_uncached["asn"], "")
+            self.assertEqual(dual_uncached["raw_asn"], "")
+            self.assertEqual(dual_uncached["exit_ip"], "24.63.24.17")
+            self.assertTrue(dual_uncached["exit_asn"].startswith("AS7922"))
+
+            backfilled = scraped_proxyips["76.250.141.252:443"]
+            self.assertEqual(backfilled["exit_ip"], "2600:1700:dc30:a10::1")
+            self.assertEqual(backfilled["exit_ipv6"], "2600:1700:dc30:a10::1")
+            self.assertEqual(backfilled["colo"], "STL")
+
+    def test_fetch_zip_proxyips_xiaobei_cross_dup_warp_ds_merge_and_cooldown_isolation(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            ip_cache_file = os.path.join(tmpdir, "ip_cache.json")
+            with open(ip_cache_file, "w", encoding="utf-8") as f:
+                json.dump({}, f)
+
+            now_ts = int(time.time())
+            feed = [
+                # Cross-duplicate WARP taint: sibling #1 (DC) has WARP exit, sibling #2 (MOB) has real_exit=None -> MUST reject
+                {"ip": "24.63.24.99", "port": 443, "type": "DC", "family": "V6", "rep": 10, "cn": False,
+                 "real_exit": {"v4": "2a09:bac5:1::99", "v6": "2a09:bac5:1::99"}},
+                {"ip": "24.63.24.99", "port": 443, "type": "MOB", "family": None, "rep": 50, "cn": True,
+                 "real_exit": None},
+                # V6-first then V4+geo duplicate consolidation -> must keep both exit_ip (v4) & exit_ipv6 & geo, plus prefer cache country
+                {"ip": "85.192.40.163", "port": 443, "type": "RES", "family": "V6", "rep": 97, "cn": True,
+                 "cc": "ALL", "exit": "DE", "real_exit": {"v4": None, "v6": "2a01:e5c0:48be::2"}},
+                {"ip": "85.192.40.163", "port": 443, "type": "RES", "family": "V4", "rep": 50, "cn": True,
+                 "cc": "NL", "exit": "DE", "real_exit": {"v4": "85.192.40.163", "v6": None, "geo": {"colo": "AMS"}}},
+                # Separate cached-DC exit with uncached public ingress -> must NOT query ingress IP online
+                {"ip": "24.63.24.40", "port": 443, "type": "RES", "family": "V4", "rep": 50, "cn": True,
+                 "exit": "US", "real_exit": {"v4": "45.33.10.2", "v6": None}},
+                # Fresh single-hop DC whose online resolution discovers DC -> must NOT leak into caller ip_cache
+                {"ip": "45.33.10.99", "port": 443, "type": "RES", "family": "V4", "rep": 50, "cn": True,
+                 "exit": "US", "real_exit": {"v4": "45.33.10.99", "v6": None}},
+                # Public IP in cooldown -> must NOT be queried again
+                {"ip": "24.63.24.77", "port": 443, "type": "RES", "family": "V4", "rep": 50, "cn": True,
+                 "exit": "US", "real_exit": {"v4": "24.63.24.77", "v6": None}},
+                # Uncached public failure (not in resolved_meta) -> must record probe_failed_at cooldown
+                {"ip": "24.63.24.88", "port": 443, "type": "RES", "family": "V4", "rep": 50, "cn": True,
+                 "exit": "US", "real_exit": {"v4": "24.63.24.88", "v6": None}},
+            ]
+            ip_cache = {
+                "45.33.10.2": {"asn": "AS63949", "isp": "Akamai Connected Cloud", "net_type": "datacenter", "country": "US"},
+                "24.63.24.77": {"asn": "", "probe_failed_at": now_ts - 60},
+            }
+            resolved_meta = {
+                "85.192.40.163": {"asn": "AS7922", "isp": "Comcast Cable Communications", "net_type": "isp", "country": "NL"},
+                "2a01:e5c0:48be::2": {"asn": "AS7922", "isp": "Comcast Cable Communications", "net_type": "isp", "country": "NL"},
+                "45.33.10.99": {"asn": "AS63949", "isp": "Akamai Connected Cloud", "net_type": "datacenter", "country": "US"},
+            }
+            queried_targets = []
+
+            def _fake_resolve(targets, max_chunk_size=100, persist=True, db_path="", cache_path="", **kwargs):
+                self.assertFalse(persist)
+                queried_targets.extend(targets)
+                out = {}
+                for t in targets:
+                    if t in resolved_meta:
+                        m = resolved_meta[t]
+                        providers._record_online_country(t, m["country"])
+                        out[t] = (m["asn"], m["isp"])
+                return out
+
+            scraped_proxyips = {}
+            with patch.object(tg_fetch, "DATA_DIR", tmpdir), \
+                 patch.object(tg_fetch, "_SESSION_FAILED_IPS", set()), \
+                 patch("tg_fetch.fetch_web_page", return_value=json.dumps(feed)), \
+                 patch("tg_fetch.resolve_asn_batch_online", side_effect=_fake_resolve), \
+                 patch("tg_fetch.auto_enrich_and_save_asns", return_value=0):
+                added, _ = tg_fetch.fetch_zip_proxyips(
+                    ["https://raw.githubusercontent.com/Xiaobei09/proxyip/main/data/valid/all.json"],
+                    proxy="",
+                    tombstone={},
+                    scraped_proxyips=scraped_proxyips,
+                    ip_cache=ip_cache,
+                )
+
+            self.assertNotIn("24.63.24.99", queried_targets)
+            self.assertNotIn("24.63.24.40", queried_targets)
+            self.assertNotIn("24.63.24.77", queried_targets)
+            self.assertIn("24.63.24.88", queried_targets)
+            self.assertEqual(added, 1)
+            self.assertEqual(set(scraped_proxyips.keys()), {"85.192.40.163:443"})
+            merged = scraped_proxyips["85.192.40.163:443"]
+            self.assertEqual(merged["exit_ip"], "85.192.40.163")
+            self.assertEqual(merged["exit_ipv6"], "2a01:e5c0:48be::2")
+            self.assertEqual(merged["colo"], "AMS")
+            self.assertEqual(merged["cf_location"], "荷兰")  # prefers ip_cache country NL over item.exit DE
+            self.assertNotIn("45.33.10.99", ip_cache)
+            self.assertIn("85.192.40.163", ip_cache)
+            self.assertIn("probe_failed_at", ip_cache.get("24.63.24.88", {}))
+
+    def test_resolve_node_exit_and_worker_no_asn_no_forged_exit_asn(self):
+        # Empty exit_asn on separate-exit non-DC ingress stays non-DC without forging ingress ASN as exit_code
+        row = {
+            "ip": "24.63.24.17",
+            "port": "443",
+            "asn": "AS7922 Comcast",
+            "isp": "Comcast",
+            "exit_ip": "198.51.100.99",
+            "exit_ipv6": "",
+            "exit_asn": "",
+            "exit_isp": "",
+            "net_type": "isp",
+        }
+        is_p, eff_nt, exit_code, exit_isp = providers.resolve_node_exit_and_net_type(row, ip_cache={})
+        self.assertTrue(is_p)
+        self.assertEqual(eff_nt, "isp")
+        self.assertEqual(exit_code, "")
+        self.assertEqual(exit_isp, "")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            p_csv = os.path.join(tmpdir, "proxyip.csv")
+            c_json = os.path.join(tmpdir, "ip_cache.json")
+            with open(c_json, "w", encoding="utf-8") as f:
+                json.dump({"2601:19b:80:841::1": {"asn": "AS7922", "isp": "Comcast", "net_type": "isp", "country": "US"}}, f)
+            with open(p_csv, "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=proxyip_verify.CSV_FIELDS)
+                w.writeheader()
+                w.writerow({
+                    "ip": "24.63.24.17", "port": "443", "tls": "true", "delay_ms": "0", "speed_kbs": "0",
+                    "colo": "LAX", "cf_location": "美国", "asn": "AS7922 Comcast", "isp": "Comcast",
+                    "fail_count": "0", "first_seen": "2026-12-04 18:00:00", "channel": "@Xiaobei09/proxyip",
+                    "net_type": "isp", "exit_ip": "2601:19b:80:841::1", "exit_ipv6": "2601:19b:80:841::1",
+                    "exit_asn": "AS7922 Comcast", "exit_isp": "Comcast",
+                })
+
+            class _Args:
+                concurrency = 4
+                max_fails = 3
+                timeout = 4.0
+                http_timeout = 3.5
+                check_endpoint = "https://worker.example.invalid/"
+                check_token = ""
+                check_concurrency = 2
+                no_notify = True
+                dry_run = False
+                diag_output = ""
+
+            def _worker_no_asn(endpoint, ip, port, timeout=7.0, token=""):
+                return True, 185, "LAX", "ok", False, {
+                    "exit_ip": "198.51.100.99", "exit_ipv6": "", "exit_asn": "", "exit_isp": "",
+                    "country": "US", "city": "Los Angeles",
+                }
+
+            with patch.object(proxyip_verify, "DATA_DIR", tmpdir), \
+                 patch.object(proxyip_verify, "PROXYIP_CSV", p_csv), \
+                 patch.object(proxyip_verify, "PROXYIP_TXT", os.path.join(tmpdir, "proxyip.txt")), \
+                 patch.object(proxyip_verify, "PROXYIP_JSON", os.path.join(tmpdir, "proxyip.json")), \
+                 patch.object(proxyip_verify, "PROXYIP_DIR", os.path.join(tmpdir, "proxyip")), \
+                 patch.object(proxyip_verify, "SCAN_CSV", os.path.join(tmpdir, "scan_ips.csv")), \
+                 patch.object(proxyip_verify, "SCAN_TXT", os.path.join(tmpdir, "scan_ips.txt")), \
+                 patch.object(proxyip_verify, "SCAN_DIR", os.path.join(tmpdir, "scan_ips")), \
+                 patch("proxyip_verify.load_tombstone", return_value={}), \
+                 patch("proxyip_verify.check_proxyip_endpoint_health", return_value=True), \
+                 patch("proxyip_verify._sync_check_proxyip_endpoint", side_effect=_worker_no_asn):
+                asyncio.run(proxyip_verify.async_main(_Args()))
+
+            with open(p_csv, "r", encoding="utf-8-sig") as f:
+                out_rows = list(csv.DictReader(f))
+            self.assertEqual(len(out_rows), 1)
+            self.assertEqual(out_rows[0]["exit_ip"], "198.51.100.99")
+            self.assertEqual(out_rows[0]["exit_asn"], "")
+            self.assertEqual(out_rows[0]["net_type"], "isp")
+            self.assertEqual(out_rows[0]["delay_ms"], "185")
+
+    def test_proxyip_verify_fallback_keeps_unverified_delay_zero_and_fill_missing_cache_guard(self):
+        # 1. Per-node is_net_err=True fallback: unverified row keeps delay_ms=0 so Worker retries next run; verified row updates latency
+        cache = {
+            "2601:19b:80:841::1": {"asn": "AS7922", "isp": "Comcast", "net_type": "isp", "country": "US"},
+            "214.0.0.1": {"asn": "AS214036", "isp": "Ultahost, Inc.", "net_type": "datacenter", "country": "ES"},
+        }
+        unverified_row = {
+            "ip": "24.63.24.17", "port": "443", "delay_ms": 0, "fail_count": 1,
+            "asn": "AS7922 Comcast", "isp": "Comcast",
+            "exit_ip": "2601:19b:80:841::1", "exit_ipv6": "2601:19b:80:841::1",
+            "exit_asn": "AS7922 Comcast", "exit_isp": "Comcast", "net_type": "isp",
+        }
+        verified_row = {
+            "ip": "24.63.24.18", "port": "443", "delay_ms": 95, "fail_count": 0,
+            "asn": "AS7922 Comcast", "isp": "Comcast",
+            "exit_ip": "", "exit_ipv6": "", "exit_asn": "", "exit_isp": "", "net_type": "isp",
+        }
+
+        async def _ok_local(ip, port, **kw):
+            return True, 140, "LAX", "ok"
+
+        with patch("proxyip_verify._sync_check_proxyip_endpoint", return_value=(False, 0, "", "worker_http_429", True, {})), \
+             patch("proxyip_verify.probe_proxyip", side_effect=_ok_local):
+            ex = proxyip_verify.get_check_executor(1)
+            asyncio.run(proxyip_verify.verify_proxyips(
+                [unverified_row, verified_row],
+                concurrency=2,
+                max_fails=3,
+                check_endpoint="https://w.invalid/",
+                check_executor=ex,
+                ip_cache=cache,
+            ))
+            proxyip_verify.shutdown_check_executor(wait=True, cancel_futures=False)
+
+        self.assertEqual(unverified_row["fail_count"], 0)
+        self.assertEqual(unverified_row["delay_ms"], 0)
+        self.assertEqual(unverified_row["colo"], "LAX")
+        self.assertTrue(proxyip_verify._needs_external_exit_verification(unverified_row, cache))
+        self.assertEqual(verified_row["delay_ms"], 140)
+
+        # 2. Pure local mode (no check_endpoint, worker_degraded=False) writes delay_ms > 0
+        local_only_row = dict(unverified_row, delay_ms=0, fail_count=0)
+        with patch("proxyip_verify.probe_proxyip", side_effect=_ok_local):
+            asyncio.run(proxyip_verify.verify_proxyips([local_only_row], concurrency=2, max_fails=3, ip_cache=cache))
+        self.assertEqual(local_only_row["delay_ms"], 140)
+
+        # 3. async_main: global health-check failure (worker_degraded=True) keeps unverified delay_ms=0,
+        #    while Worker success updates missing cache entry & NEVER overwrites authoritative AS214036 with Worker AS174
+        with tempfile.TemporaryDirectory() as tmpdir:
+            p_csv = os.path.join(tmpdir, "proxyip.csv")
+            c_json = os.path.join(tmpdir, "ip_cache.json")
+            with open(c_json, "w", encoding="utf-8") as f:
+                json.dump(cache, f)
+            with open(p_csv, "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=proxyip_verify.CSV_FIELDS)
+                w.writeheader()
+                w.writerow({
+                    "ip": "24.63.24.17", "port": "443", "tls": "true", "delay_ms": "0", "speed_kbs": "0",
+                    "colo": "", "cf_location": "美国", "asn": "AS7922 Comcast", "isp": "Comcast",
+                    "fail_count": "0", "first_seen": "2026-12-04 18:00:00", "channel": "@Xiaobei09/proxyip",
+                    "net_type": "isp", "exit_ip": "2601:19b:80:841::1", "exit_ipv6": "2601:19b:80:841::1",
+                    "exit_asn": "AS7922 Comcast", "exit_isp": "Comcast",
+                })
+
+            class _ArgsDegraded:
+                concurrency = 2
+                max_fails = 3
+                timeout = 4.0
+                http_timeout = 3.5
+                check_endpoint = "https://worker.example.invalid/"
+                check_token = ""
+                check_concurrency = 2
+                no_notify = True
+                dry_run = False
+                diag_output = ""
+
+            with patch.object(proxyip_verify, "DATA_DIR", tmpdir), \
+                 patch.object(proxyip_verify, "PROXYIP_CSV", p_csv), \
+                 patch.object(proxyip_verify, "PROXYIP_TXT", os.path.join(tmpdir, "proxyip.txt")), \
+                 patch.object(proxyip_verify, "PROXYIP_JSON", os.path.join(tmpdir, "proxyip.json")), \
+                 patch.object(proxyip_verify, "PROXYIP_DIR", os.path.join(tmpdir, "proxyip")), \
+                 patch.object(proxyip_verify, "SCAN_CSV", os.path.join(tmpdir, "scan_ips.csv")), \
+                 patch.object(proxyip_verify, "SCAN_TXT", os.path.join(tmpdir, "scan_ips.txt")), \
+                 patch.object(proxyip_verify, "SCAN_DIR", os.path.join(tmpdir, "scan_ips")), \
+                 patch("proxyip_verify.load_tombstone", return_value={}), \
+                 patch("proxyip_verify.check_proxyip_endpoint_health", return_value=False), \
+                 patch("proxyip_verify.probe_proxyip", side_effect=_ok_local):
+                asyncio.run(proxyip_verify.async_main(_ArgsDegraded()))
+
+            with open(p_csv, "r", encoding="utf-8-sig") as f:
+                degraded_rows = list(csv.DictReader(f))
+            self.assertEqual(degraded_rows[0]["delay_ms"], "0")
+            self.assertEqual(degraded_rows[0]["colo"], "LAX")
+
+            # Verify Worker fill-missing-only cache behavior & protection against AS174 overwrite
+            with open(p_csv, "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=proxyip_verify.CSV_FIELDS)
+                w.writeheader()
+                w.writerow({
+                    "ip": "64.110.100.232", "port": "8443", "tls": "true", "delay_ms": "0", "speed_kbs": "0",
+                    "colo": "", "cf_location": "", "asn": "AS7922 Comcast", "isp": "Comcast",
+                    "fail_count": "0", "first_seen": "2026-12-04 18:00:00", "channel": "@Xiaobei09/proxyip",
+                    "net_type": "isp", "exit_ip": "", "exit_ipv6": "", "exit_asn": "", "exit_isp": "",
+                })
+                w.writerow({
+                    "ip": "64.110.100.233", "port": "8443", "tls": "true", "delay_ms": "0", "speed_kbs": "0",
+                    "colo": "", "cf_location": "", "asn": "AS7922 Comcast", "isp": "Comcast",
+                    "fail_count": "0", "first_seen": "2026-12-04 18:00:00", "channel": "@Xiaobei09/proxyip",
+                    "net_type": "isp", "exit_ip": "214.0.0.1", "exit_ipv6": "", "exit_asn": "", "exit_isp": "",
+                })
+
+            def _worker_cache_test(endpoint, ip, port, timeout=7.0, token=""):
+                if ip == "64.110.100.232":
+                    return True, 110, "TPE", "ok", False, {
+                        "exit_ip": "210.70.85.61", "exit_ipv6": "", "exit_asn": "AS1659", "exit_isp": "Taiwan Academic Network",
+                        "country": "TW", "city": "Taipei",
+                    }
+                return True, 120, "MAD", "ok", False, {
+                    "exit_ip": "214.0.0.1", "exit_ipv6": "", "exit_asn": "AS174", "exit_isp": "Cogent Communications",
+                    "country": "ES", "city": "Madrid",
+                }
+
+            with patch.object(proxyip_verify, "DATA_DIR", tmpdir), \
+                 patch.object(proxyip_verify, "PROXYIP_CSV", p_csv), \
+                 patch.object(proxyip_verify, "PROXYIP_TXT", os.path.join(tmpdir, "proxyip.txt")), \
+                 patch.object(proxyip_verify, "PROXYIP_JSON", os.path.join(tmpdir, "proxyip.json")), \
+                 patch.object(proxyip_verify, "PROXYIP_DIR", os.path.join(tmpdir, "proxyip")), \
+                 patch.object(proxyip_verify, "SCAN_CSV", os.path.join(tmpdir, "scan_ips.csv")), \
+                 patch.object(proxyip_verify, "SCAN_TXT", os.path.join(tmpdir, "scan_ips.txt")), \
+                 patch.object(proxyip_verify, "SCAN_DIR", os.path.join(tmpdir, "scan_ips")), \
+                 patch("proxyip_verify.load_tombstone", return_value={}), \
+                 patch("proxyip_verify.check_proxyip_endpoint_health", return_value=True), \
+                 patch("proxyip_verify._sync_check_proxyip_endpoint", side_effect=_worker_cache_test):
+                asyncio.run(proxyip_verify.async_main(_ArgsDegraded()))
+
+            persisted = providers.load_ip_cache(filepath=c_json)
+            self.assertEqual(persisted["210.70.85.61"]["asn"], "AS1659")
+            self.assertEqual(persisted["214.0.0.1"]["asn"], "AS214036")
+            with open(p_csv, "r", encoding="utf-8-sig") as f:
+                final_p = list(csv.DictReader(f))
+            self.assertEqual([r["ip"] for r in final_p], ["64.110.100.232"])
 
 
 if __name__ == "__main__":
