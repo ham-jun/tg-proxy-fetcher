@@ -22,6 +22,28 @@
     "source": "@Xiaobei09/proxyip"
   },
   {
+    "proxy": "200.193.47.117:8443",
+    "ip": "200.193.47.117",
+    "port": 8443,
+    "tls": true,
+    "clientIp": "200.193.47.117",
+    "clientIps": [
+      "200.193.47.117"
+    ],
+    "clientIpv4": "200.193.47.117",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "BR",
+    "country_name": "巴西",
+    "country_cn": "巴西",
+    "country_emoji": "🇧🇷",
+    "asn": "8167",
+    "asOrganization": "V.tal",
+    "isp": "V.tal",
+    "net_type": "isp",
+    "source": "@danfeng2"
+  },
+  {
     "proxy": "45.229.134.144:2083",
     "ip": "45.229.134.144",
     "port": 2083,
@@ -44,9 +66,9 @@
     "source": "@Xiaobei09/proxyip"
   },
   {
-    "proxy": "45.229.134.144:2053",
+    "proxy": "45.229.134.144:2087",
     "ip": "45.229.134.144",
-    "port": 2053,
+    "port": 2087,
     "tls": true,
     "clientIp": "45.229.134.144",
     "clientIps": [
@@ -88,24 +110,24 @@
     "source": "@danfeng_chat"
   },
   {
-    "proxy": "200.193.47.117:8443",
-    "ip": "200.193.47.117",
+    "proxy": "45.229.134.144:8443",
+    "ip": "45.229.134.144",
     "port": 8443,
     "tls": true,
-    "clientIp": "200.193.47.117",
+    "clientIp": "45.229.134.144",
     "clientIps": [
-      "200.193.47.117"
+      "45.229.134.144"
     ],
-    "clientIpv4": "200.193.47.117",
+    "clientIpv4": "45.229.134.144",
     "clientIpv6": "",
     "dual_stack": false,
     "country": "BR",
     "country_name": "巴西",
     "country_cn": "巴西",
     "country_emoji": "🇧🇷",
-    "asn": "8167",
-    "asOrganization": "V.tal",
-    "isp": "V.tal",
+    "asn": "271273",
+    "asOrganization": "NET FORT Telecom",
+    "isp": "NET FORT Telecom",
     "net_type": "isp",
     "source": "@danfeng2"
   },
@@ -132,28 +154,6 @@
     "source": "@danfeng_chat"
   },
   {
-    "proxy": "45.229.134.144:2087",
-    "ip": "45.229.134.144",
-    "port": 2087,
-    "tls": true,
-    "clientIp": "45.229.134.144",
-    "clientIps": [
-      "45.229.134.144"
-    ],
-    "clientIpv4": "45.229.134.144",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "BR",
-    "country_name": "巴西",
-    "country_cn": "巴西",
-    "country_emoji": "🇧🇷",
-    "asn": "271273",
-    "asOrganization": "NET FORT Telecom",
-    "isp": "NET FORT Telecom",
-    "net_type": "isp",
-    "source": "@Xiaobei09/proxyip"
-  },
-  {
     "proxy": "201.16.130.6:443",
     "ip": "201.16.130.6",
     "port": 443,
@@ -176,9 +176,9 @@
     "source": "@danfeng2"
   },
   {
-    "proxy": "45.229.134.144:8443",
+    "proxy": "45.229.134.144:2053",
     "ip": "45.229.134.144",
-    "port": 8443,
+    "port": 2053,
     "tls": true,
     "clientIp": "45.229.134.144",
     "clientIps": [
@@ -195,6 +195,6 @@
     "asOrganization": "NET FORT Telecom",
     "isp": "NET FORT Telecom",
     "net_type": "isp",
-    "source": "@danfeng2"
+    "source": "@Xiaobei09/proxyip"
   }
 ]

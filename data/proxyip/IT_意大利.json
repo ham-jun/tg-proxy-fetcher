@@ -42,5 +42,27 @@
     "isp": "Stellantis Auto SAS",
     "net_type": "business",
     "source": "@Xiaobei09/proxyip"
+  },
+  {
+    "proxy": "91.148.229.96:443",
+    "ip": "91.148.229.96",
+    "port": 443,
+    "tls": true,
+    "clientIp": "181.215.38.28",
+    "clientIps": [
+      "181.215.38.28"
+    ],
+    "clientIpv4": "181.215.38.28",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "IT",
+    "country_name": "意大利",
+    "country_cn": "意大利",
+    "country_emoji": "🇮🇹",
+    "asn": "3356",
+    "asOrganization": "Private Customer",
+    "isp": "Private Customer",
+    "net_type": "isp",
+    "source": "@Xiaobei09/proxyip"
   }
 ]

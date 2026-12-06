@@ -44,6 +44,28 @@
     "source": "@Xiaobei09/proxyip"
   },
   {
+    "proxy": "212.112.125.254:443",
+    "ip": "212.112.125.254",
+    "port": 443,
+    "tls": true,
+    "clientIp": "212.112.125.254",
+    "clientIps": [
+      "212.112.125.254"
+    ],
+    "clientIpv4": "212.112.125.254",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "KG",
+    "country_name": "吉尔吉斯斯坦",
+    "country_cn": "吉尔吉斯斯坦",
+    "country_emoji": "🇰🇬",
+    "asn": "12764",
+    "asOrganization": "AKNET Ltd.",
+    "isp": "AKNET Ltd.",
+    "net_type": "isp",
+    "source": "@Xiaobei09/proxyip"
+  },
+  {
     "proxy": "213.145.150.38:443",
     "ip": "213.145.150.38",
     "port": 443,
