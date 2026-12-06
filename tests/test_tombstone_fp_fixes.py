@@ -186,6 +186,305 @@ class TestCfVerifyTransientErrors(unittest.IsolatedAsyncioTestCase):
         self.assertIn("验证通过 1 条, 验证失败 4 条", logs_text)
         self.assertNotIn("tls_error", logs_text)
 
+    async def test_enrich_scan_ips_exits_respects_authoritative_ip_cache_and_blocks_spurious_promotion(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            proxyip_csv = os.path.join(tmpdir, "proxyip.csv")
+            proxyip_txt = os.path.join(tmpdir, "proxyip.txt")
+            proxyip_dir = os.path.join(tmpdir, "proxyip")
+            proxyip_json = os.path.join(tmpdir, "proxyip.json")
+            cache_path = os.path.join(tmpdir, "ip_cache.json")
+            stats_path = os.path.join(tmpdir, ".fetch_stats.json")
+
+            providers.save_ip_cache(
+                {
+                    "23.141.204.18": {
+                        "asn": "AS16276",
+                        "isp": "OVH SAS",
+                        "net_type": "datacenter",
+                        "country": "FR",
+                        "city": "Paris",
+                    }
+                },
+                filepath=cache_path,
+            )
+            with open(stats_path, "w", encoding="utf-8") as f:
+                json.dump({"proxyip_promoted": 0, "proxyip_survivors": 10, "proxyip_pass": 10}, f)
+
+            survivors = [
+                {
+                    "ip": "198.51.100.10",
+                    "port": "443",
+                    "tls": "true",
+                    "delay_ms": 100,
+                    "speed_kbs": "",
+                    "colo": "",
+                    "cf_location": "",
+                    "asn": "AS132203 Tencent Cloud",
+                    "isp": "Tencent Cloud",
+                    "fail_count": 0,
+                    "first_seen": "2026-12-06 08:00:00",
+                    "channel": "@test",
+                    "exit_ip": "",
+                    "exit_asn": "",
+                    "exit_isp": "",
+                    "exit_location": "",
+                },
+                {
+                    "ip": "198.51.100.11",
+                    "port": "443",
+                    "tls": "true",
+                    "delay_ms": 120,
+                    "speed_kbs": "",
+                    "colo": "",
+                    "cf_location": "",
+                    "asn": "AS132203 Tencent Cloud",
+                    "isp": "Tencent Cloud",
+                    "fail_count": 0,
+                    "first_seen": "2026-12-06 08:00:00",
+                    "channel": "@test",
+                    "exit_ip": "",
+                    "exit_asn": "",
+                    "exit_isp": "",
+                    "exit_location": "",
+                },
+            ]
+
+            def _fake_probe_api(ip, port, endpoint="", timeout=6.0, token=""):
+                if ip == "198.51.100.10":
+                    return {
+                        "success": True,
+                        "exit_ip": "23.141.204.18",
+                        "exit_ipv6": "",
+                        "exit_asn": "AS174",
+                        "exit_isp": "Cogent",
+                        "colo": "FRA",
+                        "country": "US",
+                        "city": "New York",
+                        "delay_ms": 95,
+                    }
+                return {
+                    "success": True,
+                    "exit_ip": "2a09:bac5::1",
+                    "exit_ipv6": "2a09:bac5::1",
+                    "exit_asn": "",
+                    "exit_isp": "",
+                    "colo": "SIN",
+                    "country": "",
+                    "city": "",
+                    "delay_ms": 110,
+                }
+
+            with patch.object(cf_verify, "DATA_DIR", tmpdir), \
+                 patch.object(cf_verify, "PROXYIP_CSV", proxyip_csv), \
+                 patch.object(cf_verify, "PROXYIP_TXT", proxyip_txt), \
+                 patch.object(cf_verify, "PROXYIP_DIR", proxyip_dir), \
+                 patch.object(cf_verify, "PROXYIP_JSON", proxyip_json), \
+                 patch.object(proxyip_verify, "DATA_DIR", tmpdir), \
+                 patch("proxyip_verify.load_tombstone", return_value={}), \
+                 patch("cf_verify.auto_enrich_and_save_asns", return_value=0), \
+                 patch("cf_verify.check_proxyip_endpoint_health", return_value=True), \
+                 patch("cf_verify.probe_check_proxyip_api", side_effect=_fake_probe_api):
+                enriched = await cf_verify.enrich_scan_ips_exits(
+                    survivors,
+                    check_endpoint="https://cp.example",
+                    check_concurrency=2,
+                    dry_run=False,
+                    check_token="tok",
+                )
+
+            self.assertEqual(enriched, 2)
+            self.assertEqual(len(survivors), 2)
+            self.assertFalse(os.path.exists(proxyip_csv))
+            with open(stats_path, "r", encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["proxyip_promoted"], 0)
+
+            self.assertIn("AS16276", survivors[0]["exit_asn"])
+            self.assertEqual(survivors[0]["exit_isp"], "OVH SAS")
+            self.assertEqual(survivors[0]["exit_location"], "Paris · FR")
+            self.assertIn("AS13335", survivors[1]["exit_asn"])
+
+            reloaded_cache = providers.load_ip_cache(filepath=cache_path)
+            self.assertEqual(reloaded_cache["23.141.204.18"]["asn"], "AS16276")
+
+    async def test_enrich_scan_ips_exits_persists_new_exit_ip_cache_fill_missing_only_and_promotes_isp(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            proxyip_csv = os.path.join(tmpdir, "proxyip.csv")
+            proxyip_txt = os.path.join(tmpdir, "proxyip.txt")
+            proxyip_dir = os.path.join(tmpdir, "proxyip")
+            proxyip_json = os.path.join(tmpdir, "proxyip.json")
+            cache_path = os.path.join(tmpdir, "ip_cache.json")
+
+            providers.save_ip_cache(
+                {
+                    "43.167.196.145": {
+                        "asn": "AS132203",
+                        "isp": "Tencent Cloud",
+                        "net_type": "datacenter",
+                        "country": "JP",
+                    }
+                },
+                filepath=cache_path,
+            )
+
+            def _make_survivors():
+                return [
+                    {
+                        "ip": "43.167.196.145",
+                        "port": "443",
+                        "tls": "true",
+                        "delay_ms": 120,
+                        "speed_kbs": "",
+                        "colo": "NRT",
+                        "cf_location": "Tokyo · JP",
+                        "asn": "AS132203 Tencent Cloud",
+                        "isp": "Tencent Cloud",
+                        "fail_count": 0,
+                        "first_seen": "2026-12-06 08:00:00",
+                        "channel": "@test",
+                        "exit_ip": "",
+                        "exit_asn": "",
+                        "exit_isp": "",
+                        "exit_location": "",
+                    },
+                    {
+                        "ip": "43.167.196.146",
+                        "port": "443",
+                        "tls": "true",
+                        "delay_ms": 150,
+                        "speed_kbs": "",
+                        "colo": "LHR",
+                        "cf_location": "",
+                        "asn": "AS132203 Tencent Cloud",
+                        "isp": "Tencent Cloud",
+                        "fail_count": 0,
+                        "first_seen": "2026-12-06 08:00:00",
+                        "channel": "@test",
+                        "exit_ip": "",
+                        "exit_asn": "",
+                        "exit_isp": "",
+                        "exit_location": "",
+                    },
+                ]
+
+            def _fake_probe_api(ip, port, endpoint="", timeout=6.0, token=""):
+                if ip == "43.167.196.145":
+                    return {
+                        "success": True,
+                        "exit_ip": "240d:c000:f06f::1",
+                        "exit_ipv6": "240d:c000:f06f::1",
+                        "exit_asn": "AS132203",
+                        "exit_isp": "Tencent Cloud",
+                        "colo": "NRT",
+                        "country": "JP",
+                        "city": "Tokyo",
+                        "delay_ms": 110,
+                    }
+                return {
+                    "success": True,
+                    "exit_ip": "203.0.113.88",
+                    "exit_ipv6": "",
+                    "exit_asn": "AS4766",
+                    "exit_isp": "Korea Telecom",
+                    "colo": "LHR",
+                    "country": "uk",
+                    "city": "London",
+                    "delay_ms": 140,
+                }
+
+            dry_survivors = _make_survivors()
+            live_survivors = _make_survivors()
+
+            with patch.object(cf_verify, "DATA_DIR", tmpdir), \
+                 patch.object(cf_verify, "PROXYIP_CSV", proxyip_csv), \
+                 patch.object(cf_verify, "PROXYIP_TXT", proxyip_txt), \
+                 patch.object(cf_verify, "PROXYIP_DIR", proxyip_dir), \
+                 patch.object(cf_verify, "PROXYIP_JSON", proxyip_json), \
+                 patch.object(proxyip_verify, "DATA_DIR", tmpdir), \
+                 patch("proxyip_verify.load_tombstone", return_value={}), \
+                 patch("cf_verify.auto_enrich_and_save_asns", return_value=0), \
+                 patch("cf_verify.check_proxyip_endpoint_health", return_value=True), \
+                 patch("cf_verify.probe_check_proxyip_api", side_effect=_fake_probe_api):
+                dry_enriched = await cf_verify.enrich_scan_ips_exits(
+                    dry_survivors,
+                    check_endpoint="https://cp.example",
+                    check_concurrency=2,
+                    dry_run=True,
+                    check_token="tok",
+                )
+                cache_after_dry = providers.load_ip_cache(filepath=cache_path)
+                self.assertEqual(dry_enriched, 2)
+                self.assertEqual(set(cache_after_dry.keys()), {"43.167.196.145"})
+                self.assertFalse(os.path.exists(proxyip_csv))
+
+                live_enriched = await cf_verify.enrich_scan_ips_exits(
+                    live_survivors,
+                    check_endpoint="https://cp.example",
+                    check_concurrency=2,
+                    dry_run=False,
+                    check_token="tok",
+                )
+
+            self.assertEqual(live_enriched, 2)
+            cache_after_live = providers.load_ip_cache(filepath=cache_path)
+            self.assertEqual(cache_after_live["43.167.196.145"]["asn"], "AS132203")
+            self.assertEqual(cache_after_live["240d:c000:f06f::1"], {
+                "asn": "AS132203",
+                "isp": "Tencent Cloud",
+                "net_type": "datacenter",
+                "country": "JP",
+                "city": "Tokyo",
+            })
+            self.assertEqual(cache_after_live["203.0.113.88"], {
+                "asn": "AS4766",
+                "isp": "Korea Telecom",
+                "net_type": "isp",
+                "country": "GB",
+                "city": "London",
+            })
+
+            self.assertEqual([r["ip"] for r in live_survivors], ["43.167.196.145"])
+            self.assertEqual(live_survivors[0]["exit_ip"], "240d:c000:f06f::1")
+
+            with open(proxyip_csv, "r", encoding="utf-8-sig") as f:
+                promo_rows = list(csv.DictReader(f))
+            self.assertEqual(len(promo_rows), 1)
+            self.assertEqual(promo_rows[0]["ip"], "43.167.196.146")
+            self.assertEqual(promo_rows[0]["net_type"], "isp")
+            self.assertEqual(promo_rows[0]["exit_ip"], "203.0.113.88")
+            self.assertIn("AS4766", promo_rows[0]["exit_asn"])
+
+    async def test_enrich_scan_ips_exits_runs_health_check_off_event_loop(self):
+        ticks = 0
+        done = asyncio.Event()
+
+        def _blocking_health(endpoint, timeout=5.0, token=""):
+            time.sleep(0.08)
+            return False
+
+        async def _ticker():
+            nonlocal ticks
+            while not done.is_set():
+                ticks += 1
+                await asyncio.sleep(0.01)
+
+        survivors = [{"ip": "43.167.196.145", "port": "443", "fail_count": 0, "exit_ip": ""}]
+        with patch("cf_verify.check_proxyip_endpoint_health", side_effect=_blocking_health):
+            ticker_task = asyncio.create_task(_ticker())
+            try:
+                res = await cf_verify.enrich_scan_ips_exits(
+                    survivors,
+                    check_endpoint="https://cp.example",
+                    check_concurrency=2,
+                    dry_run=True,
+                    check_token="tok",
+                )
+            finally:
+                done.set()
+                await ticker_task
+
+        self.assertEqual(res, 0)
+        self.assertGreaterEqual(ticks, 2)
+
 
 class TestProxyIpVerifyTransientErrors(unittest.IsolatedAsyncioTestCase):
     async def test_probe_proxyip_classifies_tls_eof_and_oserror_separately(self):

@@ -40,7 +40,10 @@ from providers import (
     send_tg_message,
     normalize_timestamp,
     load_ip_cache,
+    save_ip_cache,
     ASN_TO_PROVIDER,
+    ASN_DATABASE_ASN_TO_ISP,
+    resolve_authoritative_cache_asn,
     get_keyed_lock,
     TG_BOT_TOKEN,
     TG_CHAT_ID,
@@ -78,6 +81,7 @@ from providers import (
     resolve_node_exit_and_net_type,
     apply_authoritative_ip_cache,
     inspect_csv_state,
+    is_cloudflare_ip,
     is_cloudflare_asn_or_isp,
     is_cloudflare_node,
     rescue_mislabeled_cloudflare_rows,
@@ -848,7 +852,7 @@ async def enrich_scan_ips_exits(
         log.info("[扫描优选] 存活节点中无缺失 exit_ip 的候选，无需调用外部鉴真")
         return 0
 
-    if not check_proxyip_endpoint_health(endpoint, timeout=5.0, token=token):
+    if not await asyncio.to_thread(check_proxyip_endpoint_health, endpoint, 5.0, token):
         log.warning("[扫描优选] Check ProxyIP 外部端点健康探针失败，安全熔断跳过出口画像补全")
         return 0
 
@@ -866,6 +870,7 @@ async def enrich_scan_ips_exits(
         thread_name_prefix="cf_scan_enrich",
     )
     promoted_proxyips = []
+    newly_filled_cache: dict[str, dict] = {}
     enriched_count = 0
     now_bjt = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
 
@@ -931,19 +936,63 @@ async def enrich_scan_ips_exits(
             if unrec_map:
                 auto_enrich_and_save_asns(list(unrec_map.values()))
 
-            promo_ip_cache = load_ip_cache(filepath=_ip_cache_path()) if probed_records else {}
+            promo_ip_cache = load_ip_cache(filepath=_ip_cache_path())
             for row, res in probed_records:
                 ip = (row.get("ip") or "").strip()
                 port = safe_int(row.get("port"), 0)
-                exit_asn = _extract_asn_code(res.get("exit_asn"), res.get("exit_isp")) or ""
-                exit_isp = str(res.get("exit_isp") or "").strip()
-                exit_nt = classify_asn(exit_asn, exit_isp) if exit_asn else (res.get("net_type") or "datacenter")
-                if exit_nt in ("isp", "business", "education", "government"):
-                    apply_authoritative_ip_cache(row, ip, promo_ip_cache)
+                apply_authoritative_ip_cache(row, ip, promo_ip_cache)
+                is_p, exit_nt, eff_exit_code, eff_exit_isp = resolve_node_exit_and_net_type(row, promo_ip_cache)
+                if eff_exit_code:
+                    row["exit_asn"] = format_asn_isp(eff_exit_code, eff_exit_isp)
+                    if eff_exit_isp:
+                        row["exit_isp"] = eff_exit_isp
+
+                cand_exits = extract_ips([row.get("exit_ip"), row.get("exit_ipv6")])
+                v4_exits = [cip for cip in cand_exits if is_valid_ipv4(cip)]
+                v6_exits = [cip for cip in cand_exits if is_valid_ipv6(cip)]
+                primary_ex = v4_exits[0] if v4_exits else (v6_exits[0] if v6_exits else "")
+                if primary_ex:
+                    cal_ex_loc = resolve_exit_geo_calibration(row.get("exit_location", ""), primary_ex, promo_ip_cache)
+                    if cal_ex_loc:
+                        row["exit_location"] = cal_ex_loc
+
+                # 仅在 ip_cache 尚无权威 BGP 记录时补全 Worker 实测出口画像（严禁覆盖已有权威纠偏）
+                w_ip = str(res.get("exit_ip") or "").strip()
+                if (
+                    (is_valid_ipv4(w_ip) or is_valid_ipv6(w_ip))
+                    and not resolve_authoritative_cache_asn(promo_ip_cache, w_ip)[0]
+                    and w_ip not in newly_filled_cache
+                ):
+                    w_code = _extract_asn_code(res.get("exit_asn"), res.get("exit_isp")) or ""
+                    w_isp = str(res.get("exit_isp") or "").strip()
+                    if w_code and (not is_cloudflare_ip(w_ip) or is_cloudflare_asn_or_isp(w_code, w_isp)):
+                        std_isp = ASN_TO_PROVIDER.get(w_code) or ASN_DATABASE_ASN_TO_ISP.get(w_code) or w_isp
+                        raw_cc = str(res.get("country") or "").strip()
+                        norm_cc = (get_country_code(raw_cc) or raw_cc).strip().upper()
+                        w_city = str(res.get("city") or "").strip()
+                        w_entry = {
+                            "asn": w_code,
+                            "isp": std_isp,
+                            "net_type": classify_asn(w_code, std_isp),
+                            "country": norm_cc if (len(norm_cc) == 2 and norm_cc.isalpha() and norm_cc != "UN") else "",
+                        }
+                        if w_city:
+                            w_entry["city"] = w_city
+                        newly_filled_cache[w_ip] = w_entry
+
+                if (
+                    not is_cloudflare_node(row, promo_ip_cache)
+                    and is_p
+                    and exit_nt in ("isp", "business", "education", "government")
+                ):
                     ing_code = _extract_asn_code(row.get("asn"), row.get("isp"))
                     ing_isp = str(row.get("isp") or "").strip()
-                    eff_ing_asn = format_asn_isp(ing_code or exit_asn, ing_isp or exit_isp)
-                    eff_exit_asn = format_asn_isp(exit_asn, exit_isp) if exit_asn else ""
+                    eff_ing_asn = format_asn_isp(ing_code or eff_exit_code, ing_isp or eff_exit_isp)
+                    eff_exit_asn = format_asn_isp(eff_exit_code, eff_exit_isp) if eff_exit_code else ""
+                    promo_loc = row.get("exit_location") or row.get("cf_location", "")
+                    cal_promo_loc = resolve_exit_geo_calibration(promo_loc, primary_ex or ip, promo_ip_cache)
+                    if cal_promo_loc:
+                        promo_loc = cal_promo_loc
                     promoted_proxyips.append({
                         "ip": ip,
                         "port": str(port),
@@ -951,9 +1000,9 @@ async def enrich_scan_ips_exits(
                         "delay_ms": safe_int(row.get("delay_ms"), 0),
                         "speed_kbs": str(row.get("speed_kbs") or ""),
                         "colo": res.get("colo") or row.get("colo", ""),
-                        "cf_location": row.get("exit_location") or row.get("cf_location", ""),
+                        "cf_location": promo_loc,
                         "asn": eff_ing_asn,
-                        "isp": ing_isp or exit_isp,
+                        "isp": ing_isp or eff_exit_isp,
                         "first_seen": row.get("first_seen") or now_bjt,
                         "channel": row.get("channel") or "@scan_ips_promoted",
                         "fail_count": 0,
@@ -961,7 +1010,7 @@ async def enrich_scan_ips_exits(
                         "exit_ip": res.get("exit_ip", ""),
                         "exit_ipv6": res.get("exit_ipv6", ""),
                         "exit_asn": eff_exit_asn,
-                        "exit_isp": exit_isp,
+                        "exit_isp": eff_exit_isp,
                         "exit_location": row.get("exit_location", ""),
                     })
     finally:
@@ -972,6 +1021,20 @@ async def enrich_scan_ips_exits(
         len(candidates),
         enriched_count,
     )
+
+    if newly_filled_cache and not dry_run:
+        try:
+            cache_path = _ip_cache_path()
+            disk_cache = load_ip_cache(filepath=cache_path)
+            cache_dirty = False
+            for k, v in newly_filled_cache.items():
+                if not resolve_authoritative_cache_asn(disk_cache, k)[0]:
+                    disk_cache[k] = v
+                    cache_dirty = True
+            if cache_dirty:
+                save_ip_cache(disk_cache, filepath=cache_path)
+        except Exception as e:
+            log.warning("持久化扫描优选出口缓存失败: %s", e)
 
     # 若有新晋升或更新出口画像的 ProxyIP，自动合并写入 data/proxyip.csv，并从当前 scan_ips 存活池中移出
     if promoted_proxyips and not dry_run:
