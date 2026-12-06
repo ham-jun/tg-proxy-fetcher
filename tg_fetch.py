@@ -1349,7 +1349,7 @@ def fetch_proxifly_https_proxies(
     """
     拉取外部 Proxifly 单协议 HTTPS 代理源 (proxies/protocols/https/data.json)。
     采用多镜像并发竞速机制 (Concurrent Racing)。
-    基于本地 tombstone (死节点) 进行前置离线拦截，不预设机房硬拦截以允许通过 Worker 真实穿透探测出口画像，来源打标为 'proxifly'。
+    基于本地 tombstone (死节点) 进行前置离线拦截，不预设机房硬拦截以允许通过质检穿透探测真实出口画像，来源打标为 'proxifly'。
     """
     if not urls:
         return 0

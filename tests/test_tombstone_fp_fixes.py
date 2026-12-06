@@ -13,6 +13,7 @@ import threading
 import time
 import unittest
 import urllib.error
+import zlib
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -236,6 +237,111 @@ class TestProxyIpVerifyTransientErrors(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(by_ip["198.51.100.4"]["fail_count"], 1)
         self.assertEqual(by_ip["198.51.100.5"]["fail_count"], 3)
 
+    def test_probe_check_proxyip_api_classifies_worker_failure_reasons(self):
+        cases = [
+            ("tcp connect timeout after 4000ms", None, "worker_tcp_timeout"),
+            ("tls handshake timeout after 4000ms", None, "worker_tls_timeout"),
+            ("http read timeout after 4000ms", None, "worker_http_timeout"),
+            ("证书与 speed.cloudflare.com 不匹配（证书 SAN/CN: example.com）", None, "worker_tls_error"),
+            ("unexpected status: 403 body: forbidden", 403, "worker_status_403"),
+            ("empty response", None, "worker_empty_response"),
+            ("probe json missing exit ip", 200, "worker_invalid_resp"),
+            ("some unknown worker error", None, "worker_probe_failed"),
+        ]
+
+        class _FakeResp:
+            def __init__(self, body_bytes: bytes):
+                self.status = 200
+                self.headers = {"Content-Type": "application/json"}
+                self._body = body_bytes
+
+            def read(self) -> bytes:
+                return self._body
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc, tb):
+                return False
+
+        for err_msg, sc, expected_reason in cases:
+            v4_probe = {"ok": False, "error": err_msg}
+            if sc is not None:
+                v4_probe["status_code"] = sc
+            payload = json.dumps({
+                "success": False,
+                "probe_results": {"ipv4": v4_probe},
+            }).encode("utf-8")
+            with patch("providers.urllib.request.urlopen", return_value=_FakeResp(payload)):
+                res = providers.probe_check_proxyip_api("1.2.3.4", 443, endpoint="https://cp.example", token="tok")
+            self.assertFalse(res["success"])
+            self.assertFalse(res["network_error"])
+            self.assertEqual(res["reason"], expected_reason, msg=f"case={err_msg}")
+            self.assertNotIn(res["reason"], proxyip_verify.FATAL_FAIL_STATUSES)
+
+    async def test_proxyip_worker_queue_uses_check_sem_without_blocking_local_and_passes_check_token(self):
+        target_bucket = zlib.crc32(b"203.0.113.1:443") & 8191
+        l_ip, l_port = None, None
+        for i in range(1, 50000):
+            cand_ip = f"198.51.100.{1 + (i % 250)}"
+            cand_port = 1000 + i
+            cand_key = f"{cand_ip}:{cand_port}"
+            if (zlib.crc32(cand_key.encode("utf-8")) & 8191) == target_bucket and cand_key != "203.0.113.1:443":
+                l_ip, l_port = cand_ip, cand_port
+                break
+        self.assertIsNotNone(l_ip)
+
+        rows = [
+            {"ip": "203.0.113.99", "port": "443", "fail_count": 0, "delay_ms": "0"},
+            {"ip": "203.0.113.1", "port": "443", "fail_count": 0, "delay_ms": "0"},
+            {"ip": l_ip, "port": str(l_port), "fail_count": 0, "delay_ms": "50", "exit_ip": l_ip, "exit_asn": "AS7922 Comcast"},
+        ]
+        ip_cache = {
+            l_ip: {"asn": "AS7922", "isp": "Comcast", "net_type": "isp", "country": "US"},
+        }
+        recorded_tokens: list[str] = []
+        t_start: float | None = None
+        local_done_elapsed: float | None = None
+
+        def _fake_sync_worker(endpoint, ip, port, timeout=7.0, token=""):
+            recorded_tokens.append(token)
+            time.sleep(0.25)
+            return True, 120, "LAX", "ok", False, {
+                "exit_ip": ip, "exit_ipv6": "", "exit_asn": "AS7922", "exit_isp": "Comcast", "country": "US", "city": "Los Angeles",
+            }
+
+        async def _fast_local(ip, port, connect_timeout=4.0, http_timeout=3.5):
+            nonlocal local_done_elapsed
+            await asyncio.sleep(0.01)
+            if t_start is not None:
+                local_done_elapsed = time.monotonic() - t_start
+            return True, 10, "SJC", "ok"
+
+        proxyip_verify.shutdown_check_executor(wait=True)
+        try:
+            with patch("proxyip_verify.random.shuffle", lambda x: None), \
+                 patch("proxyip_verify._sync_check_proxyip_endpoint", side_effect=_fake_sync_worker), \
+                 patch("proxyip_verify.probe_proxyip", side_effect=_fast_local), \
+                 patch("proxyip_verify.is_asn_recorded", return_value=True):
+                t_start = time.monotonic()
+                await proxyip_verify.verify_proxyips(
+                    rows,
+                    concurrency=4,
+                    max_fails=3,
+                    check_endpoint="https://cp.example",
+                    ip_cache=ip_cache,
+                    check_token="cli-tok-123",
+                    check_concurrency=1,
+                )
+                total_elapsed = time.monotonic() - t_start
+        finally:
+            proxyip_verify.shutdown_check_executor(wait=True)
+
+        self.assertIsNotNone(local_done_elapsed)
+        self.assertLess(local_done_elapsed, 0.20)
+        self.assertGreaterEqual(total_elapsed, 0.45)
+        self.assertEqual(recorded_tokens, ["cli-tok-123", "cli-tok-123"])
+
 
 class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCase):
     def test_classify_socket_error_and_http_defaults(self):
@@ -304,7 +410,7 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
             self.assertEqual(res["fail_count"], 0)
             self.assertEqual(res["egress_ip"], "198.51.100.77")
 
-    async def test_proxifly_https_worker_failure_falls_back_to_local_probe_and_keeps_worker_unreachable_on_net_err(self):
+    async def test_proxifly_https_bypasses_worker_and_uses_local_probe(self):
         sem = asyncio.Semaphore(4)
         row = {
             "proto": "https",
@@ -314,26 +420,51 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
             "fail_count": 1,
         }
 
-        # 1. Worker 失败（如 TLS 兼容差异）但本地 probe_https 穿透成功 -> 救回并归零 fail_count
-        with patch("proxies_verify.check_proxy_exit_cf_worker", return_value={"success": False, "error": "https_worker_fail"}), \
+        # 1. proxifly HTTPS 即使配置了 cf_check_endpoint 也直接走本地 probe_https，不消耗 Worker 槽位
+        with patch("proxies_verify.check_proxy_exit_cf_worker") as mock_cf_worker, \
              patch("proxies_verify.probe_https", return_value=(True, 210, "alive", "NRT", "JP", "198.51.100.88")):
             res_ok = await proxies_verify.probe_single(row.copy(), sem, cf_check_endpoint="https://worker.example")
+            mock_cf_worker.assert_not_called()
             self.assertTrue(res_ok["is_alive"])
             self.assertEqual(res_ok["fail_count"], 0)
+            self.assertEqual(res_ok["colo"], "NRT")
             self.assertEqual(res_ok["egress_ip"], "198.51.100.88")
 
-        # 2. Worker 网络错误 + 本地软超时 -> 保留 worker_unreachable 且不扣除现有 fail_count
-        with patch("proxies_verify.check_proxy_exit_cf_worker", return_value={"success": False, "network_error": True, "error": "HTTP 524"}), \
-             patch("proxies_verify.probe_https", return_value=(False, 0, "timeout", "", "", "")):
+        # 2. proxifly HTTPS 本地端口拒绝 -> 按致命硬故障淘汰，同样不触发 Worker
+        with patch("proxies_verify.check_proxy_exit_cf_worker") as mock_cf_worker, \
+             patch("proxies_verify.probe_https", return_value=(False, 0, "conn_err", "", "", "")):
+            res_dead = await proxies_verify.probe_single(
+                row.copy(), sem, cf_check_endpoint="https://worker.example", max_fails=3
+            )
+            mock_cf_worker.assert_not_called()
+            self.assertFalse(res_dead["is_alive"])
+            self.assertEqual(res_dead["status"], "conn_err")
+            self.assertEqual(res_dead["fail_count"], 3)
+
+    async def test_sstp_worker_failure_fallback_keeps_worker_unreachable_on_net_err_and_evicts_conn_err(self):
+        sem = asyncio.Semaphore(4)
+        row = {
+            "proto": "sstp",
+            "host": "203.0.113.31",
+            "port": 443,
+            "source": "vpngate",
+            "fail_count": 1,
+        }
+
+        # 1. Worker 网络错误 + 本地软超时 -> 保留 worker_unreachable 且不扣除现有 fail_count
+        with patch("proxies_verify.check_sstp_exit_cf_worker", return_value={"success": False, "network_error": True, "error": "HTTP 524"}), \
+             patch("proxies_verify.probe_sstp", return_value=(False, 0, "timeout", "", "", "")):
             res_unreach = await proxies_verify.probe_single(row.copy(), sem, cf_check_endpoint="https://worker.example")
             self.assertFalse(res_unreach["is_alive"])
             self.assertEqual(res_unreach["status"], "worker_unreachable")
             self.assertEqual(res_unreach["fail_count"], 1)
 
-        # 3. Worker 失败且本地证实端口拒绝 -> 按致命硬故障淘汰
-        with patch("proxies_verify.check_proxy_exit_cf_worker", return_value={"success": False, "error": "https_worker_fail"}), \
-             patch("proxies_verify.probe_https", return_value=(False, 0, "conn_err", "", "", "")):
-            res_dead = await proxies_verify.probe_single(row.copy(), sem, cf_check_endpoint="https://worker.example", max_fails=3)
+        # 2. Worker 失败且本地证实端口拒绝 -> 按致命硬故障淘汰
+        with patch("proxies_verify.check_sstp_exit_cf_worker", return_value={"success": False, "error": "sstp_worker_fail"}), \
+             patch("proxies_verify.probe_sstp", return_value=(False, 0, "conn_err", "", "", "")):
+            res_dead = await proxies_verify.probe_single(
+                row.copy(), sem, cf_check_endpoint="https://worker.example", max_fails=3
+            )
             self.assertFalse(res_dead["is_alive"])
             self.assertEqual(res_dead["status"], "conn_err")
             self.assertEqual(res_dead["fail_count"], 3)
@@ -377,6 +508,65 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
             alive, _, status, _, _, _ = await proxies_verify.probe_https("203.0.113.40", 8443, None, None)
             self.assertFalse(alive)
             self.assertEqual(status, "http_connect_no_colo")
+
+    async def test_probe_https_requires_both_colo_and_valid_egress_ip(self):
+        class _FakeTransport:
+            def get_protocol(self):
+                return object()
+
+        class _Stage2Writer(_FakeWriter):
+            def __init__(self):
+                super().__init__()
+                self.transport = _FakeTransport()
+
+        class _FakeLoop:
+            async def start_tls(self, transport, protocol, sslcontext=None, server_hostname=None):
+                return transport
+
+        stage1_payload = []
+        stage2_payload = []
+
+        async def _connect_seq(host, port, **kwargs):
+            _connect_seq.calls += 1
+            if _connect_seq.calls == 1:
+                return _FakeReader(stage1_payload), _FakeWriter()
+            return _FakeReader(stage2_payload), _Stage2Writer()
+
+        # Case 1: Stage 1 和 Stage 2 均仅有 colo= 而缺少 ip= -> 严禁放行，判定 http_connect_no_colo
+        _connect_seq.calls = 0
+        stage1_payload = [b"HTTP/1.1 200 OK\r\n\r\ncolo=SJC\nwarp=off\n"]
+        stage2_payload = [b"HTTP/1.1 200 Connection established\r\n\r\n", b"HTTP/1.1 200 OK\r\n\r\ncolo=SJC\nwarp=off\n"]
+        with patch("proxies_verify.asyncio.open_connection", side_effect=_connect_seq), \
+             patch("proxies_verify.asyncio.get_running_loop", return_value=_FakeLoop()):
+            alive, _, status, _, _, _ = await proxies_verify.probe_https("203.0.113.40", 8443, None, None)
+            self.assertFalse(alive)
+            self.assertEqual(status, "http_connect_no_colo")
+
+        # Case 2: Stage 2 仅有 ip= 而缺少 colo= -> 同样判定 http_connect_no_colo
+        _connect_seq.calls = 0
+        stage1_payload = [b"HTTP/1.1 405 Method Not Allowed\r\n\r\n"]
+        stage2_payload = [b"HTTP/1.1 200 Connection established\r\n\r\n", b"HTTP/1.1 200 OK\r\n\r\nip=198.51.100.88\nwarp=off\n"]
+        with patch("proxies_verify.asyncio.open_connection", side_effect=_connect_seq), \
+             patch("proxies_verify.asyncio.get_running_loop", return_value=_FakeLoop()):
+            alive, _, status, _, _, _ = await proxies_verify.probe_https("203.0.113.40", 8443, None, None)
+            self.assertFalse(alive)
+            self.assertEqual(status, "http_connect_no_colo")
+
+        # Case 3: Stage 2 同时具备合法 ip= 与 colo= -> 通过并返回真实属性
+        _connect_seq.calls = 0
+        stage1_payload = [b"HTTP/1.1 405 Method Not Allowed\r\n\r\n"]
+        stage2_payload = [
+            b"HTTP/1.1 200 Connection established\r\n\r\n",
+            b"HTTP/1.1 200 OK\r\n\r\nip=198.51.100.88\ncolo=SJC\nloc=US\nwarp=off\n",
+        ]
+        with patch("proxies_verify.asyncio.open_connection", side_effect=_connect_seq), \
+             patch("proxies_verify.asyncio.get_running_loop", return_value=_FakeLoop()):
+            alive, _, status, colo, country, egress_ip = await proxies_verify.probe_https("203.0.113.40", 8443, None, None)
+            self.assertTrue(alive)
+            self.assertEqual(status, "alive")
+            self.assertEqual(colo, "SJC")
+            self.assertEqual(country, "US")
+            self.assertEqual(egress_ip, "198.51.100.88")
 
     async def test_async_main_proxifly_fallback_enforces_datacenter_exclusion_without_tombstone(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -440,21 +630,26 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
                 no_notify=True,
             )
 
-            with patch.object(proxies_verify, "DATA_DIR", tmpdir), \
-                 patch.object(proxies_verify, "PROXIES_CSV", pr_csv), \
-                 patch.object(proxies_verify, "PROXIES_TXT", pr_txt), \
-                 patch.object(proxies_verify, "PROXIES_DIR", pr_dir), \
-                 patch("proxies_verify.check_cf_worker_health", return_value=True), \
-                 patch("proxies_verify.check_proxy_exit_cf_worker", return_value={"success": False, "error": "Worker TLS error"}), \
-                 patch("proxies_verify.probe_https", side_effect=_fake_probe_https), \
-                 patch("proxies_verify.load_ip_cache", return_value=shared_cache), \
-                 patch("proxies_verify.save_ip_cache"), \
-                 patch("proxies_verify.prune_ip_cache", return_value=0), \
-                 patch("proxies_verify.load_tombstone", return_value={}), \
-                 patch("proxies_verify.record_tombstone", side_effect=_fake_record), \
-                 patch("proxies_verify.auto_enrich_and_save_asns", return_value=0), \
-                 patch("proxies_verify.resolve_asn_batch_online_async", return_value={}):
-                await proxies_verify.async_main(args)
+            proxies_verify.shutdown_cf_check_executor(wait=True)
+            try:
+                with patch.object(proxies_verify, "DATA_DIR", tmpdir), \
+                     patch.object(proxies_verify, "PROXIES_CSV", pr_csv), \
+                     patch.object(proxies_verify, "PROXIES_TXT", pr_txt), \
+                     patch.object(proxies_verify, "PROXIES_DIR", pr_dir), \
+                     patch("proxies_verify.check_cf_worker_health", return_value=True), \
+                     patch("proxies_verify.check_proxy_exit_cf_worker") as mock_cf_worker, \
+                     patch("proxies_verify.probe_https", side_effect=_fake_probe_https), \
+                     patch("proxies_verify.load_ip_cache", return_value=shared_cache), \
+                     patch("proxies_verify.save_ip_cache"), \
+                     patch("proxies_verify.prune_ip_cache", return_value=0), \
+                     patch("proxies_verify.load_tombstone", return_value={}), \
+                     patch("proxies_verify.record_tombstone", side_effect=_fake_record), \
+                     patch("proxies_verify.auto_enrich_and_save_asns", return_value=0), \
+                     patch("proxies_verify.resolve_asn_batch_online_async", return_value={}):
+                    await proxies_verify.async_main(args)
+                mock_cf_worker.assert_not_called()
+            finally:
+                proxies_verify.shutdown_cf_check_executor(wait=True)
 
             with open(pr_csv, "r", encoding="utf-8-sig") as f:
                 saved_hosts = [r["host"] for r in csv.DictReader(f)]
@@ -544,6 +739,63 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
             self.assertIn("AS7922", final_cache["198.51.100.99"]["asn"])
             self.assertEqual(final_cache["198.51.100.99"]["net_type"], "isp")
 
+    async def test_enrich_proxies_metadata_skips_host_lookup_for_external_datacenter_but_keeps_warp_isp_and_channel(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_path = os.path.join(tmpdir, "ip_cache.json")
+            with open(cache_path, "w", encoding="utf-8") as f:
+                json.dump({}, f)
+
+            survivors = [
+                # 1. proxifly 外部机房多跳：出口在 Pass A 确认为 datacenter 且非 WARP -> Pass B 跳过 203.0.113.10
+                {"proto": "https", "host": "203.0.113.10", "egress_ip": "198.51.100.10", "source": "proxifly"},
+                # 2. proxifly 外部住宅多跳：出口在 Pass A 为 isp -> Pass B 仍补查入口 203.0.113.20
+                {"proto": "https", "host": "203.0.113.20", "egress_ip": "198.51.100.20", "source": "proxifly"},
+                # 3. proxifly CF WARP 出口多跳：出口为 AS13335 WARP -> Pass B 补查入口 203.0.113.30 并救回真实 AS7922 isp
+                {"proto": "https", "host": "203.0.113.30", "egress_ip": "104.28.1.1", "source": "proxifly"},
+                # 4. @user 频道白名单机房多跳：允许机房留存，Pass B 仍补查入口 203.0.113.40
+                {"proto": "https", "host": "203.0.113.40", "egress_ip": "198.51.100.10", "source": "@user"},
+            ]
+
+            ip_profiles = {
+                "198.51.100.10": ("AS16509", "Amazon.com, Inc.", "datacenter", "US"),
+                "198.51.100.20": ("AS7922", "Comcast Cable", "isp", "US"),
+                "104.28.1.1": ("AS13335", "Cloudflare, Inc.", "datacenter", "US"),
+                "203.0.113.10": ("AS16509", "Amazon.com, Inc.", "datacenter", "US"),
+                "203.0.113.20": ("AS16509", "Amazon.com, Inc.", "datacenter", "US"),
+                "203.0.113.30": ("AS7922", "Comcast Cable", "isp", "US"),
+                "203.0.113.40": ("AS16509", "Amazon.com, Inc.", "datacenter", "US"),
+            }
+            queried_targets = []
+
+            async def _fake_batch_resolve(targets, cache_path="", **kwargs):
+                queried_targets.extend(sorted(targets))
+                with open(cache_path, "r", encoding="utf-8") as f:
+                    cur = json.load(f)
+                out = {}
+                for t in targets:
+                    if t in ip_profiles:
+                        asn, isp, nt, cc = ip_profiles[t]
+                        cur[t] = {"asn": asn, "isp": isp, "net_type": nt, "country": cc}
+                        out[t] = (asn, isp)
+                with open(cache_path, "w", encoding="utf-8") as f:
+                    json.dump(cur, f)
+                return out
+
+            with patch("proxies_verify.resolve_asn_batch_online_async", side_effect=_fake_batch_resolve), \
+                 patch("proxies_verify.auto_enrich_and_save_asns", return_value=0):
+                net_stats = await proxies_verify.enrich_proxies_metadata(survivors, cache_path=cache_path)
+
+            self.assertNotIn("203.0.113.10", queried_targets)
+            self.assertIn("203.0.113.20", queried_targets)
+            self.assertIn("203.0.113.30", queried_targets)
+            self.assertIn("203.0.113.40", queried_targets)
+            self.assertEqual(survivors[0]["net_type"], "datacenter")
+            self.assertEqual(survivors[1]["net_type"], "isp")
+            self.assertIn("AS7922", survivors[2]["asn"])
+            self.assertEqual(survivors[2]["net_type"], "isp")
+            self.assertEqual(survivors[3]["net_type"], "datacenter")
+            self.assertEqual(net_stats, {"datacenter": 2, "isp": 2})
+
     def test_sync_cf_check_extracts_cf_error_1102_and_classify_cf_worker_error(self):
         http_500 = urllib.error.HTTPError(
             url="https://worker.example/check",
@@ -595,7 +847,7 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
                 # Worker sstp：1 正常 Worker 存活，1 Worker Error 1102 走本地回退救活
                 {"url": "sstp://203.0.113.3:443", "proto": "sstp", "host": "203.0.113.3", "port": "443", "fail_count": "0", "delay_ms": "0", "source": "vpngate"},
                 {"url": "sstp://203.0.113.4:443", "proto": "sstp", "host": "203.0.113.4", "port": "443", "fail_count": "0", "delay_ms": "0", "source": "vpngate"},
-                # Worker proxifly https：1 直接机房拦截，1 正常住宅留存
+                # 本地 proxifly https：1 机房剔除，1 正常住宅留存
                 {"url": "https://203.0.113.5:443", "proto": "https", "host": "203.0.113.5", "port": "443", "fail_count": "0", "delay_ms": "0", "source": "proxifly"},
                 {"url": "https://203.0.113.6:443", "proto": "https", "host": "203.0.113.6", "port": "443", "fail_count": "0", "delay_ms": "0", "source": "proxifly"},
             ]
@@ -621,18 +873,10 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
                     return True, 50, "alive", "SJC", "US", "203.0.113.1"
                 return False, 0, "conn_err", "", "", ""
 
-            async def _fake_cf_worker(endpoint, proxy_url, timeout=18.0, executor=None, token=""):
-                if "203.0.113.5" in proxy_url:
-                    return {
-                        "success": True,
-                        "responseTime": 300,
-                        "exit": {"ip": "203.0.113.5", "country_code": "US", "asn": {"asn": "AS16509", "name": "Amazon.com, Inc."}},
-                    }
-                return {
-                    "success": True,
-                    "responseTime": 450,
-                    "exit": {"ip": "203.0.113.6", "country_code": "US", "asn": {"asn": "AS7922", "name": "Comcast Cable"}},
-                }
+            async def _fake_probe_https(host, port, user, pwd, connect_timeout=7.0, http_timeout=2.5, max_latency_ms=0):
+                if host == "203.0.113.5":
+                    return True, 120, "alive", "IAD", "US", "203.0.113.5"
+                return True, 90, "alive", "SJC", "US", "203.0.113.6"
 
             async def _fake_cf_sstp(endpoint, host, port, user=None, pwd=None, timeout=18.0, executor=None, token=""):
                 if host == "203.0.113.3":
@@ -661,26 +905,32 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
                 no_notify=True,
             )
 
-            with patch.object(proxies_verify, "DATA_DIR", tmpdir), \
-                 patch.object(proxies_verify, "PROXIES_CSV", pr_csv), \
-                 patch.object(proxies_verify, "PROXIES_TXT", pr_txt), \
-                 patch.object(proxies_verify, "PROXIES_DIR", pr_dir), \
-                 patch("proxies_verify.check_cf_worker_health", return_value=True), \
-                 patch("proxies_verify.probe_socks5", side_effect=_fake_socks5), \
-                 patch("proxies_verify.check_proxy_exit_cf_worker", side_effect=_fake_cf_worker), \
-                 patch("proxies_verify.check_sstp_exit_cf_worker", side_effect=_fake_cf_sstp), \
-                 patch("proxies_verify.probe_sstp", side_effect=_fake_probe_sstp), \
-                 patch("proxies_verify.prune_ip_cache", return_value=0), \
-                 patch("proxies_verify.load_tombstone", return_value={}), \
-                 patch("proxies_verify.record_tombstone", return_value=1), \
-                 patch("proxies_verify.auto_enrich_and_save_asns", return_value=0), \
-                 patch("proxies_verify.resolve_asn_batch_online_async", return_value={}):
-                with self.assertLogs(proxies_verify.log, level="INFO") as cm:
-                    await proxies_verify.async_main(args)
+            proxies_verify.shutdown_cf_check_executor(wait=True)
+            try:
+                with patch.object(proxies_verify, "DATA_DIR", tmpdir), \
+                     patch.object(proxies_verify, "PROXIES_CSV", pr_csv), \
+                     patch.object(proxies_verify, "PROXIES_TXT", pr_txt), \
+                     patch.object(proxies_verify, "PROXIES_DIR", pr_dir), \
+                     patch("proxies_verify.check_cf_worker_health", return_value=True), \
+                     patch("proxies_verify.probe_socks5", side_effect=_fake_socks5), \
+                     patch("proxies_verify.probe_https", side_effect=_fake_probe_https), \
+                     patch("proxies_verify.check_proxy_exit_cf_worker") as mock_cf_worker, \
+                     patch("proxies_verify.check_sstp_exit_cf_worker", side_effect=_fake_cf_sstp), \
+                     patch("proxies_verify.probe_sstp", side_effect=_fake_probe_sstp), \
+                     patch("proxies_verify.prune_ip_cache", return_value=0), \
+                     patch("proxies_verify.load_tombstone", return_value={}), \
+                     patch("proxies_verify.record_tombstone", return_value=1), \
+                     patch("proxies_verify.auto_enrich_and_save_asns", return_value=0), \
+                     patch("proxies_verify.resolve_asn_batch_online_async", return_value={}):
+                    with self.assertLogs(proxies_verify.log, level="INFO") as cm:
+                        await proxies_verify.async_main(args)
+                mock_cf_worker.assert_not_called()
+            finally:
+                proxies_verify.shutdown_cf_check_executor(wait=True)
 
             logs_text = "\n".join(cm.output)
-            self.assertIn("[通道耗时统计] 本地直连: 2 条完成于", logs_text)
-            self.assertIn("Worker 通道: 4 条完成于", logs_text)
+            self.assertIn("[通道耗时统计] 本地直连: 4 条完成于", logs_text)
+            self.assertIn("Worker 通道: 2 条完成于", logs_text)
             self.assertIn("本地回退 1 条 (回退存活 1 条 [network_error触发 1])", logs_text)
             self.assertIn("http_500_cf_1102=1", logs_text)
             self.assertIn("[Worker 耗时分布]", logs_text)
@@ -785,9 +1035,9 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
                 json.dump({}, f)
 
             rows = [
-                # Worker 返回无 ASN 的纯公网 exit.ip（模拟 trace 兜底）：应由二阶段在线反查补全，住宅放行、机房拦截
-                {"url": "https://73.0.0.10:443", "proto": "https", "host": "73.0.0.10", "port": "443", "fail_count": "0", "delay_ms": "0", "source": "proxifly"},
-                {"url": "https://54.1.2.11:443", "proto": "https", "host": "54.1.2.11", "port": "443", "fail_count": "0", "delay_ms": "0", "source": "proxifly"},
+                # Worker 返回无 ASN 的纯公网 exit.ip（模拟 trace 兜底）：由 enrich_proxies_metadata 补全，住宅放行、机房由准入控制剔除
+                {"url": "sstp://vpn:vpn@73.0.0.10:443", "proto": "sstp", "host": "73.0.0.10", "port": "443", "fail_count": "0", "delay_ms": "0", "source": "vpngate"},
+                {"url": "sstp://vpn:vpn@54.1.2.11:443", "proto": "sstp", "host": "54.1.2.11", "port": "443", "fail_count": "0", "delay_ms": "0", "source": "vpngate"},
             ]
             with open(pr_csv, "w", encoding="utf-8-sig", newline="") as f:
                 w = csv.DictWriter(f, fieldnames=providers.PROXY_CSV_FIELDS)
@@ -795,14 +1045,13 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
                 for r in rows:
                     w.writerow({k: r.get(k, "") for k in providers.PROXY_CSV_FIELDS})
 
-            async def _fake_cf_worker(endpoint, proxy_url, timeout=18.0, executor=None, token=""):
+            async def _fake_cf_sstp(endpoint, host, port, user=None, pwd=None, timeout=18.0, executor=None, token=""):
                 await asyncio.sleep(0.06)  # 模拟含并发排队的外层 wall_ms (>60ms)，而 _rpc_ms 仅 12ms
-                ip = "73.0.0.10" if "73.0.0.10" in proxy_url else "54.1.2.11"
                 return {
                     "success": True,
                     "responseTime": 35,
                     "_rpc_ms": 12,
-                    "exit": {"ip": ip, "country_code": "US"},  # 刻意省略 asn
+                    "exit": {"ip": host, "country_code": "US"},  # 刻意省略 asn
                 }
 
             async def _fake_resolve_batch(ips, cache_path=""):
@@ -824,25 +1073,30 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
                 cf_check_endpoint="https://worker.example", cf_check_token="", cf_concurrency=2, no_notify=True,
             )
 
-            with patch.object(proxies_verify, "DATA_DIR", tmpdir), \
-                 patch.object(proxies_verify, "PROXIES_CSV", pr_csv), \
-                 patch.object(proxies_verify, "PROXIES_TXT", pr_txt), \
-                 patch.object(proxies_verify, "PROXIES_DIR", pr_dir), \
-                 patch("proxies_verify.check_cf_worker_health", return_value=True), \
-                 patch("proxies_verify.check_proxy_exit_cf_worker", side_effect=_fake_cf_worker), \
-                 patch("proxies_verify.resolve_asn_batch_online_async", side_effect=_fake_resolve_batch), \
-                 patch("proxies_verify.prune_ip_cache", return_value=0), \
-                 patch("proxies_verify.load_tombstone", return_value={}), \
-                 patch("proxies_verify.record_tombstone", return_value=0), \
-                 patch("proxies_verify.auto_enrich_and_save_asns", return_value=0):
-                with self.assertLogs(proxies_verify.log, level="INFO") as cm:
-                    await proxies_verify.async_main(args)
+            proxies_verify.shutdown_cf_check_executor(wait=True)
+            try:
+                with patch.object(proxies_verify, "DATA_DIR", tmpdir), \
+                     patch.object(proxies_verify, "PROXIES_CSV", pr_csv), \
+                     patch.object(proxies_verify, "PROXIES_TXT", pr_txt), \
+                     patch.object(proxies_verify, "PROXIES_DIR", pr_dir), \
+                     patch("proxies_verify.check_cf_worker_health", return_value=True), \
+                     patch("proxies_verify.check_sstp_exit_cf_worker", side_effect=_fake_cf_sstp), \
+                     patch("proxies_verify.resolve_asn_batch_online_async", side_effect=_fake_resolve_batch), \
+                     patch("proxies_verify.prune_ip_cache", return_value=0), \
+                     patch("proxies_verify.load_tombstone", return_value={}), \
+                     patch("proxies_verify.record_tombstone", return_value=0) as mock_tb, \
+                     patch("proxies_verify.auto_enrich_and_save_asns", return_value=0):
+                    with self.assertLogs(proxies_verify.log, level="INFO") as cm:
+                        await proxies_verify.async_main(args)
+                mock_tb.assert_not_called()
+            finally:
+                proxies_verify.shutdown_cf_check_executor(wait=True)
 
             logs_text = "\n".join(cm.output)
             self.assertIn("rpc(n=2: avg=12ms", logs_text)
             self.assertIn("worker(n=2: avg=35ms", logs_text)
             self.assertIn("queue(avg=", logs_text)
-            self.assertIn("机房拦截 1", logs_text)
+            self.assertIn("剔除 1 个外部来源的机房 (datacenter) 节点", logs_text)
 
             with open(pr_csv, "r", encoding="utf-8-sig") as f:
                 saved = list(csv.DictReader(f))
@@ -876,6 +1130,253 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
             self.assertEqual(exported[0]["proxy"], raw_url)
             self.assertEqual(exported[0]["ip"], "proxy.example.com")
             self.assertEqual(exported[0]["port"], 1443)
+
+    @staticmethod
+    def _find_colliding_local_host_port(target_key: str) -> tuple[str, int]:
+        target_bucket = zlib.crc32(target_key.encode("utf-8")) & 8191
+        for i in range(1, 50000):
+            cand_host = f"198.51.100.{1 + (i % 250)}"
+            cand_port = 1000 + i
+            cand_key = f"{cand_host}:{cand_port}"
+            if (zlib.crc32(cand_key.encode("utf-8")) & 8191) == target_bucket and cand_key != target_key:
+                return cand_host, cand_port
+        raise AssertionError(f"failed to find crc32 bucket collision for {target_key}")
+
+    async def test_worker_queue_does_not_hold_keyed_lock_blocking_local_probes(self):
+        l_host, l_port = self._find_colliding_local_host_port("203.0.113.1:443")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            pr_csv = os.path.join(tmpdir, "proxies.csv")
+            pr_txt = os.path.join(tmpdir, "proxies.txt")
+            pr_dir = os.path.join(tmpdir, "proxies")
+            os.makedirs(pr_dir, exist_ok=True)
+            rows = [
+                {"url": "sstp://vpn:vpn@203.0.113.99:443", "proto": "sstp", "host": "203.0.113.99", "port": "443", "fail_count": "0", "delay_ms": "0", "source": "vpngate"},
+                {"url": "sstp://vpn:vpn@203.0.113.1:443", "proto": "sstp", "host": "203.0.113.1", "port": "443", "fail_count": "0", "delay_ms": "0", "source": "vpngate"},
+                {"url": f"socks5://{l_host}:{l_port}", "proto": "socks5", "host": l_host, "port": str(l_port), "fail_count": "0", "delay_ms": "0", "source": "@user"},
+            ]
+            with open(pr_csv, "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=providers.PROXY_CSV_FIELDS)
+                w.writeheader()
+                for r in rows:
+                    w.writerow({k: r.get(k, "") for k in providers.PROXY_CSV_FIELDS})
+
+            shared_cache = {
+                "73.0.0.1": {"asn": "AS7922", "isp": "Comcast", "net_type": "isp", "country": "US"},
+                "73.0.0.2": {"asn": "AS7922", "isp": "Comcast", "net_type": "isp", "country": "US"},
+            }
+            t_run0: float | None = None
+            local_done_elapsed: float | None = None
+
+            def _fake_sync_cf(endpoint, proxy_url, timeout=18.0, token=""):
+                time.sleep(0.25)
+                return {
+                    "success": True,
+                    "responseTime": 250,
+                    "_rpc_ms": 250,
+                    "exit": {"ip": "73.0.0.1", "country_code": "US", "asn": {"asn": "AS7922", "name": "Comcast"}},
+                }
+
+            async def _fast_socks5(host, port, user, pwd, ct=3.0, ht=2.5):
+                nonlocal local_done_elapsed
+                await asyncio.sleep(0.01)
+                if t_run0 is not None:
+                    local_done_elapsed = time.monotonic() - t_run0
+                return True, 10, "alive", "SJC", "US", "73.0.0.2"
+
+            args = SimpleNamespace(
+                concurrency=4, max_fails=3, timeout=2.0, http_timeout=2.0, sstp_timeout=2.0,
+                http_probe_timeout=2.5, http_max_latency=3500, http_max_fails=1,
+                cf_check_endpoint="https://worker.example", cf_check_token="", cf_concurrency=1, no_notify=True,
+            )
+
+            proxies_verify.shutdown_cf_check_executor(wait=True)
+            try:
+                with patch.object(proxies_verify, "DATA_DIR", tmpdir), \
+                     patch.object(proxies_verify, "PROXIES_CSV", pr_csv), \
+                     patch.object(proxies_verify, "PROXIES_TXT", pr_txt), \
+                     patch.object(proxies_verify, "PROXIES_DIR", pr_dir), \
+                     patch("proxies_verify.random.shuffle", lambda x: None), \
+                     patch("proxies_verify.check_cf_worker_health", return_value=True), \
+                     patch("proxies_verify._sync_cf_check", side_effect=_fake_sync_cf), \
+                     patch("proxies_verify.probe_socks5", side_effect=_fast_socks5), \
+                     patch("proxies_verify.load_ip_cache", return_value=shared_cache), \
+                     patch("proxies_verify.save_ip_cache"), \
+                     patch("proxies_verify.prune_ip_cache", return_value=0), \
+                     patch("proxies_verify.load_tombstone", return_value={}), \
+                     patch("proxies_verify.auto_enrich_and_save_asns", return_value=0), \
+                     patch("proxies_verify.resolve_asn_batch_online_async", return_value={}):
+                    t_run0 = time.monotonic()
+                    with self.assertLogs(proxies_verify.log, level="INFO") as cm:
+                        await proxies_verify.async_main(args)
+            finally:
+                proxies_verify.shutdown_cf_check_executor(wait=True)
+
+            self.assertIsNotNone(local_done_elapsed)
+            self.assertLess(local_done_elapsed, 0.20)
+            logs_text = "\n".join(cm.output)
+            self.assertRegex(logs_text, r"\[通道耗时统计\] 本地直连: 1 条完成于 0\.[01]s \| Worker 通道: 2 条完成于 (?:0\.[4-9]|[1-9]\.\d)s")
+
+    async def test_worker_fallback_and_local_bucket_collision_never_deadlocks(self):
+        l_host, l_port = self._find_colliding_local_host_port("203.0.113.1:443")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            pr_csv = os.path.join(tmpdir, "proxies.csv")
+            pr_txt = os.path.join(tmpdir, "proxies.txt")
+            pr_dir = os.path.join(tmpdir, "proxies")
+            os.makedirs(pr_dir, exist_ok=True)
+            rows = [
+                {"url": "sstp://vpn:vpn@203.0.113.1:443", "proto": "sstp", "host": "203.0.113.1", "port": "443", "fail_count": "0", "delay_ms": "0", "source": "vpngate"},
+                {"url": f"socks5://{l_host}:{l_port}", "proto": "socks5", "host": l_host, "port": str(l_port), "fail_count": "0", "delay_ms": "0", "source": "@user"},
+            ]
+            with open(pr_csv, "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=providers.PROXY_CSV_FIELDS)
+                w.writeheader()
+                for r in rows:
+                    w.writerow({k: r.get(k, "") for k in providers.PROXY_CSV_FIELDS})
+
+            shared_cache = {
+                "73.0.0.1": {"asn": "AS7922", "isp": "Comcast", "net_type": "isp", "country": "US"},
+                "73.0.0.2": {"asn": "AS7922", "isp": "Comcast", "net_type": "isp", "country": "US"},
+            }
+
+            def _fail_sync_cf(endpoint, proxy_url, timeout=18.0, token=""):
+                time.sleep(0.08)
+                return {"success": False, "error": "proxy_fail", "_rpc_ms": 80}
+
+            async def _fast_socks5(host, port, user, pwd, ct=3.0, ht=2.5):
+                await asyncio.sleep(0.01)
+                return True, 10, "alive", "SJC", "US", "73.0.0.2"
+
+            async def _fast_sstp(host, port, ct=8.0, rt=4.0):
+                await asyncio.sleep(0.01)
+                return True, 12, "alive", "-", "", "73.0.0.1"
+
+            args = SimpleNamespace(
+                concurrency=1, max_fails=3, timeout=2.0, http_timeout=2.0, sstp_timeout=2.0,
+                http_probe_timeout=2.5, http_max_latency=3500, http_max_fails=1,
+                cf_check_endpoint="https://worker.example", cf_check_token="", cf_concurrency=1, no_notify=True,
+            )
+
+            proxies_verify.shutdown_cf_check_executor(wait=True)
+            try:
+                with patch.object(proxies_verify, "DATA_DIR", tmpdir), \
+                     patch.object(proxies_verify, "PROXIES_CSV", pr_csv), \
+                     patch.object(proxies_verify, "PROXIES_TXT", pr_txt), \
+                     patch.object(proxies_verify, "PROXIES_DIR", pr_dir), \
+                     patch("proxies_verify.random.shuffle", lambda x: None), \
+                     patch("proxies_verify.check_cf_worker_health", return_value=True), \
+                     patch("proxies_verify._sync_cf_check", side_effect=_fail_sync_cf), \
+                     patch("proxies_verify.probe_socks5", side_effect=_fast_socks5), \
+                     patch("proxies_verify.probe_sstp", side_effect=_fast_sstp), \
+                     patch("proxies_verify.load_ip_cache", return_value=shared_cache), \
+                     patch("proxies_verify.save_ip_cache"), \
+                     patch("proxies_verify.prune_ip_cache", return_value=0), \
+                     patch("proxies_verify.load_tombstone", return_value={}), \
+                     patch("proxies_verify.auto_enrich_and_save_asns", return_value=0), \
+                     patch("proxies_verify.resolve_asn_batch_online_async", return_value={}):
+                    await asyncio.wait_for(proxies_verify.async_main(args), timeout=2.0)
+            finally:
+                proxies_verify.shutdown_cf_check_executor(wait=True)
+
+            with open(pr_csv, "r", encoding="utf-8-sig") as f:
+                saved = list(csv.DictReader(f))
+            self.assertEqual(len(saved), 2)
+
+    async def test_dns_lock_isolated_from_host_port_keyed_lock_prevents_self_deadlock(self):
+        dns_bucket = zlib.crc32(b"dns:selflock.example.net") & 8191
+        colliding_port = None
+        for p in range(1, 65536):
+            if (zlib.crc32(f"selflock.example.net:{p}".encode("utf-8")) & 8191) == dns_bucket:
+                colliding_port = p
+                break
+        self.assertIsNotNone(colliding_port)
+
+        proxies_verify.shutdown_dns_executor(wait=True)
+        try:
+            with patch("proxies_verify.resolve_domain_to_ip", return_value="198.51.100.55"):
+                async with providers.get_keyed_lock(f"selflock.example.net:{colliding_port}"):
+                    resolved = await asyncio.wait_for(
+                        proxies_verify._async_resolve_domain("selflock.example.net"),
+                        timeout=1.0,
+                    )
+            self.assertEqual(resolved, "198.51.100.55")
+        finally:
+            proxies_verify.shutdown_dns_executor(wait=True)
+
+    async def test_proxies_verify_passes_cli_cf_check_token_to_worker_check(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            pr_csv = os.path.join(tmpdir, "proxies.csv")
+            pr_txt = os.path.join(tmpdir, "proxies.txt")
+            pr_dir = os.path.join(tmpdir, "proxies")
+            os.makedirs(pr_dir, exist_ok=True)
+            with open(pr_csv, "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=providers.PROXY_CSV_FIELDS)
+                w.writeheader()
+                w.writerow({
+                    **{k: "" for k in providers.PROXY_CSV_FIELDS},
+                    "url": "sstp://vpn:vpn@203.0.113.3:443",
+                    "proto": "sstp",
+                    "host": "203.0.113.3",
+                    "port": "443",
+                    "fail_count": "0",
+                    "delay_ms": "0",
+                    "source": "vpngate",
+                })
+
+            shared_cache = {
+                "203.0.113.3": {"asn": "AS7922 Comcast", "isp": "Comcast", "net_type": "isp", "country": "US"},
+            }
+            health_tokens: list[str] = []
+            worker_tokens: list[str] = []
+
+            def _fake_health(endpoint, timeout=6.0, token=""):
+                health_tokens.append(token)
+                return True
+
+            async def _fake_sstp_worker(endpoint, host, port, user=None, pwd=None, timeout=18.0, executor=None, token=""):
+                worker_tokens.append(token)
+                return {
+                    "success": True,
+                    "responseTime": 100,
+                    "_rpc_ms": 100,
+                    "exit": {"ip": "203.0.113.3", "country_code": "US", "asn": {"asn": "AS7922", "name": "Comcast"}},
+                }
+
+            args = SimpleNamespace(
+                concurrency=4,
+                max_fails=3,
+                timeout=2.0,
+                http_timeout=2.0,
+                sstp_timeout=2.0,
+                http_probe_timeout=2.5,
+                http_max_latency=3500,
+                http_max_fails=1,
+                cf_check_endpoint="https://worker.example",
+                cf_check_token="cli-cf-tok",
+                cf_concurrency=2,
+                no_notify=True,
+            )
+
+            proxies_verify.shutdown_cf_check_executor(wait=True)
+            try:
+                with patch.object(proxies_verify, "DATA_DIR", tmpdir), \
+                     patch.object(proxies_verify, "PROXIES_CSV", pr_csv), \
+                     patch.object(proxies_verify, "PROXIES_TXT", pr_txt), \
+                     patch.object(proxies_verify, "PROXIES_DIR", pr_dir), \
+                     patch.object(proxies_verify, "CF_CHECK_TOKEN", ""), \
+                     patch("proxies_verify.check_cf_worker_health", side_effect=_fake_health), \
+                     patch("proxies_verify.check_sstp_exit_cf_worker", side_effect=_fake_sstp_worker), \
+                     patch("proxies_verify.load_ip_cache", return_value=shared_cache), \
+                     patch("proxies_verify.save_ip_cache"), \
+                     patch("proxies_verify.prune_ip_cache", return_value=0), \
+                     patch("proxies_verify.load_tombstone", return_value={}), \
+                     patch("proxies_verify.auto_enrich_and_save_asns", return_value=0), \
+                     patch("proxies_verify.resolve_asn_batch_online_async", return_value={}):
+                    await proxies_verify.async_main(args)
+            finally:
+                proxies_verify.shutdown_cf_check_executor(wait=True)
+
+            self.assertEqual(health_tokens, ["cli-cf-tok"])
+            self.assertEqual(worker_tokens, ["cli-cf-tok"])
 
 
 if __name__ == "__main__":

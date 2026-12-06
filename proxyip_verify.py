@@ -536,6 +536,8 @@ async def verify_proxyips(
     check_executor: concurrent.futures.ThreadPoolExecutor | None = None,
     ip_cache: dict | None = None,
     worker_degraded: bool = False,
+    check_token: str = "",
+    check_concurrency: int = CHECK_CONCURRENCY,
 ) -> list:
     """
     并发调度对所有 ProxyIP 进行穿透鉴真：
@@ -551,9 +553,10 @@ async def verify_proxyips(
     if ip_cache is None:
         ip_cache = load_ip_cache(filepath=_ip_cache_path())
     if check_endpoint and check_executor is None:
-        check_executor = get_check_executor()
+        check_executor = get_check_executor(max_workers=check_concurrency)
 
     sem = asyncio.Semaphore(concurrency)
+    check_sem = asyncio.Semaphore(max(1, check_concurrency)) if (check_endpoint and check_executor) else None
     pass_count = 0
     fail_count_total = 0
     completed = 0
@@ -589,66 +592,77 @@ async def verify_proxyips(
         lock_key = f"{ip}:{port}"
         was_verified = safe_int(row.get("delay_ms"), 0) > 0
         fell_back_from_worker = False
-        async with sem, get_keyed_lock(lock_key):
-            needs_worker = _needs_external_exit_verification(row, ip_cache)
+        needs_worker = _needs_external_exit_verification(row, ip_cache)
 
-            if needs_worker and check_endpoint and check_executor:
-                worker_checked_cnt += 1
-                loop = asyncio.get_running_loop()
-                alive, latency, colo, reason, is_net_err, profile = await loop.run_in_executor(
-                    check_executor, _sync_check_proxyip_endpoint, check_endpoint, ip, port, timeout
+        if needs_worker and check_endpoint and check_executor and check_sem is not None:
+            worker_checked_cnt += 1
+            loop = asyncio.get_running_loop()
+            async with check_sem:
+                async with get_keyed_lock(lock_key):
+                    alive, latency, colo, reason, is_net_err, profile = await loop.run_in_executor(
+                        check_executor,
+                        _sync_check_proxyip_endpoint,
+                        check_endpoint,
+                        ip,
+                        port,
+                        timeout,
+                        check_token,
+                    )
+            if is_net_err:
+                # 外部 Worker 自身网络/限流异常，释放 Worker 槽位与桶锁后再按 sem -> keyed_lock 顺序回退本地探针
+                fell_back_from_worker = True
+                worker_fallback_cnt += 1
+                local_checked_cnt += 1
+                async with sem:
+                    async with get_keyed_lock(lock_key):
+                        alive, latency, colo, reason = await probe_proxyip(
+                            ip, port, connect_timeout=timeout, http_timeout=http_timeout
+                        )
+            elif alive:
+                exit_ip = str(profile.get("exit_ip") or "").strip()
+                exit_ipv6 = str(profile.get("exit_ipv6") or "").strip()
+                exit_asn = str(profile.get("exit_asn") or "").strip()
+                exit_isp = str(profile.get("exit_isp") or "").strip()
+                old_exits = (
+                    str(row.get("exit_ip") or "").strip(),
+                    str(row.get("exit_ipv6") or "").strip(),
                 )
-                if is_net_err:
-                    # 外部 Worker 自身网络/限流异常，自动降级回退本地原生探针，防止误杀正常节点
-                    fell_back_from_worker = True
-                    worker_fallback_cnt += 1
-                    local_checked_cnt += 1
+                if exit_ip or exit_ipv6:
+                    row["exit_ip"] = exit_ip or exit_ipv6
+                    row["exit_ipv6"] = exit_ipv6
+                    if (row["exit_ip"], row["exit_ipv6"]) != old_exits and not exit_asn:
+                        row["exit_asn"] = ""
+                        row["exit_isp"] = ""
+                p_city = str(profile.get("city") or "").strip()
+                raw_p_country = str(profile.get("country") or "").strip()
+                p_cc = get_country_code(raw_p_country) or raw_p_country
+                loc_parts = [p for p in (p_city, p_cc) if p]
+                if loc_parts:
+                    cur_cf_loc = str(row.get("cf_location") or "").strip()
+                    cur_cc = get_country_code(extract_country(cur_cf_loc, "")) if cur_cf_loc else ""
+                    if (not cur_cf_loc) or (p_cc and len(p_cc) == 2 and cur_cc != p_cc):
+                        row["cf_location"] = " · ".join(loc_parts)
+                if exit_asn:
+                    row["exit_asn"] = format_asn_isp(exit_asn, exit_isp)
+                    row["exit_isp"] = exit_isp
+                    if not _extract_asn_code(row.get("asn"), row.get("isp")):
+                        row["asn"] = row["exit_asn"]
+                        row["isp"] = exit_isp
+                    row["net_type"] = classify_asn(exit_asn, exit_isp)
+                    if not is_asn_recorded(exit_asn):
+                        row["_pending_exit_asn"] = (exit_asn, exit_isp, exit_ip or exit_ipv6 or ip)
+                    if exit_ip or exit_ipv6:
+                        row["_worker_exit_cache"] = (exit_ip or exit_ipv6, exit_asn, exit_isp, p_cc, p_city)
+        else:
+            if worker_degraded and needs_worker:
+                fell_back_from_worker = True
+            local_checked_cnt += 1
+            async with sem:
+                async with get_keyed_lock(lock_key):
+                    # 本地直接 TLS 穿透 + /cdn-cgi/trace 鉴真
                     alive, latency, colo, reason = await probe_proxyip(
                         ip, port, connect_timeout=timeout, http_timeout=http_timeout
                     )
-                elif alive:
-                    exit_ip = str(profile.get("exit_ip") or "").strip()
-                    exit_ipv6 = str(profile.get("exit_ipv6") or "").strip()
-                    exit_asn = str(profile.get("exit_asn") or "").strip()
-                    exit_isp = str(profile.get("exit_isp") or "").strip()
-                    old_exits = (
-                        str(row.get("exit_ip") or "").strip(),
-                        str(row.get("exit_ipv6") or "").strip(),
-                    )
-                    if exit_ip or exit_ipv6:
-                        row["exit_ip"] = exit_ip or exit_ipv6
-                        row["exit_ipv6"] = exit_ipv6
-                        if (row["exit_ip"], row["exit_ipv6"]) != old_exits and not exit_asn:
-                            row["exit_asn"] = ""
-                            row["exit_isp"] = ""
-                    p_city = str(profile.get("city") or "").strip()
-                    raw_p_country = str(profile.get("country") or "").strip()
-                    p_cc = get_country_code(raw_p_country) or raw_p_country
-                    loc_parts = [p for p in (p_city, p_cc) if p]
-                    if loc_parts:
-                        cur_cf_loc = str(row.get("cf_location") or "").strip()
-                        cur_cc = get_country_code(extract_country(cur_cf_loc, "")) if cur_cf_loc else ""
-                        if (not cur_cf_loc) or (p_cc and len(p_cc) == 2 and cur_cc != p_cc):
-                            row["cf_location"] = " · ".join(loc_parts)
-                    if exit_asn:
-                        row["exit_asn"] = format_asn_isp(exit_asn, exit_isp)
-                        row["exit_isp"] = exit_isp
-                        if not _extract_asn_code(row.get("asn"), row.get("isp")):
-                            row["asn"] = row["exit_asn"]
-                            row["isp"] = exit_isp
-                        row["net_type"] = classify_asn(exit_asn, exit_isp)
-                        if not is_asn_recorded(exit_asn):
-                            row["_pending_exit_asn"] = (exit_asn, exit_isp, exit_ip or exit_ipv6 or ip)
-                        if exit_ip or exit_ipv6:
-                            row["_worker_exit_cache"] = (exit_ip or exit_ipv6, exit_asn, exit_isp, p_cc, p_city)
-            else:
-                if worker_degraded and needs_worker:
-                    fell_back_from_worker = True
-                local_checked_cnt += 1
-                # 本地直接 TLS 穿透 + /cdn-cgi/trace 鉴真
-                alive, latency, colo, reason = await probe_proxyip(
-                    ip, port, connect_timeout=timeout, http_timeout=http_timeout
-                )
 
         completed += 1
         reasons_counter[reason] += 1
@@ -913,6 +927,8 @@ async def async_main(args):
             check_executor=check_executor,
             ip_cache=ip_cache,
             worker_degraded=worker_degraded,
+            check_token=check_token,
+            check_concurrency=check_concurrency,
         )
     finally:
         if check_executor:

@@ -5656,6 +5656,50 @@ def format_check_proxyip_url(
     return res_url
 
 
+def _classify_check_proxyip_failure(v4_obj: dict, v6_obj: dict, data: dict) -> tuple[str, str]:
+    """根据 Check ProxyIP probe_results 错误报文与 status_code 细化失败归因标签（全部以 worker_* 命名且非致命）。"""
+    v4 = v4_obj if isinstance(v4_obj, dict) else {}
+    v6 = v6_obj if isinstance(v6_obj, dict) else {}
+    top = data if isinstance(data, dict) else {}
+    err_detail = str(v4.get("error") or v6.get("error") or top.get("error") or "").strip()
+    err_l = err_detail.lower()
+
+    sc = 0
+    for obj in (v4, v6):
+        cand_sc = safe_int(obj.get("status_code"), 0)
+        if 100 <= cand_sc <= 599 and cand_sc != 200:
+            sc = cand_sc
+            break
+    if not sc:
+        m_sc = re.search(r"unexpected status:\s*(\d{3})\b", err_l)
+        if m_sc:
+            cand_sc = safe_int(m_sc.group(1), 0)
+            if 100 <= cand_sc <= 599 and cand_sc != 200:
+                sc = cand_sc
+
+    if "tcp connect timeout" in err_l:
+        return "worker_tcp_timeout", err_detail
+    if "tls handshake timeout" in err_l:
+        return "worker_tls_timeout", err_detail
+    if "http write timeout" in err_l or "http read timeout" in err_l:
+        return "worker_http_timeout", err_detail
+    if "timeout" in err_l or "timed out" in err_l:
+        return "worker_timeout", err_detail
+    if "证书与" in err_detail or "certificate" in err_l or "tls" in err_l or "ssl" in err_l:
+        return "worker_tls_error", err_detail
+    if sc:
+        return f"worker_status_{sc}", err_detail
+    if "empty response" in err_l:
+        return "worker_empty_response", err_detail
+    if "invalid json response" in err_l or "missing exit ip" in err_l:
+        return "worker_invalid_resp", err_detail
+    if "connection refused" in err_l or "econnrefused" in err_l:
+        return "worker_conn_refused", err_detail
+    if "reset" in err_l or "eof" in err_l or "closed" in err_l:
+        return "worker_conn_reset", err_detail
+    return "worker_probe_failed", err_detail
+
+
 def probe_check_proxyip_api(
     ip: str,
     port: int,
@@ -5742,10 +5786,10 @@ def probe_check_proxyip_api(
 
             is_ok = bool(data.get("success", False)) or bool(primary_exit_ip)
             if not is_ok:
-                err_detail = str(v4_obj.get("error") or v6_obj.get("error") or data.get("error") or "").strip()
+                fail_reason, err_detail = _classify_check_proxyip_failure(v4_obj, v6_obj, data)
                 return {
                     "success": False,
-                    "reason": "worker_probe_failed",
+                    "reason": fail_reason,
                     "detail": err_detail,
                     "network_error": False,
                 }

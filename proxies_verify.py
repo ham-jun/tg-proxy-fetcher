@@ -43,6 +43,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from datetime import datetime, timezone, timedelta
 
 from providers import (
@@ -554,7 +555,6 @@ def _attach_worker_diag(
     wall_ms: int,
     *,
     rpc_ms: int | None = None,
-    datacenter_rejected: bool = False,
     fallback_used: bool = False,
     fallback_alive: bool = False,
 ) -> None:
@@ -569,7 +569,6 @@ def _attach_worker_diag(
         "queue_ms": queue_ms,
         "worker_ms": worker_ms,
         "worker_ok": bool(cf_res.get("success")),
-        "datacenter_rejected": datacenter_rejected,
         "network_error": bool(cf_res.get("network_error")),
         "err_tag": _classify_cf_worker_error(cf_res),
         "fallback_used": fallback_used,
@@ -621,7 +620,6 @@ def _log_and_clear_worker_diagnostics(
 
     total_calls = len(diags)
     ok_cnt = sum(1 for d in diags if d["worker_ok"])
-    dc_cnt = sum(1 for d in diags if d["datacenter_rejected"])
     proxy_fail_cnt = sum(1 for d in diags if not d["worker_ok"] and not d["network_error"])
     net_err_cnt = sum(1 for d in diags if not d["worker_ok"] and d["network_error"])
     fb_cnt = sum(1 for d in diags if d["fallback_used"])
@@ -639,10 +637,9 @@ def _log_and_clear_worker_diagnostics(
     ) or "无"
 
     log.info(
-        "[Worker 通道观测] 调用 %d 条 | Worker 通过 %d (机房拦截 %d) | 代理失败 %d | 边缘/网络异常 %d | 本地回退 %d 条 (回退存活 %d 条 [network_error触发 %d]) | 失败归因: %s",
+        "[Worker 通道观测] 调用 %d 条 | Worker 通过 %d | 代理失败 %d | 边缘/网络异常 %d | 本地回退 %d 条 (回退存活 %d 条 [network_error触发 %d]) | 失败归因: %s",
         total_calls,
         ok_cnt,
-        dc_cnt,
         proxy_fail_cnt,
         net_err_cnt,
         fb_cnt,
@@ -652,7 +649,7 @@ def _log_and_clear_worker_diagnostics(
     )
 
     proto_parts = []
-    for key in ("https_proxifly", "sstp"):
+    for key in ("sstp",):
         sub = [d for d in diags if d["proto"] == key]
         if not sub:
             continue
@@ -703,30 +700,6 @@ async def check_sstp_exit_cf_worker(
     """向后兼容 SSTP 质检专用封装"""
     proxy_url = build_sstp_url(host, port, user, pwd)
     return await check_proxy_exit_cf_worker(endpoint, proxy_url, timeout=timeout, executor=executor, token=token)
-
-
-def is_datacenter_result(cf_res: dict) -> bool:
-    """
-    研判 Worker 检测结果是否属于机房/数据中心/公有云。
-    坚决剔除机房，只要原生家庭宽带/住宅 ISP/教育网/商业专线/政务网络。
-
-    架构设计遵循 SSOT (本地权威单真理源优先) 原则：
-    1. 未收录的新 ASN 须先通过 auto_enrich_and_save_asns 批量调用 IPinfo 权威探针定性入库；
-    2. 统一调用本地 classify_asn(asn_code, isp_str) 进行三级权威体系裁决 (人工裁决 -> 权威库 -> 机房兜底)；
-    3. 若确证为原生宽带(isp)、专线机构(business)、学术科研(education)或政府政务(government)，
-       准入通过 (返回 False)；否则判定为 datacenter 并执行阻断 (返回 True)。
-    """
-    exit_info = cf_res.get("exit") or {}
-    asn_obj = exit_info.get("asn") or {}
-    company_obj = exit_info.get("company") or {}
-
-    asn_code = str(asn_obj.get("asn") or "").strip()
-    asn_name = str(asn_obj.get("name") or asn_obj.get("org") or "").strip()
-    company_name = str(company_obj.get("name") or "").strip()
-    isp_str = f"{asn_name} {company_name}".strip()
-
-    nt = classify_asn(asn_code, isp_str)
-    return nt not in ("isp", "business", "education", "government")
 
 
 def extract_worker_country_code(exit_info: dict) -> str:
@@ -784,12 +757,34 @@ def is_ip_literal(host: str) -> bool:
         return False
 
 
+_DNS_LOCK_POOL_SIZE = 1024
+_DNS_LOCK_POOL_MASK = _DNS_LOCK_POOL_SIZE - 1
+_DNS_LOCK_POOL: list[asyncio.Lock] | None = None
+_DNS_LOCK_POOL_LOOP: asyncio.AbstractEventLoop | None = None
+
+
+def _get_dns_lock(domain: str) -> asyncio.Lock:
+    """返回与域名绑定的独立分段锁池，隔离于 host:port 探测锁池，防止同桶碰撞触发自死锁。"""
+    global _DNS_LOCK_POOL, _DNS_LOCK_POOL_LOOP
+    try:
+        current_loop = asyncio.get_running_loop()
+    except RuntimeError:
+        current_loop = None
+
+    if _DNS_LOCK_POOL is None or current_loop != _DNS_LOCK_POOL_LOOP:
+        _DNS_LOCK_POOL = [asyncio.Lock() for _ in range(_DNS_LOCK_POOL_SIZE)]
+        _DNS_LOCK_POOL_LOOP = current_loop
+
+    idx = zlib.crc32(str(domain).encode("utf-8")) & _DNS_LOCK_POOL_MASK
+    return _DNS_LOCK_POOL[idx]
+
+
 async def _async_resolve_domain(host: str) -> str:
     """使用独立高并发 DNS 线程池并按域名分段加锁去重，避免大量 DoH 回退塞满默认 asyncio 线程池。"""
     clean = (host or "").strip()
     if not clean or is_ip_literal(clean):
         return clean
-    async with get_keyed_lock(f"dns:{clean.lower()}"):
+    async with _get_dns_lock(clean.lower()):
         loop = asyncio.get_running_loop()
         resolved = await loop.run_in_executor(get_dns_executor(), resolve_domain_to_ip, clean)
         return resolved or ""
@@ -818,13 +813,20 @@ async def _run_worker_local_fallback(
     cf_res: dict,
     local_probe_fn,
     fallback_sem: asyncio.Semaphore | None = None,
+    keyed_lock_key: str | None = None,
 ) -> tuple[bool, int, str, str, str, str]:
-    """Worker 探测失败时在本地信号量约束下执行原生直连复核，避免 Worker 兼容限制/边缘拦截误杀正常节点"""
+    """Worker 探测失败时严格按 semaphore -> keyed_lock 顺序执行本地直连复核，避免锁反转死锁并防止误杀正常节点"""
+    async def _probe_locked() -> tuple[bool, int, str, str, str, str]:
+        if keyed_lock_key:
+            async with get_keyed_lock(keyed_lock_key):
+                return await local_probe_fn()
+        return await local_probe_fn()
+
     if fallback_sem is not None:
         async with fallback_sem:
-            is_alive, delay_ms, status, colo, country, egress_ip = await local_probe_fn()
+            is_alive, delay_ms, status, colo, country, egress_ip = await _probe_locked()
     else:
-        is_alive, delay_ms, status, colo, country, egress_ip = await local_probe_fn()
+        is_alive, delay_ms, status, colo, country, egress_ip = await _probe_locked()
 
     if is_alive:
         return True, delay_ms, status, colo, country, egress_ip
@@ -1104,14 +1106,15 @@ async def probe_https(
         resp_text = resp.decode("utf-8", errors="ignore") if resp else ""
         first_line = resp_text.splitlines()[0] if resp_text else ""
 
-        if RE_HTTP_200.search(first_line) and ("colo=" in resp_text or "ip=" in resp_text):
+        colo_match = RE_COLO.search(resp_text)
+        colo = colo_match.group(1).upper() if colo_match else ""
+        ip_match = RE_IP.search(resp_text)
+        egress_ip = ip_match.group(1).strip() if ip_match else ""
+
+        if RE_HTTP_200.search(first_line) and colo and egress_ip and is_ip_literal(egress_ip):
             lat = max(1, int((time.monotonic() - t0) * 1000))
-            colo_match = RE_COLO.search(resp_text)
-            colo = colo_match.group(1).upper() if colo_match else ""
             loc_match = RE_LOC.search(resp_text)
             country = loc_match.group(1).upper() if loc_match else ""
-            ip_match = RE_IP.search(resp_text)
-            egress_ip = ip_match.group(1).strip() if ip_match else ""
             if max_latency_ms > 0 and lat > max_latency_ms:
                 return False, lat, "slow_timeout", "", "", ""
             return True, lat, "alive", colo, country, egress_ip
@@ -1207,14 +1210,15 @@ async def probe_https(
         trace_text = trace_resp.decode("utf-8", errors="ignore") if trace_resp else ""
         trace_first_line = trace_text.splitlines()[0] if trace_text else ""
 
-        if RE_HTTP_200.search(trace_first_line) and ("colo=" in trace_text or "ip=" in trace_text):
+        colo_match = RE_COLO.search(trace_text)
+        colo = colo_match.group(1).upper() if colo_match else ""
+        ip_match = RE_IP.search(trace_text)
+        egress_ip = ip_match.group(1).strip() if ip_match else ""
+
+        if RE_HTTP_200.search(trace_first_line) and colo and egress_ip and is_ip_literal(egress_ip):
             lat = max(1, int((time.monotonic() - t0_connect) * 1000))
-            colo_match = RE_COLO.search(trace_text)
-            colo = colo_match.group(1).upper() if colo_match else ""
             loc_match = RE_LOC.search(trace_text)
             country = loc_match.group(1).upper() if loc_match else ""
-            ip_match = RE_IP.search(trace_text)
-            egress_ip = ip_match.group(1).strip() if ip_match else ""
             if max_latency_ms > 0 and lat > max_latency_ms:
                 return False, lat, "slow_timeout", "", "", ""
             return True, lat, "alive", colo, country, egress_ip
@@ -1376,12 +1380,13 @@ async def probe_single(
     max_fails: int = MAX_FAILS,
     http_max_fails: int = HTTP_MAX_FAILS,
     fallback_sem: asyncio.Semaphore | None = None,
+    cf_sem: asyncio.Semaphore | None = None,
+    keyed_lock_key: str | None = None,
+    cf_check_token: str = "",
 ) -> dict:
     """协议分流路由与执行"""
     proto = row.get("proto", "socks5").lower()
-    uses_cf_worker = bool(cf_check_endpoint) and (
-        proto == "sstp" or (proto == "https" and row.get("source") == "proxifly")
-    )
+    uses_cf_worker = bool(cf_check_endpoint) and proto == "sstp"
     if sem is not None and not uses_cf_worker:
         async with sem:
             return await probe_single(
@@ -1397,6 +1402,9 @@ async def probe_single(
                 max_fails=max_fails,
                 http_max_fails=http_max_fails,
                 fallback_sem=None,
+                cf_sem=None,
+                keyed_lock_key=None,
+                cf_check_token=cf_check_token,
             )
 
     eff_fallback_sem = fallback_sem if fallback_sem is not None else sem
@@ -1423,151 +1431,42 @@ async def probe_single(
             max_latency_ms=http_max_latency_ms,
         )
     elif proto == "https":
-        # 核心分流准入控制：
-        # 1. 外部公用代理源 EDT-Pages：严格执行“非机房”准入策略，坚决拒收剔除机房托管节点 (datacenter_rejected)。
-        # 2. 频道与群组 / 内部来源 (@otcjlq, @otcfxq, @danfeng_chat, @user 等)：
-        #    执行“全收”策略，直接走本地 probe_https 进行报文级穿透测活。不论机房或家宽，只要连通即准入存活，严禁判死剔除。
-        # 3. 外部全网海量公用爬虫源 (source 为 proxifly 等)：
-        #    执行“严选”住宅准入策略，通过 CF_CHECK_ENDPOINT 端点深度校验真实出口，坚决剔除机房垃圾节点 (datacenter_rejected)。
-        is_trusted_or_local = (row.get("source") != "proxifly") or not cf_check_endpoint
-
-        if is_trusted_or_local:
-            is_alive, delay_ms, status, colo, country, egress_ip = await probe_https(
-                host, port, user, pwd, max(timeout, 7.0), http_timeout
-            )
-        else:
-            t_cf0 = time.monotonic()
-            proxy_url = build_proxy_url_for_cf("https", host, port, user, pwd)
-            cf_res = await check_proxy_exit_cf_worker(
-                cf_check_endpoint, proxy_url, timeout=18.0, executor=cf_executor
-            )
-            calc_delay = max(1, int((time.monotonic() - t_cf0) * 1000))
-            rpc_ms = safe_int(cf_res.get("_rpc_ms"), 0) or calc_delay
-            if cf_res.get("success"):
-                exit_info = cf_res.get("exit") or {}
-                asn_obj = exit_info.get("asn") or {}
-                cf_asn_raw = str(asn_obj.get("asn") or "").strip()
-                cf_isp_raw = str(asn_obj.get("name") or asn_obj.get("org") or "").strip()
-                clean_asn = _extract_asn_code(cf_asn_raw, cf_isp_raw) or cf_asn_raw
-                clean_isp = cf_isp_raw
-                if clean_asn in ASN_TO_PROVIDER:
-                    clean_isp = ASN_TO_PROVIDER[clean_asn]
-                elif not clean_isp and clean_asn in ASN_DATABASE_ASN_TO_ISP:
-                    clean_isp = ASN_DATABASE_ASN_TO_ISP[clean_asn]
-
-                exit_ip = str(exit_info.get("ip") or "").strip()
-                if not is_valid_public_ip(exit_ip):
-                    exit_ip = host if is_valid_public_ip(host) else ""
-
-                c_code = extract_worker_country_code(exit_info)
-                worker_delay_ms = safe_int(
-                    cf_res.get("responseTime") or cf_res.get("latency_ms") or cf_res.get("time") or rpc_ms,
-                    rpc_ms,
-                )
-
-                needs_phase2_asn = (bool(clean_asn) and not is_asn_recorded(clean_asn)) or (
-                    not clean_asn and is_valid_public_ip(exit_ip)
-                )
-                if needs_phase2_asn:
-                    # 二阶段批量解耦：记录待探测新 ASN 或无 ASN 纯出口 IP，在 gather 结束后统一批量查库并重裁决
-                    row["_worker_exit"] = {
-                        "mode": "https_proxifly",
-                        "cf_res": cf_res,
-                        "clean_asn": clean_asn,
-                        "clean_isp": clean_isp,
-                        "exit_ip": exit_ip,
-                        "c_code": c_code,
-                        "delay_ms": worker_delay_ms,
-                    }
-
-                if not clean_asn and is_valid_public_ip(exit_ip):
-                    _attach_worker_diag(
-                        row, "https_proxifly", cf_res, calc_delay, rpc_ms=rpc_ms, datacenter_rejected=False
-                    )
-                    is_alive = False
-                    delay_ms = 0
-                    status = "worker_asn_pending"
-                    colo = ""
-                    country = c_code
-                    egress_ip = exit_ip
-                else:
-                    dc_rejected = is_datacenter_result(cf_res)
-                    _attach_worker_diag(
-                        row, "https_proxifly", cf_res, calc_delay, rpc_ms=rpc_ms, datacenter_rejected=dc_rejected
-                    )
-                    if dc_rejected:
-                        # 识别为机房/数据中心：拒收淘汰，不入存活列表 (不打入墓地，允许后续轮次动态重检)
-                        is_alive = False
-                        delay_ms = 0
-                        status = "datacenter_rejected"
-                        colo = ""
-                        country = c_code
-                        egress_ip = exit_ip
-                        if host:
-                            row["_cache_update"] = {
-                                "host": host,
-                                "entry": {
-                                    "asn": clean_asn,
-                                    "isp": clean_isp,
-                                    "net_type": "datacenter",
-                                    "country": c_code,
-                                    "resolved_ip": exit_ip,
-                                },
-                            }
-                        if not row.get("_worker_exit"):
-                            log.debug("🚫 拦截到数据中心/机房 HTTPS 节点 [%s:%s] (ASN: %s, ISP: %s)，已移出并拒收准入", host, port, clean_asn, clean_isp)
-                    else:
-                        # 原生住宅/家宽/教育/专线：准入通过！
-                        is_alive = True
-                        delay_ms = worker_delay_ms
-                        status = "alive"
-                        # Worker 顶层 colo 为调用方到 Worker 的边缘节点而非代理真实出口机房，统一置为 "-"
-                        colo = "-"
-                        country = c_code
-                        egress_ip = exit_ip
-                        n_type = classify_asn(clean_asn, clean_isp)
-
-                        row["asn"] = format_asn_isp(clean_asn, clean_isp)
-                        row["isp"] = clean_isp
-                        row["net_type"] = n_type
-
-                        if host:
-                            row["_cache_update"] = {
-                                "host": host,
-                                "entry": {
-                                    "asn": clean_asn,
-                                    "isp": clean_isp,
-                                    "net_type": n_type,
-                                    "country": c_code,
-                                    "resolved_ip": exit_ip,
-                                },
-                            }
-            else:
-                log.debug(
-                    "HTTPS 节点 [%s:%s] Worker 探测未通过 (%s)，自动降级回退本地原生探针复核",
-                    host, port, cf_res.get("error") or ("network_error" if cf_res.get("network_error") else "fail"),
-                )
-                is_alive, delay_ms, status, colo, country, egress_ip = await _run_worker_local_fallback(
-                    cf_res,
-                    lambda: probe_https(host, port, user, pwd, max(timeout, 7.0), http_timeout),
-                    fallback_sem=eff_fallback_sem,
-                )
-                _attach_worker_diag(
-                    row, "https_proxifly", cf_res, calc_delay, rpc_ms=rpc_ms, fallback_used=True, fallback_alive=is_alive
-                )
+        # 全来源统一走本地 probe_https 进行 TLS 握手与 /cdn-cgi/trace 深度穿透，提取真实 colo 与 egress_ip：
+        # 1. 频道与群组 / 内部来源 (@otcjlq, @otcfxq, @danfeng_chat, @user 等)：不论机房或家宽，连通即准入存活。
+        # 2. 外部公用代理源 (EDT-Pages, proxifly 等)：本地实测拿到真实 egress_ip 后，统一在 enrich_proxies_metadata 与
+        #    [通用代理 准入控制] 阶段按权威 ASN 库严格过滤机房节点 (不入墓地)，避免占用稀缺 Worker 并发槽位。
+        is_alive, delay_ms, status, colo, country, egress_ip = await probe_https(
+            host, port, user, pwd, max(timeout, 7.0), http_timeout
+        )
     elif proto in ("turn", "turns"):
         is_alive, delay_ms, status, colo, country, egress_ip = await probe_turn(
             host, port, timeout, http_timeout, use_tls=(proto == "turns")
         )
     elif proto == "sstp":
         if cf_check_endpoint:
-            # SSTP 直通 Cloudflare Worker 进行端到端全隧道 PPP 拨号与出口探测，单步到位
-            t_cf0 = time.monotonic()
-            cf_res = await check_sstp_exit_cf_worker(
-                cf_check_endpoint, host, port, user, pwd, timeout=18.0, executor=cf_executor
-            )
-            calc_delay = max(1, int((time.monotonic() - t_cf0) * 1000))
-            rpc_ms = safe_int(cf_res.get("_rpc_ms"), 0) or calc_delay
+            # SSTP 直通 Cloudflare Worker 进行端到端全隧道 PPP 拨号与出口探测，单步到位：
+            # 排队等待 cf_sem 期间不持任何 host:port 分段锁，获取槽位后仅在单次 RPC 调用期间短持有锁
+            async def _invoke_sstp_worker() -> tuple[dict, int]:
+                t_call0 = time.monotonic()
+                res = await check_sstp_exit_cf_worker(
+                    cf_check_endpoint, host, port, user, pwd, timeout=18.0, executor=cf_executor, token=cf_check_token
+                )
+                return res, max(1, int((time.monotonic() - t_call0) * 1000))
+
+            async def _locked_sstp_worker() -> tuple[dict, int]:
+                if keyed_lock_key:
+                    async with get_keyed_lock(keyed_lock_key):
+                        return await _invoke_sstp_worker()
+                return await _invoke_sstp_worker()
+
+            t_enqueue = time.monotonic()
+            if cf_sem is not None:
+                async with cf_sem:
+                    cf_res, call_ms = await _locked_sstp_worker()
+            else:
+                cf_res, call_ms = await _locked_sstp_worker()
+            calc_delay = max(1, int((time.monotonic() - t_enqueue) * 1000))
+            rpc_ms = safe_int(cf_res.get("_rpc_ms"), 0) or call_ms
             if cf_res.get("success"):
                 is_alive = True
                 delay_ms = safe_int(
@@ -1628,6 +1527,7 @@ async def probe_single(
                     cf_res,
                     lambda: probe_sstp(host, port, sstp_timeout, max(http_timeout, SSTP_READ_TIMEOUT)),
                     fallback_sem=eff_fallback_sem,
+                    keyed_lock_key=keyed_lock_key,
                 )
                 if is_alive and row.get("egress_ip"):
                     egress_ip = row.get("egress_ip") or egress_ip
@@ -1859,7 +1759,7 @@ async def enrich_proxies_metadata(survivors: list[dict], cache_path: str = "") -
     """
     为质检存活代理节点补全 ASN、ISP 及网络属性 (net_type：isp/datacenter/business 等)：
     1. 严格以持久化 ip_cache 为准判断是否需要在线补全真实 egress_ip/host 画像（不被外部预填 ASN 屏蔽）
-    2. 基于 egress_ip（或 host IP/域名）去重，通过批量 Batch 接口或并发反查 ASN / ISP
+    2. 分两阶段去重反查：Pass A 先查落地出口 egress_ip，已确认非 WARP 的外部机房直接跳过多跳入口 host_ip 查询；Pass B 仅按需补查其余多跳入口
     3. 优先以真实出口的 ip_cache / 在线反查结果校准行元数据，严禁反向覆盖污染 ip_cache
     4. 返回各网络属性的统计分布 dict，如 {"isp": 12, "datacenter": 35}
     """
@@ -1867,7 +1767,9 @@ async def enrich_proxies_metadata(survivors: list[dict], cache_path: str = "") -
         return {}
 
     persistent_cache = load_ip_cache(filepath=cache_path)
-    ip_to_resolve = set()
+
+    # Pass A: 先收集并批量解析所有落地出口 (target_ip = egress_ip or host)
+    egress_to_resolve = set()
     for r in survivors:
         target_ip = r.get("egress_ip", "").strip() or r.get("host", "").strip()
 
@@ -1879,48 +1781,49 @@ async def enrich_proxies_metadata(survivors: list[dict], cache_path: str = "") -
                 or not cached_entry.get("country")
                 or (not is_ip_literal(target_ip) and not cached_entry.get("resolved_ip"))
             ):
-                ip_to_resolve.add(target_ip)
-
-        host_ip = r.get("host", "").strip()
-        if host_ip and host_ip != target_ip and host_ip not in ("127.0.0.1", "localhost"):
-            h_entry = persistent_cache.get(host_ip, {})
-            if not h_entry.get("asn") or (not is_ip_literal(host_ip) and not h_entry.get("resolved_ip")):
-                ip_to_resolve.add(host_ip)
+                egress_to_resolve.add(target_ip)
 
     ip_cache: dict[str, tuple[str, str]] = {}
-    if ip_to_resolve:
-        log.info("正在为 %d 个唯一出口 IP/域名批量解析 ASN 与国家属性...", len(ip_to_resolve))
-        ip_cache = await resolve_asn_batch_online_async(list(ip_to_resolve), cache_path=cache_path)
+    if egress_to_resolve:
+        log.info("正在为 %d 个唯一出口 IP/域名批量解析 ASN 与国家属性...", len(egress_to_resolve))
+        ip_cache = await resolve_asn_batch_online_async(list(egress_to_resolve), cache_path=cache_path)
 
-    # 统一汇流 ip_cache、存活节点自身 asn 与持久化缓存中所有未收录 ASN，单次批量定性入库后再执行 classify_asn
-    unrecorded_map: dict[str, dict] = {}
-    for tip, (asn_c, isp_n) in ip_cache.items():
-        code = _extract_asn_code(asn_c, isp_n)
-        if code and not is_asn_recorded(code) and code not in unrecorded_map:
-            unrecorded_map[code] = {"asn": code, "isp": isp_n, "ip": tip, "count": 0}
-    for r in survivors:
-        tip = r.get("egress_ip", "").strip() or r.get("host", "").strip()
-        raw_a, raw_i = "", ""
-        if tip and tip in ip_cache and ip_cache[tip][0]:
-            raw_a, raw_i = ip_cache[tip]
-        elif tip and tip in persistent_cache and persistent_cache[tip].get("asn"):
-            raw_a = persistent_cache[tip].get("asn", "")
-            raw_i = persistent_cache[tip].get("isp", "")
-        if not raw_a:
-            raw_a = r.get("asn", "").strip()
-            raw_i = r.get("isp", "").strip()
-        code = _extract_asn_code(raw_a, raw_i)
-        if code and not is_asn_recorded(code):
-            if code not in unrecorded_map:
-                unrecorded_map[code] = {"asn": code, "isp": raw_i, "ip": tip if is_valid_public_ip(tip) else "", "count": 0}
-            unrecorded_map[code]["count"] = unrecorded_map[code].get("count", 0) + 1
+    def _collect_unrecorded(
+        asn_pairs: dict[str, tuple[str, str]],
+        include_survivors: bool,
+        cur_persistent_cache: dict[str, dict],
+    ) -> dict[str, dict]:
+        unrec: dict[str, dict] = {}
+        for tip, (asn_c, isp_n) in asn_pairs.items():
+            code = _extract_asn_code(asn_c, isp_n)
+            if code and not is_asn_recorded(code) and code not in unrec:
+                unrec[code] = {"asn": code, "isp": isp_n, "ip": tip if is_valid_public_ip(tip) else "", "count": 0}
+        if include_survivors:
+            for r in survivors:
+                tip = r.get("egress_ip", "").strip() or r.get("host", "").strip()
+                raw_a, raw_i = "", ""
+                if tip and tip in asn_pairs and asn_pairs[tip][0]:
+                    raw_a, raw_i = asn_pairs[tip]
+                elif tip and tip in cur_persistent_cache and cur_persistent_cache[tip].get("asn"):
+                    raw_a = cur_persistent_cache[tip].get("asn", "")
+                    raw_i = cur_persistent_cache[tip].get("isp", "")
+                if not raw_a:
+                    raw_a = r.get("asn", "").strip()
+                    raw_i = r.get("isp", "").strip()
+                code = _extract_asn_code(raw_a, raw_i)
+                if code and not is_asn_recorded(code):
+                    if code not in unrec:
+                        unrec[code] = {"asn": code, "isp": raw_i, "ip": tip if is_valid_public_ip(tip) else "", "count": 0}
+                    unrec[code]["count"] = unrec[code].get("count", 0) + 1
+        return unrec
+
+    # 统一汇流出口 ip_cache、存活节点自身 asn 与持久化缓存中所有未收录 ASN，单次批量定性入库后再执行 Pass B 筛选
+    unrecorded_map = _collect_unrecorded(ip_cache, True, persistent_cache)
     if unrecorded_map:
         log.info("【质检在线反查】发现 %d 个未收录 ASN，执行权威自动入库...", len(unrecorded_map))
         auto_enrich_and_save_asns(list(unrecorded_map.values()))
 
     persistent_cache = load_ip_cache(filepath=cache_path)
-    calibrated_ips: set[str] = set()
-    net_stats: dict[str, int] = {}
 
     def _lookup_authoritative(ip_key: str) -> tuple[str, str]:
         if not ip_key:
@@ -1931,6 +1834,45 @@ async def enrich_proxies_metadata(survivors: list[dict], cache_path: str = "") -
         if isinstance(c_item, dict) and c_item.get("asn"):
             return str(c_item.get("asn") or "").strip(), str(c_item.get("isp") or "").strip()
         return "", ""
+
+    # Pass B: 仅对保留或需 WARP 救回的多跳节点补查入口 host_ip，跳过已确认非 WARP 外部机房节点的入口查询
+    host_to_resolve = set()
+    for r in survivors:
+        curr_egress = r.get("egress_ip", "").strip()
+        host_ip = r.get("host", "").strip()
+        target_ip = curr_egress or host_ip
+        if not host_ip or host_ip == target_ip or host_ip in ("127.0.0.1", "localhost"):
+            continue
+        h_entry = persistent_cache.get(host_ip, {})
+        if (
+            host_ip in ip_cache and ip_cache[host_ip][0]
+        ) or (
+            h_entry.get("asn") and (is_ip_literal(host_ip) or h_entry.get("resolved_ip"))
+        ):
+            continue
+
+        auth_asn, auth_isp = _lookup_authoritative(target_ip)
+        is_warp = bool(
+            curr_egress
+            and (is_cloudflare_ip(curr_egress) or is_cloudflare_asn_or_isp(auth_asn, auth_isp))
+        )
+        egress_nt = _normalize_asn_fields(auth_asn, auth_isp)[2] if auth_asn else classify_asn("", "")
+        if not is_warp and not is_channel_or_user_source(str(r.get("source") or "").strip()) and egress_nt == "datacenter":
+            continue
+        host_to_resolve.add(host_ip)
+
+    if host_to_resolve:
+        log.info("正在为 %d 个多跳入口 IP/域名补全 ASN 属性...", len(host_to_resolve))
+        host_ip_cache = await resolve_asn_batch_online_async(list(host_to_resolve), cache_path=cache_path)
+        ip_cache.update(host_ip_cache)
+        host_unrecorded = _collect_unrecorded(host_ip_cache, False, persistent_cache)
+        if host_unrecorded:
+            log.info("【质检在线反查】多跳入口发现 %d 个未收录 ASN，执行权威自动入库...", len(host_unrecorded))
+            auto_enrich_and_save_asns(list(host_unrecorded.values()))
+        persistent_cache = load_ip_cache(filepath=cache_path)
+
+    calibrated_ips: set[str] = set()
+    net_stats: dict[str, int] = {}
 
     for r in survivors:
         curr_country = r.get("country", "").strip()
@@ -2190,19 +2132,21 @@ async def async_main(args):
     cf_token = getattr(args, "cf_check_token", "").strip() or CF_CHECK_TOKEN
     cf_concurrency = getattr(args, "cf_concurrency", CF_CONCURRENCY)
     cf_executor = None
+    cf_sem = None
     if cf_endpoint:
         # 质检启动前对 Worker 端点进行单次健康探针校验，若端点自身不可达则全局安全熔断降级
         is_worker_ok = await asyncio.to_thread(check_cf_worker_health, cf_endpoint, 6.0, cf_token)
         if is_worker_ok:
             cf_executor = get_cf_check_executor(max_workers=cf_concurrency)
+            cf_sem = asyncio.Semaphore(max(1, cf_concurrency))
             log.info(
-                "🚀 启用 Cloudflare Worker 独占直连穿透鉴真端点 (SSTP & HTTPS 住宅准入): %s (专用并发: %d)",
+                "🚀 启用 Cloudflare Worker 独占直连穿透鉴真端点 (SSTP 全隧道鉴真): %s (专用并发: %d)",
                 cf_endpoint,
                 cf_concurrency,
             )
         else:
             log.warning(
-                "⚠️ Cloudflare Worker 端点 [%s] 健康探针失败 (不可达/响应异常)，本轮将全局熔断降级为本地轻量握手探测（HTTPS 住宅严格准入与 SSTP 全隧道探测暂不可用）",
+                "⚠️ Cloudflare Worker 端点 [%s] 健康探针失败 (不可达/响应异常)，本轮将全局熔断降级为本地轻量握手探测（SSTP 全隧道探测暂不可用）",
                 cf_endpoint,
             )
             cf_endpoint = ""
@@ -2216,25 +2160,25 @@ async def async_main(args):
         port = r.get("port", 0)
         lock_key = f"{host}:{port}"
         proto_lower = (r.get("proto") or "socks5").lower()
-        uses_cf_worker = bool(cf_endpoint) and (
-            proto_lower == "sstp" or (proto_lower == "https" and r.get("source") == "proxifly")
-        )
+        uses_cf_worker = bool(cf_endpoint) and proto_lower == "sstp"
         if uses_cf_worker:
-            async with get_keyed_lock(lock_key):
-                res = await probe_single(
-                    r,
-                    sem=None,
-                    timeout=args.timeout,
-                    http_timeout=args.http_timeout,
-                    sstp_timeout=args.sstp_timeout,
-                    cf_check_endpoint=cf_endpoint,
-                    cf_executor=cf_executor,
-                    http_probe_timeout=h_to,
-                    http_max_latency_ms=h_lat,
-                    max_fails=args.max_fails,
-                    http_max_fails=h_mf,
-                    fallback_sem=sem,
-                )
+            res = await probe_single(
+                r,
+                sem=None,
+                timeout=args.timeout,
+                http_timeout=args.http_timeout,
+                sstp_timeout=args.sstp_timeout,
+                cf_check_endpoint=cf_endpoint,
+                cf_executor=cf_executor,
+                http_probe_timeout=h_to,
+                http_max_latency_ms=h_lat,
+                max_fails=args.max_fails,
+                http_max_fails=h_mf,
+                fallback_sem=sem,
+                cf_sem=cf_sem,
+                keyed_lock_key=lock_key,
+                cf_check_token=cf_token,
+            )
             worker_done_cnt += 1
             worker_wall_s = max(worker_wall_s, time.monotonic() - t_probe_start)
         else:
@@ -2291,55 +2235,9 @@ async def async_main(args):
     tasks = [_worker(r) for r in rows]
     results = await asyncio.gather(*tasks)
 
-    # 二阶段批量补全与重裁决：针对 Worker 探测发现的未收录新 ASN（以及无 ASN 仅含出口 IP 的 trace 结果），统一查库入库并刷新准入状态
+    # 二阶段批量补全与重裁决：针对 SSTP Worker 探测发现的未收录出口 ASN，统一入库并刷新属性与画像
     worker_pending_rows = [r for r in results if r.get("_worker_exit")]
     if worker_pending_rows:
-        missing_asn_ips = {
-            (r.get("_worker_exit") or {}).get("exit_ip", "").strip()
-            for r in worker_pending_rows
-            if not (r.get("_worker_exit") or {}).get("clean_asn")
-            and is_valid_public_ip((r.get("_worker_exit") or {}).get("exit_ip", "").strip())
-        }
-        if missing_asn_ips:
-            cached_worker_map = load_ip_cache(filepath=_ip_cache_path())
-            uncached_worker_ips = [
-                ip for ip in missing_asn_ips
-                if not (isinstance(cached_worker_map.get(ip), dict) and cached_worker_map[ip].get("asn"))
-            ]
-            resolved_worker_map = (
-                await resolve_asn_batch_online_async(uncached_worker_ips, cache_path=_ip_cache_path())
-                if uncached_worker_ips
-                else {}
-            )
-            if uncached_worker_ips:
-                cached_worker_map = load_ip_cache(filepath=_ip_cache_path())
-            for r in worker_pending_rows:
-                w_exit = r.get("_worker_exit") or {}
-                if w_exit.get("clean_asn"):
-                    continue
-                e_ip = (w_exit.get("exit_ip") or "").strip()
-                if not e_ip:
-                    continue
-                r_asn, r_isp = "", ""
-                if e_ip in resolved_worker_map and resolved_worker_map[e_ip][0]:
-                    r_asn, r_isp = resolved_worker_map[e_ip]
-                elif isinstance(cached_worker_map.get(e_ip), dict) and cached_worker_map[e_ip].get("asn"):
-                    r_asn = str(cached_worker_map[e_ip].get("asn") or "").strip()
-                    r_isp = str(cached_worker_map[e_ip].get("isp") or "").strip()
-                r_code = _extract_asn_code(r_asn, r_isp) or r_asn
-                if r_code:
-                    w_exit["clean_asn"] = r_code
-                    w_exit["clean_isp"] = ASN_TO_PROVIDER.get(r_code, "") or r_isp or ASN_DATABASE_ASN_TO_ISP.get(r_code, "")
-                    cf_obj = w_exit.get("cf_res")
-                    if isinstance(cf_obj, dict):
-                        exit_obj = cf_obj.setdefault("exit", {})
-                        if isinstance(exit_obj, dict):
-                            exit_obj["asn"] = {"asn": r_code, "name": w_exit["clean_isp"] or r_isp}
-                if not w_exit.get("c_code") and isinstance(cached_worker_map.get(e_ip), dict):
-                    c_val = str(cached_worker_map[e_ip].get("country") or "").strip()
-                    if c_val:
-                        w_exit["c_code"] = c_val
-
         worker_unrecorded_map: dict[str, dict] = {}
         for r in worker_pending_rows:
             w_exit = r.get("_worker_exit") or {}
@@ -2362,52 +2260,7 @@ async def async_main(args):
             e_ip = w_exit.get("exit_ip", "")
             c_code = w_exit.get("c_code", "")
             host = r.get("host", "")
-            port = r.get("port", 0)
-            if mode == "https_proxifly":
-                if is_datacenter_result(w_exit.get("cf_res") or {}):
-                    if "_worker_diag" in r:
-                        r["_worker_diag"]["datacenter_rejected"] = True
-                    r["is_alive"] = False
-                    r["delay_ms"] = 0
-                    r["status"] = "datacenter_rejected"
-                    r["colo"] = ""
-                    r["fail_count"] = safe_int(r.get("_old_fc"), 0) + 1
-                    if host:
-                        r["_cache_update"] = {
-                            "host": host,
-                            "entry": {
-                                "asn": c_asn,
-                                "isp": c_isp,
-                                "net_type": "datacenter",
-                                "country": c_code,
-                                "resolved_ip": e_ip,
-                            },
-                        }
-                    log.debug("🚫 拦截到数据中心/机房 HTTPS 节点 [%s:%s] (ASN: %s, ISP: %s)，已移出并拒收准入", host, port, c_asn, c_isp)
-                else:
-                    n_type = classify_asn(c_asn, c_isp)
-                    r["is_alive"] = True
-                    r["delay_ms"] = safe_int(w_exit.get("delay_ms"), 1)
-                    r["status"] = "alive"
-                    r["colo"] = "-"
-                    r["fail_count"] = 0
-                    r["country"] = c_code or r.get("country", "")
-                    r["egress_ip"] = e_ip or r.get("egress_ip", "")
-                    r["asn"] = format_asn_isp(c_asn, c_isp)
-                    r["isp"] = c_isp
-                    r["net_type"] = n_type
-                    if host:
-                        r["_cache_update"] = {
-                            "host": host,
-                            "entry": {
-                                "asn": c_asn,
-                                "isp": c_isp,
-                                "net_type": n_type,
-                                "country": c_code,
-                                "resolved_ip": e_ip,
-                            },
-                        }
-            elif mode == "sstp" and c_asn:
+            if mode == "sstp" and c_asn:
                 n_type = classify_asn(c_asn, c_isp)
                 r["asn"] = format_asn_isp(c_asn, c_isp)
                 r["isp"] = c_isp
@@ -2454,11 +2307,6 @@ async def async_main(args):
     )
     log.info("[通用代理 质检] 探测原因汇总: %s", reason_summary)
     log.info("[通用代理 质检] 协议分布明细: %s", proto_summary)
-
-    # 汇总机房拦截数据（避免逐条输出刷屏）
-    dc_rejected_https = sum(1 for r in results if r.get("status") == "datacenter_rejected")
-    if dc_rejected_https > 0:
-        log.info("🚫 【HTTPS 机房拦截】累计拦截并剔除数据中心/机房 HTTPS 节点 %d 个 (拒收准入存活列表)", dc_rejected_https)
 
     _log_and_clear_worker_diagnostics(
         results,
@@ -2530,8 +2378,6 @@ async def async_main(args):
 
     # 识别因外部源机房准入策略被拒收的节点（与物理超时的死节点严格解耦，绝不写入墓地）
     def _is_ext_datacenter(r) -> bool:
-        if r.get("status") == "datacenter_rejected":
-            return True
         src_val = str(r.get("source") or "").strip()
         if not is_channel_or_user_source(src_val):
             nt_check = str(r.get("net_type") or "").strip().lower()
