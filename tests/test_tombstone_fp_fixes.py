@@ -1353,7 +1353,7 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
                     "exit": {"ip": host, "country_code": "US"},  # 刻意省略 asn
                 }
 
-            async def _fake_resolve_batch(ips, cache_path=""):
+            async def _fake_resolve_batch(ips, cache_path="", **kwargs):
                 disk = providers.load_ip_cache(filepath=cache_path)
                 out = {}
                 for ip in ips:
@@ -1676,6 +1676,170 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
 
             self.assertEqual(health_tokens, ["cli-cf-tok"])
             self.assertEqual(worker_tokens, ["cli-cf-tok"])
+
+
+class TestProxyPoolAndBatchResolverOptimization(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self._saved_dead_ip_proxies = set(providers._DEAD_IP_PROBE_PROXIES)
+
+    def tearDown(self):
+        providers._DEAD_IP_PROBE_PROXIES.clear()
+        providers._DEAD_IP_PROBE_PROXIES.update(self._saved_dead_ip_proxies)
+
+    def test_select_quality_proxies_round_robin_dedup_exit_and_demotes_http(self):
+        rows = [
+            {"proto": "socks5", "url": "socks5://1.1.1.1:1080", "status": "alive", "fail_count": 0, "country": "CN", "delay_ms": 10, "host": "1.1.1.1", "egress_ip": "1.1.1.1"},
+            {"proto": "https", "url": "https://2.2.2.2:443", "status": "alive", "fail_count": 1, "country": "US", "delay_ms": 20, "host": "2.2.2.2", "egress_ip": "2.2.2.2"},
+            {"proto": "http", "url": "http://3.3.3.3:8080", "status": "alive", "fail_count": 0, "country": "US", "delay_ms": 15, "host": "3.3.3.3", "egress_ip": "3.3.3.3"},
+            {"proto": "socks5", "url": "socks5://10.0.0.1:1080", "status": "alive", "fail_count": 0, "country": "US", "delay_ms": 60, "host": "10.0.0.1", "egress_ip": "9.9.9.1"},
+            {"proto": "https", "url": "https://10.0.0.2:443", "status": "alive", "fail_count": 0, "country": "US", "delay_ms": 50, "host": "10.0.0.2", "egress_ip": "9.9.9.1"},
+            {"proto": "https", "url": "https://10.0.0.3:443", "status": "alive", "fail_count": 0, "country": "US", "delay_ms": 70, "host": "10.0.0.3", "egress_ip": "9.9.9.2"},
+            {"proto": "https", "url": "https://10.0.0.4:443", "status": "alive", "fail_count": 0, "country": "US", "delay_ms": 80, "host": "10.0.0.4", "egress_ip": "9.9.9.3"},
+            {"proto": "https", "url": "https://20.0.0.1:443", "status": "alive", "fail_count": 0, "country": "DE", "delay_ms": 100, "host": "20.0.0.1", "egress_ip": "8.8.8.1"},
+            {"proto": "https", "url": "https://20.0.0.2:443", "status": "alive", "fail_count": 0, "country": "DE", "delay_ms": 110, "host": "20.0.0.2", "egress_ip": "8.8.8.2"},
+            {"proto": "https", "url": "https://30.0.0.1:443", "status": "alive", "fail_count": 0, "country": "JP", "delay_ms": 120, "host": "30.0.0.1", "egress_ip": "7.7.7.1"},
+            {"proto": "socks5", "url": "socks5://30.0.0.2:1080", "status": "alive", "fail_count": 0, "country": "JP", "delay_ms": 700, "host": "30.0.0.2", "egress_ip": "7.7.7.2"},
+        ]
+
+        res_api = providers.select_quality_proxies_from_rows(
+            rows, limit=5, max_delay=500, allowed_protos=("socks5", "https", "http"), fallback_max_delay=1000
+        )
+        self.assertEqual(
+            res_api,
+            [
+                "socks5h://10.0.0.1:1080",
+                "https://20.0.0.1:443",
+                "https://30.0.0.1:443",
+                "https://10.0.0.3:443",
+                "https://20.0.0.2:443",
+            ],
+        )
+
+        res_with_fallback = providers.select_quality_proxies_from_rows(
+            rows, limit=8, max_delay=500, allowed_protos=("socks5", "https", "http"), fallback_max_delay=1000
+        )
+        self.assertEqual(len(res_with_fallback), 8)
+        self.assertIn("socks5h://30.0.0.2:1080", res_with_fallback[:-1])
+        self.assertEqual(res_with_fallback[-1], "http://3.3.3.3:8080")
+        self.assertNotIn("https://10.0.0.2:443", res_with_fallback)
+
+        res_ipinfo = providers.select_quality_proxies_from_rows(
+            rows, limit=3, max_delay=500, allowed_protos=("socks5", "http"), fallback_max_delay=1000
+        )
+        self.assertEqual(
+            res_ipinfo,
+            [
+                "socks5h://10.0.0.1:1080",
+                "socks5h://30.0.0.2:1080",
+                "http://3.3.3.3:8080",
+            ],
+        )
+
+    def test_fetch_url_via_proxy_adds_proxy_insecure_for_https_and_connect_timeout(self):
+        captured_cmds: list[list[str]] = []
+
+        def _fake_run(cmd, **kwargs):
+            captured_cmds.append(list(cmd))
+            return SimpleNamespace(returncode=0, stdout=b"HTTP/1.1 200 OK\r\n\r\n[]\n__CURL_STATUS__:200")
+
+        with patch("providers.shutil.which", side_effect=lambda name: "curl" if name == "curl" else None), \
+             patch("providers.subprocess.run", side_effect=_fake_run):
+            sc1, _, _ = providers._fetch_url_via_proxy("http://ip-api.com/batch", proxy="https://1.2.3.4:443", timeout=6.0)
+            sc2, _, _ = providers._fetch_url_via_proxy("http://ip-api.com/batch", proxy="socks5h://1.2.3.4:1080", timeout=6.0)
+
+        self.assertEqual(sc1, 200)
+        self.assertEqual(sc2, 200)
+        self.assertIn("--proxy-insecure", captured_cmds[0])
+        self.assertIn("--connect-timeout", captured_cmds[0])
+        self.assertEqual(captured_cmds[0][captured_cmds[0].index("--connect-timeout") + 1], "4")
+        self.assertEqual(captured_cmds[0][captured_cmds[0].index("--max-time") + 1], "6")
+        self.assertEqual(captured_cmds[0][captured_cmds[0].index("-x") + 1], "https://1.2.3.4:443")
+
+        self.assertNotIn("--proxy-insecure", captured_cmds[1])
+        self.assertIn("--connect-timeout", captured_cmds[1])
+
+        with patch("providers.shutil.which", return_value=None):
+            with self.assertRaisesRegex(RuntimeError, "socks/https proxy"):
+                providers._fetch_url_via_proxy("http://ip-api.com/batch", proxy="https://1.2.3.4:443", timeout=6.0)
+
+    async def test_enrich_proxies_metadata_passes_fresh_verified_proxies_to_batch_resolver(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_path = os.path.join(tmpdir, "ip_cache.json")
+            with open(cache_path, "w", encoding="utf-8") as f:
+                json.dump({}, f)
+
+            survivors = [
+                {
+                    "url": "https://30.0.0.1:443", "proto": "https", "host": "30.0.0.1", "port": "443",
+                    "egress_ip": "7.7.7.1", "country": "JP", "delay_ms": 120, "fail_count": 0,
+                    "status": "alive", "is_alive": True, "source": "EDT-Pages",
+                },
+                {
+                    "url": "socks5://10.0.0.1:1080", "proto": "socks5", "host": "10.0.0.1", "port": "1080",
+                    "egress_ip": "9.9.9.1", "country": "US", "delay_ms": 150, "fail_count": 0,
+                    "status": "alive", "is_alive": True, "source": "@danfeng_chat",
+                },
+                {
+                    "url": "socks5://20.0.0.1:1080", "proto": "socks5", "host": "20.0.0.1", "port": "1080",
+                    "egress_ip": "8.8.8.1", "country": "DE", "delay_ms": 50, "fail_count": 1,
+                    "status": "timeout", "is_alive": False, "source": "@danfeng_chat",
+                },
+            ]
+            seen_candidates: list[list[str] | None] = []
+
+            async def _fake_batch_async(targets, cache_path="", **kwargs):
+                seen_candidates.append(kwargs.get("proxy_candidates"))
+                return {
+                    "7.7.7.1": ("AS4766", "Korea Telecom"),
+                    "9.9.9.1": ("AS7922", "Comcast"),
+                    "8.8.8.1": ("AS3320", "Deutsche Telekom"),
+                    "30.0.0.1": ("AS4766", "Korea Telecom"),
+                    "10.0.0.1": ("AS7922", "Comcast"),
+                    "20.0.0.1": ("AS3320", "Deutsche Telekom"),
+                }
+
+            with patch("proxies_verify.resolve_asn_batch_online_async", side_effect=_fake_batch_async), \
+                 patch("proxies_verify.auto_enrich_and_save_asns", return_value=0):
+                await proxies_verify.enrich_proxies_metadata(survivors, cache_path=cache_path)
+
+        self.assertGreaterEqual(len(seen_candidates), 1)
+        self.assertEqual(seen_candidates[0], ["socks5h://10.0.0.1:1080", "https://30.0.0.1:443"])
+
+    def test_resolve_asn_batch_online_uses_6s_timeout_and_logs_summary(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_path = os.path.join(tmpdir, "ip_cache.json")
+            with open(cache_path, "w", encoding="utf-8") as f:
+                json.dump({}, f)
+
+            seen_timeouts: list[float] = []
+
+            def _fake_fetch(url, proxy="", timeout=4.0, method="GET", data=None, headers=None, prefer_curl_direct=False):
+                seen_timeouts.append(timeout)
+                return 200, {"x-rl": "14", "x-ttl": "60"}, json.dumps([
+                    {
+                        "query": "8.8.8.8",
+                        "status": "success",
+                        "countryCode": "US",
+                        "as": "AS15169 Google LLC",
+                        "isp": "Google LLC",
+                    }
+                ])
+
+            with patch("providers._fetch_url_via_proxy", side_effect=_fake_fetch):
+                with self.assertLogs(providers.log, level="INFO") as cm:
+                    res = providers.resolve_asn_batch_online(
+                        ["8.8.8.8"],
+                        persist=False,
+                        cache_path=cache_path,
+                        proxy_candidates=["https://1.2.3.4:443"],
+                        start_offset=0,
+                    )
+
+        self.assertEqual(res, {"8.8.8.8": ("AS15169", providers.ASN_TO_PROVIDER.get("AS15169", "Google Cloud"))})
+        self.assertEqual(seen_timeouts, [6.0])
+        logs_text = "\n".join(cm.output)
+        self.assertIn("【批量 ASN 观测】", logs_text)
+        self.assertIn("分批 1/1 成功 (代理: 1, 直连: 0, 候选池: 1, 代理失败试错: 0, 单点兜底: 0)", logs_text)
 
 
 if __name__ == "__main__":

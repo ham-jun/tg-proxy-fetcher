@@ -66,6 +66,7 @@ from providers import (
     PROXY_CSV_FIELDS,
     LEGACY_DEFAULT_FIRST_SEEN,
     resolve_asn_batch_online_async,
+    select_quality_proxies_from_rows,
     load_ip_cache,
     is_cloudflare_asn_or_isp,
     is_cloudflare_ip,
@@ -1767,6 +1768,13 @@ async def enrich_proxies_metadata(survivors: list[dict], cache_path: str = "") -
         return {}
 
     persistent_cache = load_ip_cache(filepath=cache_path)
+    fresh_proxies = select_quality_proxies_from_rows(
+        survivors,
+        limit=32,
+        max_delay=500,
+        allowed_protos=("socks5", "https", "http"),
+        fallback_max_delay=1000,
+    )
 
     # Pass A: 先收集并批量解析所有落地出口 (target_ip = egress_ip or host)
     egress_to_resolve = set()
@@ -1786,7 +1794,12 @@ async def enrich_proxies_metadata(survivors: list[dict], cache_path: str = "") -
     ip_cache: dict[str, tuple[str, str]] = {}
     if egress_to_resolve:
         log.info("正在为 %d 个唯一出口 IP/域名批量解析 ASN 与国家属性...", len(egress_to_resolve))
-        ip_cache = await resolve_asn_batch_online_async(list(egress_to_resolve), cache_path=cache_path)
+        if fresh_proxies:
+            ip_cache = await resolve_asn_batch_online_async(
+                list(egress_to_resolve), cache_path=cache_path, proxy_candidates=fresh_proxies
+            )
+        else:
+            ip_cache = await resolve_asn_batch_online_async(list(egress_to_resolve), cache_path=cache_path)
 
     def _collect_unrecorded(
         asn_pairs: dict[str, tuple[str, str]],
@@ -1863,7 +1876,12 @@ async def enrich_proxies_metadata(survivors: list[dict], cache_path: str = "") -
 
     if host_to_resolve:
         log.info("正在为 %d 个多跳入口 IP/域名补全 ASN 属性...", len(host_to_resolve))
-        host_ip_cache = await resolve_asn_batch_online_async(list(host_to_resolve), cache_path=cache_path)
+        if fresh_proxies:
+            host_ip_cache = await resolve_asn_batch_online_async(
+                list(host_to_resolve), cache_path=cache_path, proxy_candidates=fresh_proxies
+            )
+        else:
+            host_ip_cache = await resolve_asn_batch_online_async(list(host_to_resolve), cache_path=cache_path)
         ip_cache.update(host_ip_cache)
         host_unrecorded = _collect_unrecorded(host_ip_cache, False, persistent_cache)
         if host_unrecorded:

@@ -896,15 +896,22 @@ def _build_proxy_trials(
     start_offset: int = 0,
     max_tries: int = 2,
     limit: int = 16,
-    max_delay: int = 500,
+    max_delay: int = 800,
     include_direct: bool = True,
     exclude_proxies: set[str] | None = None,
+    allowed_protos: tuple[str, ...] = ("socks5", "http"),
+    fallback_max_delay: int = 1500,
 ) -> list[str]:
     """过滤已熔断代理，按 start_offset 跨桶轮换构建尝试序列，并按需追加直连兜底。"""
     cand_proxies = (
         list(proxy_candidates)
         if proxy_candidates is not None
-        else get_top_quality_proxies(limit=limit, max_delay=max_delay)
+        else get_top_quality_proxies(
+            limit=limit,
+            max_delay=max_delay,
+            allowed_protos=allowed_protos,
+            fallback_max_delay=fallback_max_delay,
+        )
     )
     with lock:
         dead_snapshot = set(dead_set)
@@ -968,6 +975,8 @@ def _fetch_url_via_proxy(
 
     if curl_bin and (proxy or prefer_curl_direct):
         ua = req_headers.get("User-Agent", _DEFAULT_BROWSER_UA)
+        max_time_sec = max(1, int(round(timeout)))
+        connect_timeout_sec = min(4, max_time_sec)
         cmd = [
             curl_bin,
             "-sSL",
@@ -977,13 +986,17 @@ def _fetch_url_via_proxy(
             "\n__CURL_STATUS__:%{http_code}",
             "-A",
             ua,
+            "--connect-timeout",
+            str(connect_timeout_sec),
             "--max-time",
-            str(max(1, int(round(timeout)))),
+            str(max_time_sec),
         ]
         for hk, hv in req_headers.items():
             if hk.lower() != "user-agent":
                 cmd.extend(["-H", f"{hk}: {hv}"])
         if proxy:
+            if proxy.lower().startswith("https://"):
+                cmd.append("--proxy-insecure")
             cmd.extend(["-x", proxy])
         req_method = (method or "GET").upper()
         if req_method != "GET":
@@ -1005,8 +1018,8 @@ def _fetch_url_via_proxy(
             raise RuntimeError(f"curl exited with {res.returncode}")
         return status_code, resp_headers, body
 
-    if proxy and proxy.startswith("socks"):
-        raise RuntimeError("curl unavailable for socks proxy")
+    if proxy and proxy.lower().startswith(("socks", "https://")):
+        raise RuntimeError("curl unavailable for socks/https proxy")
 
     req_headers.setdefault("User-Agent", "Mozilla/5.0")
     req = urllib.request.Request(
@@ -1110,9 +1123,11 @@ def resolve_asn_online(
         _IP_PROBE_STATE_LOCK,
         start_offset=effective_offset,
         max_tries=2,
-        limit=16,
+        limit=32,
         max_delay=500,
         include_direct=True,
+        allowed_protos=("socks5", "https", "http"),
+        fallback_max_delay=1000,
     )
 
     def _is_proxy_unhealthy(bad_proxy: str) -> bool:
@@ -1767,18 +1782,31 @@ def resolve_asn_batch_online(
         return results
 
     log.info("【批量 ASN 解析】待解析出口 IP 数量: %d 个 (分批步长: %d)", len(pending_ips), max_chunk_size)
+    t_batch_start = time.monotonic()
 
     cand_proxies = (
         list(proxy_candidates)
         if proxy_candidates is not None
-        else get_top_quality_proxies(limit=16, max_delay=500)
+        else get_top_quality_proxies(
+            limit=32,
+            max_delay=500,
+            allowed_protos=("socks5", "https", "http"),
+            fallback_max_delay=1000,
+        )
     )
     throttled_proxies: set[str] = set()
     fallback_pool: concurrent.futures.ThreadPoolExecutor | None = None
+    total_chunks = 0
+    ok_chunks = 0
+    proxy_ok_chunks = 0
+    direct_ok_chunks = 0
+    proxy_fail_attempts = 0
+    missed_fallback_cnt = 0
 
     try:
         # 按 max_chunk_size 切块批量 POST
         for i in range(0, len(pending_ips), max_chunk_size):
+            total_chunks += 1
             chunk = pending_ips[i : i + max_chunk_size]
             payload = json.dumps([
                 {"query": ip, "fields": "status,message,query,countryCode,city,as,asname,org,isp"}
@@ -1807,7 +1835,7 @@ def resolve_asn_batch_online(
                     status_code, resp_headers, raw_data = _fetch_url_via_proxy(
                         "http://ip-api.com/batch",
                         proxy=p,
-                        timeout=10.0,
+                        timeout=6.0,
                         method="POST",
                         data=payload,
                         headers={
@@ -1819,11 +1847,18 @@ def resolve_asn_batch_online(
                     x_ttl = safe_int(resp_headers.get("x-ttl"), -1)
                     if status_code == 429 or status_code >= 500 or status_code == 0:
                         _mark_dead_proxy_in(p, _DEAD_IP_PROBE_PROXIES, _IP_PROBE_STATE_LOCK)
+                        if p:
+                            proxy_fail_attempts += 1
                         continue
                     data_list = json.loads(raw_data)
                     if isinstance(data_list, list):
                         used_proxy = p
                         batch_ok = True
+                        ok_chunks += 1
+                        if p:
+                            proxy_ok_chunks += 1
+                        else:
+                            direct_ok_chunks += 1
                         for item in data_list:
                             query_ip = (item.get("query") or "").strip()
                             if not query_ip:
@@ -1873,9 +1908,13 @@ def resolve_asn_batch_online(
                                             cache[tgt] = tgt_entry
                         break
                     _mark_dead_proxy_in(p, _DEAD_IP_PROBE_PROXIES, _IP_PROBE_STATE_LOCK)
+                    if p:
+                        proxy_fail_attempts += 1
                 except Exception as e:
                     last_err = e
                     _mark_dead_proxy_in(p, _DEAD_IP_PROBE_PROXIES, _IP_PROBE_STATE_LOCK)
+                    if p:
+                        proxy_fail_attempts += 1
                     log.debug("【批量 ASN 解析】第 %d 批代理 %s 请求异常: %s", chunk_idx + 1, p or "直连", e)
 
             if not batch_ok and last_err is not None:
@@ -1884,6 +1923,7 @@ def resolve_asn_batch_online(
             # 若批量失败或个别 IP 漏失，针对缺失 IP 在复用线程池内并发调用单点通道兜底
             missed_ips = [ip for ip in chunk if ip not in results]
             if missed_ips:
+                missed_fallback_cnt += len(missed_ips)
                 if fallback_pool is None:
                     fallback_pool = concurrent.futures.ThreadPoolExecutor(
                         max_workers=2,
@@ -1952,6 +1992,18 @@ def resolve_asn_batch_online(
         else:
             save_ip_cache(cache)
         log.info("【持久化 IP 缓存】已更新本地 IP 缓存画像: 当前总计收录 %d 个 IP/域名网络画像", len(cache))
+
+    log.info(
+        "【批量 ASN 观测】耗时 %.1fs | 分批 %d/%d 成功 (代理: %d, 直连: %d, 候选池: %d, 代理失败试错: %d, 单点兜底: %d)",
+        time.monotonic() - t_batch_start,
+        ok_chunks,
+        total_chunks,
+        proxy_ok_chunks,
+        direct_ok_chunks,
+        len(cand_proxies),
+        proxy_fail_attempts,
+        missed_fallback_cnt,
+    )
 
     return results
 
@@ -4306,70 +4358,133 @@ def save_scan_ips_by_asn(asn_groups: dict, output_dir: str, min_nodes: int = 5) 
 save_scan_dir = save_scan_ips_by_asn
 
 
-def get_top_quality_proxies(
-    csv_path: str = "data/proxies.csv",
-    limit: int = 8,
-    max_delay: int = 350,
+def select_quality_proxies_from_rows(
+    rows: list[dict],
+    limit: int = 16,
+    max_delay: int = 800,
+    allowed_protos: tuple[str, ...] = ("socks5", "http"),
+    fallback_max_delay: int = 1500,
 ) -> list[str]:
     """
-    从本地已质检的 proxies.csv 中智能提取跨区、低延时、0 失败率的优质代理列表：
-    分段轮换防封架构：
-    1. 严格排除国内 CN 节点（境内节点访问境外 IPinfo 易被阻断或握手重置）
-    2. 按国家/地区分桶（如 US, SG, DE, JP, HK, GB, FR 等），优先从每个国家各取 1 个最低延时节点
-    3. 组建跨大洲、跨机房多元化代理候选链，彻底避免单一机房/区域连坐触发 Cloudflare 验证码
-    4. 自动将 socks5:// 协议前缀转换为 socks5h:// 以确保代理端远程解析 DNS
+    从代理行列表（proxies.csv 或内存质检 survivors）智能提取跨国、去重出口、低延时、0 失败率的优质代理：
+    1. 排除 CN 与空国家节点，仅保留存活 (status=='alive' 或 is_alive=True) 且 fail_count==0 节点；
+    2. 按真实出口 IP (egress_ip 或 host) 去重，避免多条代理共享同一出口触发单 IP 频控；
+    3. 协议分层：优先选用非 http 的稳定协议 (socks5 > https)，仅当数量不足 limit 时才用 http 兜底；
+    4. 延迟分层：优先采用 <= max_delay 的节点，不足 limit 时平滑放宽至 fallback_max_delay；
+    5. 真正跨国家多轮 Round-Robin 抽取（每轮各国各取 1 条），避免单一国家桶占满全部槽位；
+    6. socks5:// 自动转换为 socks5h:// 以保证远端 DNS 解析。
+    """
+    if not rows or limit <= 0:
+        return []
+
+    proto_set = {str(p).strip().lower() for p in (allowed_protos or ()) if p}
+    if not proto_set:
+        return []
+    proto_rank_map = {"socks5": 0, "https": 1, "http": 2}
+    eff_fallback = max(int(max_delay), int(fallback_max_delay))
+
+    def _pick_from_protos(target_protos: set[str], need: int, used_exits: set[str]) -> list[str]:
+        if need <= 0 or not target_protos:
+            return []
+        best_by_exit: dict[str, tuple[int, int, int, str, str, str]] = {}
+        for r in rows:
+            if not isinstance(r, dict):
+                continue
+            status = str(r.get("status") or "").strip().lower()
+            is_alive = (status == "alive") or (not status and bool(r.get("is_alive")))
+            if not is_alive or safe_int(r.get("fail_count"), 99) != 0:
+                continue
+            proto = str(r.get("proto") or "").strip().lower()
+            if proto not in target_protos:
+                continue
+            country = str(r.get("country") or "").strip().upper()
+            if not country or country == "CN":
+                continue
+            dms = safe_int(r.get("delay_ms"), 99999)
+            if not (0 < dms <= eff_fallback):
+                continue
+            url = str(r.get("url") or "").strip()
+            if not url:
+                continue
+            exit_key = (
+                str(r.get("egress_ip") or "").strip()
+                or str(r.get("host") or "").strip()
+                or url
+            ).lower()
+            if exit_key in used_exits:
+                continue
+            delay_tier = 0 if dms <= max_delay else 1
+            p_rank = proto_rank_map.get(proto, 9)
+            cand = (delay_tier, p_rank, dms, country, proto, url)
+            prev = best_by_exit.get(exit_key)
+            if prev is None or cand[:3] < prev[:3]:
+                best_by_exit[exit_key] = cand
+
+        if not best_by_exit:
+            return []
+
+        fast_entries = {ek: c for ek, c in best_by_exit.items() if c[0] == 0}
+        active_entries = fast_entries if len(fast_entries) >= need else best_by_exit
+
+        by_country: dict[str, list[tuple[int, int, int, str, str, str]]] = {}
+        for ek, c in active_entries.items():
+            by_country.setdefault(c[3], []).append((c[0], c[1], c[2], ek, c[4], c[5]))
+        for c_list in by_country.values():
+            c_list.sort(key=lambda x: x[:3])
+        sorted_countries = sorted(by_country.keys(), key=lambda cc: by_country[cc][0][:3])
+
+        chosen: list[str] = []
+        round_idx = 0
+        while len(chosen) < need:
+            added_any = False
+            for cc in sorted_countries:
+                bucket = by_country[cc]
+                if round_idx < len(bucket):
+                    _, _, _, ek, proto, raw_url = bucket[round_idx]
+                    used_exits.add(ek)
+                    if proto == "socks5" and raw_url.startswith("socks5://"):
+                        chosen.append("socks5h://" + raw_url[len("socks5://"):])
+                    else:
+                        chosen.append(raw_url)
+                    added_any = True
+                    if len(chosen) >= need:
+                        break
+            if not added_any:
+                break
+            round_idx += 1
+        return chosen
+
+    used_exits: set[str] = set()
+    primary_protos = proto_set - {"http"}
+    selected = _pick_from_protos(primary_protos, limit, used_exits) if primary_protos else []
+    if len(selected) < limit and "http" in proto_set:
+        selected.extend(_pick_from_protos({"http"}, limit - len(selected), used_exits))
+    return selected
+
+
+def get_top_quality_proxies(
+    csv_path: str = "data/proxies.csv",
+    limit: int = 16,
+    max_delay: int = 800,
+    allowed_protos: tuple[str, ...] = ("socks5", "http"),
+    fallback_max_delay: int = 1500,
+) -> list[str]:
+    """
+    从本地已质检的 proxies.csv 中智能提取跨区、去重出口、低延时、0 失败率的优质代理列表，
+    默认服务于 IPinfo 等大页面探针（优先 socks5，http 仅在数量不足时兜底）。
     """
     if not os.path.isfile(csv_path):
         return []
     try:
-        by_country: dict[str, list[tuple[int, str, str]]] = {}
         with open(csv_path, "r", encoding="utf-8-sig") as f:
-            reader = csv.DictReader(f)
-            for r in reader:
-                if r.get("status") == "alive" and safe_int(r.get("fail_count"), 99) == 0:
-                    proto = (r.get("proto") or "").lower()
-                    if proto in ("socks5", "http"):
-                        country = str(r.get("country") or "").strip().upper()
-                        if not country or country == "CN":
-                            continue
-                        dms = safe_int(r.get("delay_ms"), 99999)
-                        if 0 < dms <= max_delay:
-                            url = r.get("url") or ""
-                            if url:
-                                by_country.setdefault(country, []).append((dms, proto, url))
-
-        # 各国家桶内部按延时升序排序
-        for c in by_country:
-            by_country[c].sort(key=lambda x: x[0])
-
-        # 按各国家桶的最优延迟排序国家优先顺序
-        sorted_countries = sorted(by_country.keys(), key=lambda c: by_country[c][0][0])
-
-        # 轮换分桶抽样：优先每个国家抽取 1 条
-        selected = []
-        for c in sorted_countries:
-            if len(selected) >= limit:
-                break
-            selected.append(by_country[c][0])
-
-        # 若国家数量不足 limit，从各桶的次优节点继续补齐
-        if len(selected) < limit:
-            for c in sorted_countries:
-                for cand in by_country[c][1:]:
-                    if len(selected) >= limit:
-                        break
-                    selected.append(cand)
-                if len(selected) >= limit:
-                    break
-
-        result = []
-        for _, proto, raw_url in selected:
-            if proto == "socks5" and raw_url.startswith("socks5://"):
-                clean_url = "socks5h://" + raw_url[len("socks5://"):]
-            else:
-                clean_url = raw_url
-            result.append(clean_url)
-        return result
+            rows = list(csv.DictReader(f))
+        return select_quality_proxies_from_rows(
+            rows,
+            limit=limit,
+            max_delay=max_delay,
+            allowed_protos=allowed_protos,
+            fallback_max_delay=fallback_max_delay,
+        )
     except Exception as e:
         log.debug("读取优质代理列表异常 (已安全隔离): %s", e)
         return []
