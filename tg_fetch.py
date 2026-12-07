@@ -48,6 +48,7 @@ from providers import (
     load_dotenv,
     safe_int,
     clean_asn,
+    canonical_key,
     format_asn_isp,
     send_tg_message,
     ASN_TO_PROVIDER,
@@ -316,6 +317,29 @@ def _parse_proxifly_https_urls() -> list[str]:
 
 
 PROXIFLY_HTTPS_URLS = _parse_proxifly_https_urls()
+
+DEFAULT_MONOSANS_SOCKS5_URLS = [
+    "https://raw.githubusercontent.com/monosans/proxy-list/main/proxies.json",
+    "https://cdn.jsdelivr.net/gh/monosans/proxy-list@main/proxies.json",
+    "https://ghfast.top/https://raw.githubusercontent.com/monosans/proxy-list/main/proxies.json",
+    "https://github.090227.xyz/raw.githubusercontent.com/monosans/proxy-list/main/proxies.json",
+]
+
+DEFAULT_MAXIMILIANFEIX_SOCKS5_URLS = [
+    "https://raw.githubusercontent.com/maximilianfeix/free-proxy-list/main/proxies.json",
+    "https://cdn.jsdelivr.net/gh/maximilianfeix/free-proxy-list@main/proxies.json",
+    "https://ghfast.top/https://raw.githubusercontent.com/maximilianfeix/free-proxy-list/main/proxies.json",
+    "https://github.090227.xyz/raw.githubusercontent.com/maximilianfeix/free-proxy-list/main/proxies.json",
+]
+
+MONOSANS_SOCKS5_URLS = _parse_url_list_env(
+    ("MONOSANS_SOCKS5_URLS", "MONOSANS_SOCKS5_URL"),
+    DEFAULT_MONOSANS_SOCKS5_URLS,
+)
+MAXIMILIANFEIX_SOCKS5_URLS = _parse_url_list_env(
+    ("MAXIMILIANFEIX_SOCKS5_URLS", "MAXIMILIANFEIX_SOCKS5_URL"),
+    DEFAULT_MAXIMILIANFEIX_SOCKS5_URLS,
+)
 
 DEFAULT_PROXYIP_ZIP_URLS = [
     "https://zip.cm.edu.kg.cmliussss.net/all.json",
@@ -1451,6 +1475,429 @@ def fetch_proxifly_https_proxies(
         tomb_filtered,
     )
     return total_added
+
+
+def _race_fetch_json_list(
+    label: str,
+    urls: list[str],
+    proxy: str = "",
+    timeout: float = 12.0,
+) -> tuple[str, list]:
+    """多镜像并发竞速拉取 JSON 列表，首个返回非空合法 list 的镜像率先胜出。"""
+    if not urls:
+        return "", []
+
+    def _fetch_single(u: str) -> tuple[str, list]:
+        txt = fetch_web_page(u, proxy=proxy, timeout=int(timeout))
+        stripped = (txt or "").lstrip("\ufeff \t\r\n")
+        if not stripped.startswith("["):
+            raise ValueError("内容为空或非有效 JSON 列表")
+        parsed = json.loads(stripped)
+        if not isinstance(parsed, list) or len(parsed) == 0:
+            raise ValueError("返回 JSON 非列表或无有效节点")
+        return u, parsed
+
+    if len(urls) == 1:
+        try:
+            t0 = time.time()
+            win_u, data = _fetch_single(urls[0])
+            log.info("单源拉取 %s 成功: %s (耗时 %.2fs, 原始记录 %d 条)", label, win_u, time.time() - t0, len(data))
+            return win_u, data
+        except Exception as e:
+            log.warning("单源拉取 %s 失败: %s (%s)", label, urls[0], e)
+            return "", []
+
+    t_start = time.time()
+    executor = ThreadPoolExecutor(max_workers=min(len(urls), 6), thread_name_prefix="socks5-race")
+    try:
+        future_to_url = {executor.submit(_fetch_single, u): u for u in urls}
+        for fut in as_completed(future_to_url):
+            cand_u = future_to_url[fut]
+            try:
+                win_u, cand_data = fut.result()
+                log.info(
+                    "🏆 %s 镜像并发竞速胜出: %s (耗时 %.2fs, 原始记录 %d 条)",
+                    label,
+                    win_u,
+                    time.time() - t_start,
+                    len(cand_data),
+                )
+                return win_u, cand_data
+            except Exception as e:
+                log.debug("%s 候选镜像 %s 未达标或较慢: %s", label, cand_u, e)
+    finally:
+        executor.shutdown(wait=False, cancel_futures=True)
+
+    log.warning("所有 %s 镜像源并发竞速均未返回有效数据，跳过本次拉取", label)
+    return "", []
+
+
+def _split_host_port(proxy_str: str) -> tuple[str, int]:
+    """安全解析 'ip:port' 或 '[ipv6]:port'，返回 (clean_host, port)；非法则 ('', 0)。"""
+    s = str(proxy_str or "").strip()
+    if not s:
+        return "", 0
+    if s.startswith("["):
+        m = re.match(r"^\[([^\]]+)\]:(\d{1,5})$", s)
+        if not m:
+            return "", 0
+        host, port_s = m.group(1).strip(), m.group(2)
+    else:
+        if s.count(":") != 1:
+            return "", 0
+        host, port_s = s.rsplit(":", 1)
+        host = host.strip()
+    port = safe_int(port_s, 0)
+    if not (1 <= port <= 65535):
+        return "", 0
+    if not (is_valid_host(host) or is_valid_ipv6(host)):
+        return "", 0
+    return host, port
+
+
+def _has_unsafe_credential_chars(val: str) -> bool:
+    return any(ch.isspace() or ord(ch) < 32 for ch in val)
+
+
+def _format_socks5_url(
+    host: str,
+    port: int,
+    username: str | None = None,
+    password: str | None = None,
+) -> str:
+    """格式化规范的 socks5:// URL，对含特殊字符的完整账密进行 percent-encoding，半残/含空白控制字符返回空串。"""
+    clean_host = str(host or "").strip().strip("[]")
+    if not clean_host or not (1 <= port <= 65535):
+        return ""
+    host_fmt = f"[{clean_host}]" if ":" in clean_host else clean_host
+    u_raw = "" if username is None else str(username)
+    p_raw = "" if password is None else str(password)
+    if bool(u_raw) != bool(p_raw):
+        return ""
+    if u_raw and p_raw:
+        if _has_unsafe_credential_chars(u_raw) or _has_unsafe_credential_chars(p_raw):
+            return ""
+        q_u = urllib.parse.quote(u_raw, safe="")
+        q_p = urllib.parse.quote(p_raw, safe="")
+        return f"socks5://{q_u}:{q_p}@{host_fmt}:{port}"
+    return f"socks5://{host_fmt}:{port}"
+
+
+def _normalize_as_code(raw_asn) -> str:
+    if raw_asn is None or isinstance(raw_asn, bool):
+        return ""
+    asn_raw = str(raw_asn).strip()
+    if not asn_raw:
+        return ""
+    return asn_raw.upper() if asn_raw.upper().startswith("AS") else f"AS{asn_raw}"
+
+
+def _enrich_and_admit_socks5_candidates(
+    label: str,
+    source_name: str,
+    candidates: list[dict],
+    pre_enrich_map: dict[str, dict],
+    proxy: str,
+    scraped_proxies: dict[str, dict | str],
+    existing_keys: set[str],
+    extra_filter_log: str = "",
+    stats_counts: dict[str, int] | None = None,
+) -> tuple[int, list[dict]]:
+    """公共后处理：对未收录 ASN 前置权威探针定性后，执行机房过滤并写入 scraped_proxies（严禁覆写存量）。"""
+    unrecorded_asns_map: dict[str, dict] = {}
+    if pre_enrich_map:
+        log.info("%s 发现 %d 个未收录候选 ASN，前置执行权威探针定性入库...", label, len(pre_enrich_map))
+        auto_enrich_and_save_asns(list(pre_enrich_map.values()), proxy=proxy)
+        for asn_code, p_item in pre_enrich_map.items():
+            if is_asn_recorded(asn_code):
+                auth_org = ASN_TO_PROVIDER.get(asn_code) or p_item.get("org") or p_item.get("isp") or ""
+                unrecorded_asns_map[asn_code] = {
+                    "asn": asn_code,
+                    "org": auth_org,
+                    "isp": auth_org,
+                    "ip": p_item.get("ip", ""),
+                    "net_type": classify_asn(asn_code, auth_org),
+                    "count": max(1, safe_int(p_item.get("count"), 1)),
+                    "already_enriched": True,
+                }
+
+    scraped_lower = {k.strip().lower() for k in scraped_proxies.keys()}
+    total_added = 0
+    dc_filtered = (stats_counts or {}).get("dc_filtered", 0)
+    existing_skipped = (stats_counts or {}).get("existing_skipped", 0)
+    tomb_filtered = (stats_counts or {}).get("tomb_filtered", 0)
+    cf_filtered = (stats_counts or {}).get("cf_filtered", 0)
+
+    for cand in candidates:
+        asn_code = cand["asn_code"]
+        org = cand["org"]
+        if asn_code and asn_code in ASN_TO_PROVIDER and ASN_TO_PROVIDER[asn_code]:
+            org = ASN_TO_PROVIDER[asn_code]
+
+        net_type = classify_asn(asn_code, org)
+        if net_type == "datacenter":
+            dc_filtered += 1
+            continue
+
+        key = cand["key"]
+        if key in existing_keys or key in scraped_proxies or key.lower() in scraped_lower:
+            existing_skipped += 1
+            continue
+
+        if asn_code and asn_code not in unrecorded_asns_map and not is_asn_recorded(asn_code, org):
+            unrecorded_asns_map[asn_code] = {
+                "asn": asn_code,
+                "org": org,
+                "isp": org,
+                "ip": cand["egress_ip"] or cand["host"],
+                "net_type": net_type,
+                "count": 1,
+                "already_enriched": False,
+            }
+        elif asn_code and asn_code in unrecorded_asns_map and not unrecorded_asns_map[asn_code].get("already_enriched"):
+            unrecorded_asns_map[asn_code]["count"] += 1
+
+        scraped_proxies[key] = {
+            "url": cand["url"],
+            "proto": "socks5",
+            "host": cand["host"],
+            "port": cand["port"],
+            "country": cand["country"],
+            "egress_ip": cand["egress_ip"],
+            "asn": format_asn_isp(asn_code, org),
+            "isp": org,
+            "net_type": net_type,
+            "source": source_name,
+            "status": "pending",
+        }
+        scraped_lower.add(key.lower())
+        total_added += 1
+
+    log.info(
+        "%s 提取完成: 新增非机房候选 %d 个 (剔除机房 %d, 跳过存量/已抓取 %d, 墓地拦截 %d, CF拦截 %d%s, 未收录ASN %d)",
+        label,
+        total_added,
+        dc_filtered,
+        existing_skipped,
+        tomb_filtered,
+        cf_filtered,
+        extra_filter_log,
+        len(unrecorded_asns_map),
+    )
+    return total_added, list(unrecorded_asns_map.values())
+
+
+def fetch_monosans_socks5_proxies(
+    urls: list[str],
+    proxy: str,
+    tombstone: dict[str, int],
+    scraped_proxies: dict[str, dict | str],
+    existing_proxies: dict[str, dict | str] | None = None,
+    timeout: float = 12.0,
+    ip_cache: dict[str, dict] | None = None,
+    max_pre_enrich: int = 20,
+) -> tuple[int, list[dict]]:
+    """
+    专属拉取 monosans/proxy-list (proxies.json) 中的非机房 SOCKS5 节点：
+    - 解析嵌套 asn.autonomous_system_number / geolocation.country.iso_code 与可选账密；
+    - 严格跳过 existing_proxies 与 scraped_proxies 已有 key（纯补漏、绝不覆盖存量频道或他协议节点）；
+    - 对入口与出口分别执行 Cloudflare 拦截及非机房 ASN 过滤。
+    """
+    if not urls:
+        return 0, []
+
+    log.info("-" * 50)
+    log.info("开始拉取 Monosans 外部 SOCKS5 代理源: %d 个候选镜像 (并发竞速模式)", len(urls))
+    _, data = _race_fetch_json_list("Monosans SOCKS5", urls, proxy=proxy, timeout=timeout)
+    if not data:
+        return 0, []
+
+    existing_keys = {k.strip().lower() for k in existing_proxies.keys()} if existing_proxies else set()
+    scraped_lower = {k.strip().lower() for k in scraped_proxies.keys()}
+    candidates: list[dict] = []
+    pre_enrich_map: dict[str, dict] = {}
+    stats = {"tomb_filtered": 0, "existing_skipped": 0, "cf_filtered": 0, "dc_filtered": 0}
+
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        if str(item.get("protocol") or "").strip().lower() != "socks5":
+            continue
+
+        host = str(item.get("host") or "").strip().strip("[]")
+        port = safe_int(item.get("port"), 0)
+        if not (1 <= port <= 65535) or not (is_valid_host(host) or is_valid_ipv6(host)):
+            continue
+
+        key = canonical_key(host, port)
+        if is_tombstoned(key, tombstone):
+            stats["tomb_filtered"] += 1
+            continue
+        if key in existing_keys or key in scraped_proxies or key.lower() in scraped_lower:
+            stats["existing_skipped"] += 1
+            continue
+        if is_cloudflare_ingress(host, ip_cache=ip_cache):
+            stats["cf_filtered"] += 1
+            continue
+
+        proxy_url = _format_socks5_url(host, port, item.get("username"), item.get("password"))
+        if not proxy_url:
+            continue
+
+        asn_obj = item.get("asn") if isinstance(item.get("asn"), dict) else {}
+        asn_code = _normalize_as_code(asn_obj.get("autonomous_system_number"))
+        org = str(asn_obj.get("autonomous_system_organization") or "").strip()
+
+        exit_ip = str(item.get("exit_ip") or "").strip()
+        egress_ip = exit_ip if is_valid_public_ip(exit_ip) else ""
+
+        if (asn_code and is_cloudflare_asn_or_isp(asn_code, org)) or (
+            egress_ip and is_cloudflare_ingress(egress_ip, asn_code, org, ip_cache=ip_cache)
+        ):
+            stats["cf_filtered"] += 1
+            continue
+
+        geo = item.get("geolocation") if isinstance(item.get("geolocation"), dict) else {}
+        geo_country = geo.get("country") if isinstance(geo.get("country"), dict) else {}
+        country = str(geo_country.get("iso_code") or "").strip().upper()
+
+        if asn_code and not is_asn_recorded(asn_code):
+            probe_ip = egress_ip or (host if is_valid_public_ip(host) else "")
+            if asn_code in pre_enrich_map:
+                pre_enrich_map[asn_code]["count"] += 1
+            elif len(pre_enrich_map) < max_pre_enrich:
+                pre_enrich_map[asn_code] = {"asn": asn_code, "isp": org, "org": org, "ip": probe_ip, "count": 1}
+
+        candidates.append({
+            "key": key,
+            "url": proxy_url,
+            "host": host,
+            "port": port,
+            "country": country,
+            "egress_ip": egress_ip,
+            "asn_code": asn_code,
+            "org": org,
+        })
+
+    return _enrich_and_admit_socks5_candidates(
+        "Monosans SOCKS5",
+        "monosans",
+        candidates,
+        pre_enrich_map,
+        proxy,
+        scraped_proxies,
+        existing_keys,
+        stats_counts=stats,
+    )
+
+
+def fetch_maximilianfeix_socks5_proxies(
+    urls: list[str],
+    proxy: str,
+    tombstone: dict[str, int],
+    scraped_proxies: dict[str, dict | str],
+    existing_proxies: dict[str, dict | str] | None = None,
+    timeout: float = 12.0,
+    ip_cache: dict[str, dict] | None = None,
+    max_pre_enrich: int = 20,
+    require_https: bool = False,
+) -> tuple[int, list[dict]]:
+    """
+    专属拉取 maximilianfeix/free-proxy-list (proxies.json) 中的高纯度 SOCKS5 节点：
+    - 仅提取 ptype == 'socks5'，过滤 hosting is True；require_https 默认 False 以免误杀被上游单站点超时误标的真 TLS 家宽，由质检端 probe_socks5 执行权威 443 TLS + 抗 MITM 裁决；
+    - 严格跳过 existing_proxies 与 scraped_proxies 已有 key，防止覆盖存量节点；
+    - 经权威 classify_asn 对剩余 ASN 做二次机房兜底剔除。
+    """
+    if not urls:
+        return 0, []
+
+    log.info("-" * 50)
+    log.info("开始拉取 Maximilianfeix 外部 SOCKS5 代理源: %d 个候选镜像 (并发竞速模式)", len(urls))
+    _, data = _race_fetch_json_list("Maximilianfeix SOCKS5", urls, proxy=proxy, timeout=timeout)
+    if not data:
+        return 0, []
+
+    existing_keys = {k.strip().lower() for k in existing_proxies.keys()} if existing_proxies else set()
+    scraped_lower = {k.strip().lower() for k in scraped_proxies.keys()}
+    candidates: list[dict] = []
+    pre_enrich_map: dict[str, dict] = {}
+    non_https_filtered = 0
+    stats = {"tomb_filtered": 0, "existing_skipped": 0, "cf_filtered": 0, "dc_filtered": 0}
+
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        if str(item.get("ptype") or "").strip().lower() != "socks5":
+            continue
+        if require_https and item.get("https") is not True:
+            non_https_filtered += 1
+            continue
+        if item.get("hosting") is True:
+            stats["dc_filtered"] += 1
+            continue
+
+        host, port = _split_host_port(str(item.get("proxy") or ""))
+        if not host or not port:
+            continue
+
+        key = canonical_key(host, port)
+        if is_tombstoned(key, tombstone):
+            stats["tomb_filtered"] += 1
+            continue
+        if key in existing_keys or key in scraped_proxies or key.lower() in scraped_lower:
+            stats["existing_skipped"] += 1
+            continue
+        if is_cloudflare_ingress(host, ip_cache=ip_cache):
+            stats["cf_filtered"] += 1
+            continue
+
+        proxy_url = _format_socks5_url(host, port)
+        if not proxy_url:
+            continue
+
+        asn_code = _normalize_as_code(item.get("asn"))
+        org = str(item.get("org") or "").strip()
+
+        exit_ip = str(item.get("exit_ip") or "").strip()
+        egress_ip = exit_ip if is_valid_public_ip(exit_ip) else ""
+
+        if (asn_code and is_cloudflare_asn_or_isp(asn_code, org)) or (
+            egress_ip and is_cloudflare_ingress(egress_ip, asn_code, org, ip_cache=ip_cache)
+        ):
+            stats["cf_filtered"] += 1
+            continue
+
+        country = str(item.get("country") or "").strip().upper()
+
+        if asn_code and not is_asn_recorded(asn_code):
+            probe_ip = egress_ip or (host if is_valid_public_ip(host) else "")
+            if asn_code in pre_enrich_map:
+                pre_enrich_map[asn_code]["count"] += 1
+            elif len(pre_enrich_map) < max_pre_enrich:
+                pre_enrich_map[asn_code] = {"asn": asn_code, "isp": org, "org": org, "ip": probe_ip, "count": 1}
+
+        candidates.append({
+            "key": key,
+            "url": proxy_url,
+            "host": host,
+            "port": port,
+            "country": country,
+            "egress_ip": egress_ip,
+            "asn_code": asn_code,
+            "org": org,
+        })
+
+    return _enrich_and_admit_socks5_candidates(
+        "Maximilianfeix SOCKS5",
+        "maximilianfeix",
+        candidates,
+        pre_enrich_map,
+        proxy,
+        scraped_proxies,
+        existing_keys,
+        extra_filter_log=f", 非TLS过滤 {non_https_filtered}" if non_https_filtered > 0 else "",
+        stats_counts=stats,
+    )
 
 
 _RE_IATA_COLO = re.compile(r"^[A-Z]{3}$")
@@ -4147,6 +4594,26 @@ def run_web_scraper():
     # 1.6.5 外部 Proxifly 开源 HTTPS 代理源抓取 (前置墓碑与持久化机房 IP 双重过滤)
     fetch_proxifly_https_proxies(PROXIFLY_HTTPS_URLS, proxy, tombstone, scraped_proxies, ip_cache=ip_cache)
 
+    # 1.6.6 外部 Monosans / Maximilianfeix 非机房 SOCKS5 代理源抓取 (严格仅补漏、不覆盖存量)
+    _, ms_unrec = fetch_monosans_socks5_proxies(
+        MONOSANS_SOCKS5_URLS,
+        proxy,
+        tombstone,
+        scraped_proxies,
+        existing_proxies=existing_proxies,
+        ip_cache=ip_cache,
+    )
+    edt_unrec_all.extend(ms_unrec)
+    _, mx_unrec = fetch_maximilianfeix_socks5_proxies(
+        MAXIMILIANFEIX_SOCKS5_URLS,
+        proxy,
+        tombstone,
+        scraped_proxies,
+        existing_proxies=existing_proxies,
+        ip_cache=ip_cache,
+    )
+    edt_unrec_all.extend(mx_unrec)
+
     # Web 预览模式仅提取正文单条代理与优选 IP，扫描附件需 API 模式自动获取
     scraped_scan_ips = {}
 
@@ -4518,6 +4985,26 @@ async def run_telethon():
 
         # 1.6.5 外部 Proxifly 开源 HTTPS 代理源抓取 (前置墓碑与持久化机房 IP 双重过滤)
         fetch_proxifly_https_proxies(PROXIFLY_HTTPS_URLS, web_proxy, tombstone, scraped_proxies, ip_cache=ip_cache)
+
+        # 1.6.6 外部 Monosans / Maximilianfeix 非机房 SOCKS5 代理源抓取 (严格仅补漏、不覆盖存量)
+        _, ms_unrec = fetch_monosans_socks5_proxies(
+            MONOSANS_SOCKS5_URLS,
+            web_proxy,
+            tombstone,
+            scraped_proxies,
+            existing_proxies=existing_proxies,
+            ip_cache=ip_cache,
+        )
+        edt_unrec_all.extend(ms_unrec)
+        _, mx_unrec = fetch_maximilianfeix_socks5_proxies(
+            MAXIMILIANFEIX_SOCKS5_URLS,
+            web_proxy,
+            tombstone,
+            scraped_proxies,
+            existing_proxies=existing_proxies,
+            ip_cache=ip_cache,
+        )
+        edt_unrec_all.extend(mx_unrec)
 
         # 1.7 外部 ProxyIP 聚合源与动态域名 DoH 展开抓取 (与频道附件中提取到的 ProxyIP 增量合并，仅收录非机房)
         edt_unrec_all.extend(

@@ -25,6 +25,7 @@ import cf_verify
 import providers
 import proxies_verify
 import proxyip_verify
+import tg_fetch
 
 
 class _FakeWriter:
@@ -844,7 +845,7 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
         # Case 2: Stage 2 仅有 ip= 而缺少 colo= -> 同样判定 http_connect_no_colo
         _connect_seq.calls = 0
         stage1_payload = [b"HTTP/1.1 405 Method Not Allowed\r\n\r\n"]
-        stage2_payload = [b"HTTP/1.1 200 Connection established\r\n\r\n", b"HTTP/1.1 200 OK\r\n\r\nip=198.51.100.88\nwarp=off\n"]
+        stage2_payload = [b"HTTP/1.1 200 Connection established\r\n\r\n", b"HTTP/1.1 200 OK\r\n\r\nip=93.184.216.34\nwarp=off\n"]
         with patch("proxies_verify.asyncio.open_connection", side_effect=_connect_seq), \
              patch("proxies_verify.asyncio.get_running_loop", return_value=_FakeLoop()):
             alive, _, status, _, _, _ = await proxies_verify.probe_https("203.0.113.40", 8443, None, None)
@@ -856,7 +857,7 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
         stage1_payload = [b"HTTP/1.1 405 Method Not Allowed\r\n\r\n"]
         stage2_payload = [
             b"HTTP/1.1 200 Connection established\r\n\r\n",
-            b"HTTP/1.1 200 OK\r\n\r\nip=198.51.100.88\ncolo=SJC\nloc=US\nwarp=off\n",
+            b"HTTP/1.1 200 OK\r\n\r\nip=93.184.216.34\ncolo=SJC\nloc=US\nwarp=off\n",
         ]
         with patch("proxies_verify.asyncio.open_connection", side_effect=_connect_seq), \
              patch("proxies_verify.asyncio.get_running_loop", return_value=_FakeLoop()):
@@ -865,7 +866,31 @@ class TestProxiesVerifyTransientErrorsAndFallback(unittest.IsolatedAsyncioTestCa
             self.assertEqual(status, "alive")
             self.assertEqual(colo, "SJC")
             self.assertEqual(country, "US")
-            self.assertEqual(egress_ip, "198.51.100.88")
+            self.assertEqual(egress_ip, "93.184.216.34")
+
+        # Case 4: 回环地址 ip=127.0.0.1 -> 致命 fake_trace
+        _connect_seq.calls = 0
+        stage1_payload = [b"HTTP/1.1 405 Method Not Allowed\r\n\r\n"]
+        stage2_payload = [
+            b"HTTP/1.1 200 Connection established\r\n\r\n",
+            b"HTTP/1.1 200 OK\r\n\r\nip=127.0.0.1\ncolo=SJC\nloc=US\n",
+        ]
+        with patch("proxies_verify.asyncio.open_connection", side_effect=_connect_seq), \
+             patch("proxies_verify.asyncio.get_running_loop", return_value=_FakeLoop()):
+            alive, _, status, _, _, _ = await proxies_verify.probe_https("203.0.113.40", 8443, None, None)
+            self.assertFalse(alive)
+            self.assertEqual(status, "fake_trace")
+
+        # Case 5: 伪造 h=support.cloudflare.com -> 致命 fake_trace
+        _connect_seq.calls = 0
+        stage1_payload = [
+            b"HTTP/1.1 200 OK\r\n\r\nh=support.cloudflare.com\nip=93.184.216.34\ncolo=SJC\nloc=US\n",
+        ]
+        with patch("proxies_verify.asyncio.open_connection", side_effect=_connect_seq), \
+             patch("proxies_verify.asyncio.get_running_loop", return_value=_FakeLoop()):
+            alive, _, status, _, _, _ = await proxies_verify.probe_https("203.0.113.40", 8443, None, None)
+            self.assertFalse(alive)
+            self.assertEqual(status, "fake_trace")
 
     async def test_async_main_proxifly_fallback_enforces_datacenter_exclusion_without_tombstone(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -1840,6 +1865,323 @@ class TestProxyPoolAndBatchResolverOptimization(unittest.IsolatedAsyncioTestCase
         logs_text = "\n".join(cm.output)
         self.assertIn("【批量 ASN 观测】", logs_text)
         self.assertIn("分批 1/1 成功 (代理: 1, 直连: 0, 候选池: 1, 代理失败试错: 0, 单点兜底: 0)", logs_text)
+
+
+class TestExternalSocks5FetchersAndAntiHoneypot(unittest.IsolatedAsyncioTestCase):
+    async def test_probe_socks5_tls443_and_honeypot_matrix(self):
+        class _FakeProto:
+            def __init__(self):
+                self._over_ssl = False
+
+        class _FakeTransport:
+            def __init__(self, proto):
+                self._proto = proto
+
+            def get_protocol(self):
+                return self._proto
+
+        class _SocksStreamReader:
+            def __init__(self, payload: bytes):
+                self._buf = bytearray(payload)
+
+            async def readexactly(self, n: int) -> bytes:
+                if len(self._buf) < n:
+                    raise asyncio.IncompleteReadError(bytes(self._buf), n)
+                out = bytes(self._buf[:n])
+                del self._buf[:n]
+                return out
+
+            async def read(self, n: int) -> bytes:
+                if not self._buf:
+                    return b""
+                out = bytes(self._buf[:n])
+                del self._buf[:n]
+                return out
+
+        class _RecordingWriter(_FakeWriter):
+            def __init__(self):
+                super().__init__()
+                self._proto = _FakeProto()
+                self.transport = _FakeTransport(self._proto)
+                self.written: list[bytes] = []
+
+            def write(self, data: bytes):
+                self.written.append(data)
+
+        class _TlsLoop:
+            def __init__(self, exc: BaseException | None = None):
+                self.exc = exc
+                self.calls: list[tuple[object, object]] = []
+
+            async def start_tls(self, transport, protocol, sslcontext=None, server_hostname=None):
+                self.calls.append((sslcontext, server_hostname))
+                if self.exc is not None:
+                    raise self.exc
+                return transport
+
+        def _socks5_payload(http_body: bytes) -> bytes:
+            # 0x05 0x00 (no auth) + 0x05 0x00 0x00 0x01 0.0.0.0:0 (CONNECT ok) + HTTP response
+            return b"\x05\x00\x05\x00\x00\x01\x00\x00\x00\x00\x00\x00" + http_body
+
+        # 1. Valid IPv4 + matching h=speed.cloudflare.com over CONNECT:443 + CF_SSL_CTX
+        w1 = _RecordingWriter()
+        r1 = _SocksStreamReader(_socks5_payload(
+            b"HTTP/1.1 200 OK\r\n\r\nh=speed.cloudflare.com\r\nip=93.184.216.34\r\ncolo=SJC\r\nloc=US\r\n"
+        ))
+        loop1 = _TlsLoop()
+        with patch("proxies_verify.asyncio.open_connection", return_value=(r1, w1)), \
+             patch("proxies_verify.asyncio.get_running_loop", return_value=loop1):
+            alive, _, status, colo, country, eip = await proxies_verify.probe_socks5("93.184.216.10", 1080, None, None)
+        self.assertTrue(alive)
+        self.assertEqual(status, "alive")
+        self.assertEqual((colo, country, eip), ("SJC", "US", "93.184.216.34"))
+        self.assertEqual(loop1.calls, [(proxies_verify.CF_SSL_CTX, "speed.cloudflare.com")])
+        self.assertTrue(w1._proto._over_ssl)
+        expected_connect = b"\x05\x01\x00\x03" + bytes([len(b"speed.cloudflare.com")]) + b"speed.cloudflare.com\x01\xbb"
+        self.assertIn(expected_connect, w1.written)
+
+        # 2. Valid global IPv6 egress + omitted h=
+        w2 = _RecordingWriter()
+        r2 = _SocksStreamReader(_socks5_payload(
+            b"HTTP/1.1 200 OK\r\n\r\nip=2605:52c0:1:bb:be24:11ff:fe67:1008\ncolo=LAX\nloc=US\n"
+        ))
+        with patch("proxies_verify.asyncio.open_connection", return_value=(r2, w2)), \
+             patch("proxies_verify.asyncio.get_running_loop", return_value=_TlsLoop()):
+            alive, _, status, colo, _, eip = await proxies_verify.probe_socks5("93.184.216.11", 1080, None, None)
+        self.assertTrue(alive)
+        self.assertEqual(status, "alive")
+        self.assertEqual((colo, eip), ("LAX", "2605:52c0:1:bb:be24:11ff:fe67:1008"))
+
+        sem = asyncio.Semaphore(4)
+        base_row = {"proto": "socks5", "host": "93.184.216.12", "port": 4145, "url": "socks5://93.184.216.12:4145", "fail_count": 0}
+
+        # 3. Forged MITM cert (SSLCertVerificationError) -> fatal tls_err (evicted immediately)
+        with patch(
+            "proxies_verify.asyncio.open_connection",
+            return_value=(_SocksStreamReader(_socks5_payload(b"")), _RecordingWriter()),
+        ), patch(
+            "proxies_verify.asyncio.get_running_loop",
+            return_value=_TlsLoop(ssl.SSLCertVerificationError(1, "self signed certificate")),
+        ):
+            res_mitm = await proxies_verify.probe_single(base_row.copy(), sem, max_fails=3)
+        self.assertFalse(res_mitm["is_alive"])
+        self.assertEqual(res_mitm["status"], "tls_err")
+        self.assertEqual(res_mitm["fail_count"], 3)
+
+        # 4. TLS EOF (SSLEOFError) -> soft conn_reset (buffered)
+        with patch(
+            "proxies_verify.asyncio.open_connection",
+            return_value=(_SocksStreamReader(_socks5_payload(b"")), _RecordingWriter()),
+        ), patch(
+            "proxies_verify.asyncio.get_running_loop",
+            return_value=_TlsLoop(ssl.SSLEOFError("eof")),
+        ):
+            res_eof = await proxies_verify.probe_single(base_row.copy(), sem, max_fails=3)
+        self.assertFalse(res_eof["is_alive"])
+        self.assertEqual(res_eof["status"], "conn_reset")
+        self.assertEqual(res_eof["fail_count"], 1)
+
+        # 5. Loopback ip=127.0.0.1 and hardcoded h=support.cloudflare.com -> fatal fake_trace
+        for bad_body in (
+            b"HTTP/1.1 200 OK\r\n\r\nh=speed.cloudflare.com\r\nip=127.0.0.1\r\ncolo=SJC\r\nloc=US\r\n",
+            b"HTTP/1.1 200 OK\r\n\r\nh=support.cloudflare.com\r\nip=93.184.216.34\r\ncolo=SJC\r\nloc=US\r\n",
+        ):
+            with patch(
+                "proxies_verify.asyncio.open_connection",
+                return_value=(_SocksStreamReader(_socks5_payload(bad_body)), _RecordingWriter()),
+            ), patch("proxies_verify.asyncio.get_running_loop", return_value=_TlsLoop()):
+                res_hp = await proxies_verify.probe_single(base_row.copy(), sem, max_fails=3)
+            self.assertFalse(res_hp["is_alive"])
+            self.assertEqual(res_hp["status"], "fake_trace")
+            self.assertEqual(res_hp["fail_count"], 3)
+
+        # 6. Empty ip= (truncated trace) -> soft http_fail (never falsely tombstoned)
+        with patch(
+            "proxies_verify.asyncio.open_connection",
+            return_value=(_SocksStreamReader(_socks5_payload(b"HTTP/1.1 200 OK\r\n\r\ncolo=SJC\r\nloc=US\r\n")), _RecordingWriter()),
+        ), patch("proxies_verify.asyncio.get_running_loop", return_value=_TlsLoop()):
+            res_trunc = await proxies_verify.probe_single(base_row.copy(), sem, max_fails=3)
+        self.assertFalse(res_trunc["is_alive"])
+        self.assertEqual(res_trunc["status"], "http_fail")
+        self.assertEqual(res_trunc["fail_count"], 1)
+
+        # 7. probe_single passes connect_timeout >= 5.0 when timeout=3.0
+        seen_ct = []
+
+        async def _spy_socks5(h, p, u, pw, ct=5.0, ht=2.5):
+            seen_ct.append(ct)
+            return True, 20, "alive", "SJC", "US", "93.184.216.34"
+
+        with patch("proxies_verify.probe_socks5", side_effect=_spy_socks5):
+            await proxies_verify.probe_single(base_row.copy(), sem, timeout=3.0)
+        self.assertEqual(seen_ct, [5.0])
+
+    async def test_probe_http_rejects_fake_trace(self):
+        for payload, exp_status in (
+            (b"HTTP/1.1 200 OK\r\n\r\nh=speed.cloudflare.com\nip=127.0.0.1\ncolo=SJC\nloc=US\n", "fake_trace"),
+            (b"HTTP/1.1 200 OK\r\n\r\nh=support.cloudflare.com\nip=93.184.216.34\ncolo=SJC\nloc=US\n", "fake_trace"),
+            (b"HTTP/1.1 200 OK\r\n\r\ncolo=SJC\nloc=US\n", "http_fail"),
+        ):
+            with patch("proxies_verify.asyncio.open_connection", return_value=(_FakeReader([payload]), _FakeWriter())):
+                alive, _, status, _, _, _ = await proxies_verify.probe_http("93.184.216.20", 8080, None, None)
+            self.assertFalse(alive)
+            self.assertEqual(status, exp_status)
+
+    def test_fetch_monosans_socks5_proxies_parses_filters_and_protects_existing(self):
+        sample_items = [
+            # 1. Non-socks5 -> skipped
+            {"protocol": "http", "host": "93.184.216.1", "port": 8080, "asn": {"autonomous_system_number": 7922, "autonomous_system_organization": "Comcast"}},
+            # 2. Valid non-DC ISP with encoded credentials and valid exit_ip -> admitted
+            {
+                "protocol": "socks5", "username": "u@1", "password": "p:1/2",
+                "host": "93.184.216.2", "port": 1080, "exit_ip": "93.184.216.200",
+                "asn": {"autonomous_system_number": 7922, "autonomous_system_organization": "Comcast"},
+                "geolocation": {"country": {"iso_code": "US"}},
+            },
+            # 3. Valid non-DC ISP with non-public exit_ip (127.0.0.1) -> admitted with empty egress_ip
+            {
+                "protocol": "socks5", "username": None, "password": None,
+                "host": "93.184.216.3", "port": 1080, "exit_ip": "127.0.0.1",
+                "asn": {"autonomous_system_number": 3320, "autonomous_system_organization": "Deutsche Telekom AG"},
+                "geolocation": {"country": {"iso_code": "DE"}},
+            },
+            # 4. Datacenter ASN -> filtered
+            {
+                "protocol": "socks5", "host": "93.184.216.4", "port": 1080, "exit_ip": "93.184.216.4",
+                "asn": {"autonomous_system_number": 16509, "autonomous_system_organization": "Amazon"},
+                "geolocation": {"country": {"iso_code": "US"}},
+            },
+            # 5. Tombstoned -> filtered
+            {
+                "protocol": "socks5", "host": "93.184.216.5", "port": 1080, "exit_ip": "93.184.216.5",
+                "asn": {"autonomous_system_number": 7922, "autonomous_system_organization": "Comcast"},
+                "geolocation": {"country": {"iso_code": "US"}},
+            },
+            # 6. Cloudflare ingress -> filtered; CF exit ASN -> filtered
+            {
+                "protocol": "socks5", "host": "104.16.0.1", "port": 1080, "exit_ip": "93.184.216.6",
+                "asn": {"autonomous_system_number": 7922, "autonomous_system_organization": "Comcast"},
+                "geolocation": {"country": {"iso_code": "US"}},
+            },
+            {
+                "protocol": "socks5", "host": "93.184.216.7", "port": 1080, "exit_ip": "93.184.216.7",
+                "asn": {"autonomous_system_number": 13335, "autonomous_system_organization": "Cloudflare"},
+                "geolocation": {"country": {"iso_code": "US"}},
+            },
+            # 7. Collisions with existing_proxies and scraped_proxies -> skipped without overwrite
+            {
+                "protocol": "socks5", "host": "93.184.216.8", "port": 1080, "exit_ip": "93.184.216.8",
+                "asn": {"autonomous_system_number": 7922, "autonomous_system_organization": "Comcast"},
+                "geolocation": {"country": {"iso_code": "US"}},
+            },
+            {
+                "protocol": "socks5", "host": "93.184.216.9", "port": 1080, "exit_ip": "93.184.216.9",
+                "asn": {"autonomous_system_number": 7922, "autonomous_system_organization": "Comcast"},
+                "geolocation": {"country": {"iso_code": "US"}},
+            },
+            # 8. Unrecorded ASNs -> capped at max_pre_enrich=2
+            {"protocol": "socks5", "host": "93.184.216.10", "port": 1080, "exit_ip": "93.184.216.10", "asn": {"autonomous_system_number": 999991, "autonomous_system_organization": "FakeNet1"}, "geolocation": {"country": {"iso_code": "US"}}},
+            {"protocol": "socks5", "host": "93.184.216.11", "port": 1080, "exit_ip": "93.184.216.11", "asn": {"autonomous_system_number": 999992, "autonomous_system_organization": "FakeNet2"}, "geolocation": {"country": {"iso_code": "US"}}},
+            {"protocol": "socks5", "host": "93.184.216.12", "port": 1080, "exit_ip": "93.184.216.12", "asn": {"autonomous_system_number": 999993, "autonomous_system_organization": "FakeNet3"}, "geolocation": {"country": {"iso_code": "US"}}},
+        ]
+
+        existing = {"93.184.216.8:1080": {"url": "https://93.184.216.8:1080", "source": "@otcfxq"}}
+        scraped = {"93.184.216.9:1080": {"url": "socks5://keep:pass@93.184.216.9:1080", "source": "@danfeng_chat"}}
+        tombstone = {"93.184.216.5:1080": int(time.time())}
+        enrich_calls = []
+
+        def _fake_enrich(items, proxy="", max_workers=4):
+            enrich_calls.append(items)
+            return 0
+
+        with patch("tg_fetch.fetch_web_page", return_value=json.dumps(sample_items)), \
+             patch("tg_fetch.auto_enrich_and_save_asns", side_effect=_fake_enrich):
+            added, _ = tg_fetch.fetch_monosans_socks5_proxies(
+                ["https://example.invalid/proxies.json"],
+                proxy="",
+                tombstone=tombstone,
+                scraped_proxies=scraped,
+                existing_proxies=existing,
+                ip_cache={},
+                max_pre_enrich=2,
+            )
+
+        self.assertEqual(added, 2)
+        self.assertEqual(scraped["93.184.216.2:1080"]["url"], "socks5://u%401:p%3A1%2F2@93.184.216.2:1080")
+        self.assertEqual(scraped["93.184.216.2:1080"]["egress_ip"], "93.184.216.200")
+        self.assertEqual(scraped["93.184.216.2:1080"]["source"], "monosans")
+        self.assertFalse(providers.is_channel_or_user_source(scraped["93.184.216.2:1080"]["source"]))
+        self.assertEqual(scraped["93.184.216.3:1080"]["egress_ip"], "")
+        self.assertEqual(scraped["93.184.216.9:1080"]["url"], "socks5://keep:pass@93.184.216.9:1080")
+        self.assertNotIn("93.184.216.8:1080", scraped)
+        self.assertNotIn("93.184.216.4:1080", scraped)
+        self.assertNotIn("93.184.216.5:1080", scraped)
+        self.assertNotIn("104.16.0.1:1080", scraped)
+        self.assertNotIn("93.184.216.7:1080", scraped)
+        self.assertEqual(len(enrich_calls), 1)
+        self.assertEqual(len(enrich_calls[0]), 2)
+
+    def test_fetch_maximilianfeix_socks5_proxies_parses_filters_and_protects_existing(self):
+        sample_items = [
+            # 1. Non-socks5 -> skipped
+            {"ptype": "http", "proxy": "93.184.216.21:8080", "asn": 7922, "org": "Comcast", "hosting": False, "https": True, "country": "US"},
+            # 2. socks5 with https=False -> skipped when require_https=True
+            {"ptype": "socks5", "proxy": "93.184.216.22:4145", "asn": 7922, "org": "Comcast", "hosting": False, "https": False, "country": "US"},
+            # 3. hosting=True -> skipped even if ISP ASN
+            {"ptype": "socks5", "proxy": "93.184.216.23:1080", "asn": 7922, "org": "Comcast", "hosting": True, "https": True, "country": "US"},
+            # 4. hosting=False but authoritative classify_asn says datacenter (DataWagon AS27176) -> skipped!
+            {"ptype": "socks5", "proxy": "93.184.216.24:1080", "asn": 27176, "org": "DataWagon LLC", "hosting": False, "https": True, "country": "US"},
+            # 5. hosting=False + https=True + real ISP ASN (AS7922) -> admitted!
+            {"ptype": "socks5", "proxy": "93.184.216.25:1080", "exit_ip": "93.184.216.250", "asn": 7922, "org": "Comcast", "hosting": False, "https": True, "country": "US"},
+            # 6. Tombstone & existing & scraped collisions -> all skipped
+            {"ptype": "socks5", "proxy": "93.184.216.26:1080", "asn": 7922, "org": "Comcast", "hosting": False, "https": True, "country": "US"},
+            {"ptype": "socks5", "proxy": "93.184.216.27:1080", "asn": 7922, "org": "Comcast", "hosting": False, "https": True, "country": "US"},
+            {"ptype": "socks5", "proxy": "93.184.216.28:1080", "asn": 7922, "org": "Comcast", "hosting": False, "https": True, "country": "US"},
+        ]
+
+        existing = {"93.184.216.27:1080": {"url": "socks5://user:pwd@93.184.216.27:1080", "source": "@otcjlq"}}
+        scraped = {"93.184.216.28:1080": {"url": "socks5://93.184.216.28:1080", "source": "monosans"}}
+        tombstone = {"93.184.216.26:1080": int(time.time())}
+
+        with patch("tg_fetch.fetch_web_page", return_value=json.dumps(sample_items)), \
+             patch("tg_fetch.auto_enrich_and_save_asns", return_value=0):
+            # 默认 require_https=False: 收录 https=False 的非机房节点交由质检权威裁决，仍拒绝 hosting=True 与权威库机房
+            added_default, _ = tg_fetch.fetch_maximilianfeix_socks5_proxies(
+                ["https://example.invalid/proxies.json"],
+                proxy="",
+                tombstone=tombstone,
+                scraped_proxies=scraped,
+                existing_proxies=existing,
+                ip_cache={},
+            )
+
+        self.assertEqual(added_default, 2)
+        self.assertIn("93.184.216.22:4145", scraped)
+        self.assertIn("93.184.216.25:1080", scraped)
+        self.assertEqual(scraped["93.184.216.25:1080"]["source"], "maximilianfeix")
+        self.assertEqual(scraped["93.184.216.25:1080"]["egress_ip"], "93.184.216.250")
+        self.assertEqual(scraped["93.184.216.28:1080"]["source"], "monosans")
+        self.assertNotIn("93.184.216.23:1080", scraped)
+        self.assertNotIn("93.184.216.24:1080", scraped)
+        self.assertNotIn("93.184.216.26:1080", scraped)
+        self.assertNotIn("93.184.216.27:1080", scraped)
+
+        # 显式开启 require_https=True 时前置过滤 https!=True
+        scraped_strict = {"93.184.216.28:1080": {"url": "socks5://93.184.216.28:1080", "source": "monosans"}}
+        with patch("tg_fetch.fetch_web_page", return_value=json.dumps(sample_items)), \
+             patch("tg_fetch.auto_enrich_and_save_asns", return_value=0):
+            added_strict, _ = tg_fetch.fetch_maximilianfeix_socks5_proxies(
+                ["https://example.invalid/proxies.json"],
+                proxy="",
+                tombstone=tombstone,
+                scraped_proxies=scraped_strict,
+                existing_proxies=existing,
+                ip_cache={},
+                require_https=True,
+            )
+        self.assertEqual(added_strict, 1)
+        self.assertIn("93.184.216.25:1080", scraped_strict)
+        self.assertNotIn("93.184.216.22:4145", scraped_strict)
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 多协议通用代理连通性质检与淘汰引擎 (proxies_verify.py)
 
 针对 proxies.txt（涵盖 SOCKS5, HTTP, HTTPS, TURN, SSTP 协议代理）进行应用层真实穿透校验：
-  1. SOCKS5: RFC 1928 / RFC 1929 五步握手状态机 (无密码/有密码) -> CONNECT speed.cloudflare.com:80 -> GET /cdn-cgi/trace 校验 200 + Server: cloudflare + 正则解析 colo
+  1. SOCKS5: RFC 1928 / RFC 1929 全链路状态机 (无密码/有密码) -> CONNECT speed.cloudflare.com:443 -> CF_SSL_CTX 证书校验 -> HTTPS GET /cdn-cgi/trace 校验 200、colo、h= 与公网 egress_ip
   2. HTTP (明文): RFC 7230 正向代理绝对路径穿透 (单 RTT 直通 speed.cloudflare.com:80，强制校验 200 + colo 机房码，单次判死杜绝二次回退叠加)
   3. HTTPS (加密): TLS 握手 (支持老旧版本与 SECLEVEL=0) -> RFC 7230 绝对 URI GET 深度穿透校验 colo (回退至 CONNECT 443 隧道)
   4. TURN: STUN Binding Request over TCP (RFC 5389)，校验 20 字节头部 Magic Cookie (0x2112A442) 及 Transaction ID
@@ -121,8 +121,10 @@ def _ip_cache_path() -> str:
 PROBE_HOST = "speed.cloudflare.com"
 PROBE_PATH = "/cdn-cgi/trace"
 PROBE_PORT = 80
+PROBE_TLS_PORT = 443
 
 TIMEOUT = 3.0
+SOCKS5_CONNECT_TIMEOUT = 5.0
 HTTP_TIMEOUT = 2.5
 HTTP_PROBE_TIMEOUT = 2.5
 HTTP_MAX_LATENCY_MS = 3500
@@ -143,10 +145,11 @@ FATAL_FAIL_STATUSES = {
     "unsupported_method",     # 不支持的认证方式
     "connect_fail",           # 代理端明确拒绝中继 (CONNECT 响应 REP != 0)
     "http_connect_fail",      # HTTP 代理端明确拒绝 CONNECT 隧道 (400/403/405/502 等)
-    "tls_err",                # TLS 握手异常 (非 SSL/TLS 服务)
+    "tls_err",                # TLS 握手异常 (非 SSL/TLS 服务或伪造 CA MITM 证书)
     "stun_fail",              # STUN/TURN Magic Cookie 校验失败 (非 STUN 服务)
     "stun_not_turn",          # 响应非 TURN Allocate 报文 (纯 STUN 服务，无中继能力)
     "http_connect_no_colo",   # HTTPS 代理 CONNECT 隧道建立后无法读取有效 trace/colo 报文 (假 200 代理)
+    "fake_trace",             # 伪造 /cdn-cgi/trace 蜜罐响应 (非公网 egress_ip 如 127.0.0.1 或伪造 h= 域名)
     "sstp_fail",              # SSTP 隧道请求返回非 200 (非 SSTP 服务)
     "unknown_proto",          # 未知协议
 }
@@ -173,6 +176,7 @@ CF_SSL_CTX = ssl.create_default_context()
 RE_COLO = re.compile(r"\bcolo=([A-Za-z0-9]+)\b")
 RE_LOC = re.compile(r"\bloc=([A-Za-z]{2})\b")
 RE_IP = re.compile(r"\bip=([0-9a-fA-F.:]+)\b")
+RE_TRACE_HOST = re.compile(r"(?m)^h=([^\r\n]+)\r?$")
 RE_HTTP_200 = re.compile(r"\b200\b")
 RE_HTTP_407 = re.compile(r"\b407\b")
 
@@ -836,21 +840,58 @@ async def _run_worker_local_fallback(
     return False, delay_ms, status, colo, country, egress_ip
 
 
+def _validate_cf_trace_response(
+    resp_text: str,
+    *,
+    empty_status: str = "http_fail",
+) -> tuple[bool, str, str, str, str]:
+    """
+    统一校验 /cdn-cgi/trace 响应真实性，防御硬编码蜜罐：
+    1. HTTP 200 与有效 colo=；
+    2. 若包含 h= 字段，必须与 PROBE_HOST 一致（拦截硬编码 h=support.cloudflare.com 的模板蜜罐）；
+    3. 必须提取到有效公网 IPv4/IPv6 egress_ip（空 ip= 视作报文截断返回 empty_status 软失败；
+       非空但属于回环/内网如 127.0.0.1 则判为致命 fake_trace）。
+    返回 (is_valid, status, colo, country, egress_ip)
+    """
+    first_line = resp_text.splitlines()[0] if resp_text else ""
+    colo_match = RE_COLO.search(resp_text)
+    colo = colo_match.group(1).upper() if colo_match else ""
+    if not (RE_HTTP_200.search(first_line) and colo):
+        return False, empty_status, "", "", ""
+
+    host_match = RE_TRACE_HOST.search(resp_text)
+    trace_host = host_match.group(1).strip() if host_match else ""
+    if trace_host and trace_host.lower() != PROBE_HOST.lower():
+        return False, "fake_trace", "", "", ""
+
+    ip_match = RE_IP.search(resp_text)
+    egress_ip = ip_match.group(1).strip() if ip_match else ""
+    if not egress_ip:
+        return False, empty_status, "", "", ""
+    if not is_valid_public_ip(egress_ip):
+        return False, "fake_trace", "", "", ""
+
+    loc_match = RE_LOC.search(resp_text)
+    country = loc_match.group(1).upper() if loc_match else ""
+    return True, "alive", colo, country, egress_ip
+
+
 async def probe_socks5(
     host: str,
     port: int,
     user: str | None,
     pwd: str | None,
-    connect_timeout: float = TIMEOUT,
+    connect_timeout: float = SOCKS5_CONNECT_TIMEOUT,
     http_timeout: float = HTTP_TIMEOUT,
 ) -> tuple[bool, int, str, str, str, str]:
     """
-    SOCKS5 RFC 1928 / RFC 1929 五步状态机鉴真：
+    SOCKS5 RFC 1928 / RFC 1929 全链路鉴真（端到端 TLS 443 + 防蜜罐出口校验）：
     1. TCP 连接
     2. 方法协商 (0x00 无需认证, 0x02 账密认证)
     3. 子协商 (若服务端要求 0x02)
-    4. CONNECT speed.cloudflare.com:80
-    5. HTTP GET /cdn-cgi/trace 校验 200 与 colo，并提取 country 与 egress_ip
+    4. CONNECT speed.cloudflare.com:443
+    4b. 通过 CF_SSL_CTX 执行正规 TLS 握手与证书/主机名校验，拦截伪造 CA 证书的 TLS-MITM 劫持代理
+    5. HTTPS GET /cdn-cgi/trace 并经 _validate_cf_trace_response 校验 200、colo、h= 与公网 egress_ip
     返回 (is_alive, delay_ms, status, colo, country, egress_ip)
     """
     connect_host = host
@@ -895,13 +936,13 @@ async def probe_socks5(
         elif method != 0x00:
             return False, 0, "unsupported_method", "", "", ""
 
-        # 步骤 4: CONNECT speed.cloudflare.com:80
+        # 步骤 4: CONNECT speed.cloudflare.com:443
         target = PROBE_HOST.encode("ascii")
         conn_req = (
             b"\x05\x01\x00\x03"
             + bytes([len(target)])
             + target
-            + struct.pack("!H", PROBE_PORT)
+            + struct.pack("!H", PROBE_TLS_PORT)
         )
         writer.write(conn_req)
         await asyncio.wait_for(writer.drain(), timeout=connect_timeout)
@@ -922,7 +963,18 @@ async def probe_socks5(
         else:
             return False, 0, "bad_handshake", "", "", ""
 
-        # 步骤 5: HTTP GET /cdn-cgi/trace
+        # 步骤 4b: 隧道内升级端到端正规 TLS (CF_SSL_CTX)，阻断 TLS-MITM 伪造证书劫持节点
+        loop = asyncio.get_running_loop()
+        protocol = writer.transport.get_protocol()
+        tls_transport = await asyncio.wait_for(
+            loop.start_tls(writer.transport, protocol, sslcontext=CF_SSL_CTX, server_hostname=PROBE_HOST),
+            timeout=connect_timeout,
+        )
+        writer._transport = tls_transport
+        if hasattr(protocol, "_over_ssl"):
+            protocol._over_ssl = True
+
+        # 步骤 5: HTTPS GET /cdn-cgi/trace
         http_req = (
             f"GET {PROBE_PATH} HTTP/1.1\r\n"
             f"Host: {PROBE_HOST}\r\n"
@@ -935,19 +987,14 @@ async def probe_socks5(
 
         http_resp = await read_full_response(reader, http_timeout, need_body=True)
         http_text = http_resp.decode("utf-8", errors="ignore")
-
-        colo_match = RE_COLO.search(http_text)
-        colo = colo_match.group(1).upper() if colo_match else ""
-        loc_match = RE_LOC.search(http_text)
-        country = loc_match.group(1).upper() if loc_match else ""
-        ip_match = RE_IP.search(http_text)
-        egress_ip = ip_match.group(1).strip() if ip_match else ""
         lat = max(1, int((time.monotonic() - t0) * 1000))
 
-        first_line = http_text.splitlines()[0] if http_text else ""
-        if RE_HTTP_200.search(first_line) and colo:
+        trace_ok, trace_status, colo, country, egress_ip = _validate_cf_trace_response(
+            http_text, empty_status="http_fail"
+        )
+        if trace_ok:
             return True, lat, "alive", colo, country, egress_ip
-        return False, lat, "http_fail", "", "", ""
+        return False, lat, trace_status, "", "", ""
     except (asyncio.TimeoutError, OSError) as e:
         err_status = _classify_socket_error(e)
         log.debug("SOCKS5 节点连接/传输异常 [%s:%s] (%s): %s", host, port, err_status, e)
@@ -1012,26 +1059,20 @@ async def probe_http(
 
         resp_text = resp.decode("utf-8", errors="ignore") if resp else ""
         first_line = resp_text.splitlines()[0] if resp_text else ""
-
-        # 严格鉴真：不仅首行必须包含 200，且正文必须能解析出有效的 colo= 机房码，证明真实穿透至 Cloudflare 边缘节点
-        colo_match = RE_COLO.search(resp_text)
-        colo = colo_match.group(1).upper() if colo_match else ""
-
-        if RE_HTTP_200.search(first_line) and colo:
-            lat = max(1, int((time.monotonic() - t0) * 1000))
-            loc_match = RE_LOC.search(resp_text)
-            country = loc_match.group(1).upper() if loc_match else ""
-            ip_match = RE_IP.search(resp_text)
-            egress_ip = ip_match.group(1).strip() if ip_match else ""
-            if max_latency_ms > 0 and lat > max_latency_ms:
-                return False, lat, "slow_timeout", "", "", ""
-            return True, lat, "alive", colo, country, egress_ip
-
         lat = max(1, int((time.monotonic() - t0) * 1000))
+
         if RE_HTTP_407.search(first_line):
             status = "auth_fail" if (user and pwd) else "auth_required_missing"
             return False, lat, status, "", "", ""
-        return False, lat, "http_fail", "", "", ""
+
+        trace_ok, trace_status, colo, country, egress_ip = _validate_cf_trace_response(
+            resp_text, empty_status="http_fail"
+        )
+        if trace_ok:
+            if max_latency_ms > 0 and lat > max_latency_ms:
+                return False, lat, "slow_timeout", "", "", ""
+            return True, lat, "alive", colo, country, egress_ip
+        return False, lat, trace_status, "", "", ""
     except (asyncio.TimeoutError, OSError) as e:
         err_status = _classify_socket_error(e)
         log.debug("HTTP 节点连接/传输异常 [%s:%s] (%s): %s", host, port, err_status, e)
@@ -1107,18 +1148,17 @@ async def probe_https(
         resp_text = resp.decode("utf-8", errors="ignore") if resp else ""
         first_line = resp_text.splitlines()[0] if resp_text else ""
 
-        colo_match = RE_COLO.search(resp_text)
-        colo = colo_match.group(1).upper() if colo_match else ""
-        ip_match = RE_IP.search(resp_text)
-        egress_ip = ip_match.group(1).strip() if ip_match else ""
-
-        if RE_HTTP_200.search(first_line) and colo and egress_ip and is_ip_literal(egress_ip):
+        trace_ok, trace_status, colo, country, egress_ip = _validate_cf_trace_response(
+            resp_text, empty_status="http_fail"
+        )
+        if trace_ok:
             lat = max(1, int((time.monotonic() - t0) * 1000))
-            loc_match = RE_LOC.search(resp_text)
-            country = loc_match.group(1).upper() if loc_match else ""
             if max_latency_ms > 0 and lat > max_latency_ms:
                 return False, lat, "slow_timeout", "", "", ""
             return True, lat, "alive", colo, country, egress_ip
+        if trace_status == "fake_trace":
+            lat = max(1, int((time.monotonic() - t0) * 1000))
+            return False, lat, "fake_trace", "", "", ""
         if RE_HTTP_407.search(first_line):
             lat = max(1, int((time.monotonic() - t0) * 1000))
             status = "auth_fail" if (user and pwd) else "auth_required_missing"
@@ -1209,25 +1249,18 @@ async def probe_https(
         writer = None
 
         trace_text = trace_resp.decode("utf-8", errors="ignore") if trace_resp else ""
-        trace_first_line = trace_text.splitlines()[0] if trace_text else ""
-
-        colo_match = RE_COLO.search(trace_text)
-        colo = colo_match.group(1).upper() if colo_match else ""
-        ip_match = RE_IP.search(trace_text)
-        egress_ip = ip_match.group(1).strip() if ip_match else ""
-
-        if RE_HTTP_200.search(trace_first_line) and colo and egress_ip and is_ip_literal(egress_ip):
-            lat = max(1, int((time.monotonic() - t0_connect) * 1000))
-            loc_match = RE_LOC.search(trace_text)
-            country = loc_match.group(1).upper() if loc_match else ""
-            if max_latency_ms > 0 and lat > max_latency_ms:
-                return False, lat, "slow_timeout", "", "", ""
-            return True, lat, "alive", colo, country, egress_ip
-
         lat = max(1, int((time.monotonic() - t0_connect) * 1000))
         if not trace_resp:
             return False, lat, "conn_reset", "", "", ""
-        return False, lat, "http_connect_no_colo", "", "", ""
+
+        trace_ok, trace_status, colo, country, egress_ip = _validate_cf_trace_response(
+            trace_text, empty_status="http_connect_no_colo"
+        )
+        if trace_ok:
+            if max_latency_ms > 0 and lat > max_latency_ms:
+                return False, lat, "slow_timeout", "", "", ""
+            return True, lat, "alive", colo, country, egress_ip
+        return False, lat, trace_status, "", "", ""
     except (asyncio.TimeoutError, OSError) as e:
         err_status = _classify_socket_error(e)
         log.debug("HTTPS 节点 CONNECT 阶段连接/TLS异常 [%s:%s] (%s): %s", host, port, err_status, e)
@@ -1417,7 +1450,7 @@ async def probe_single(
 
     if proto == "socks5":
         is_alive, delay_ms, status, colo, country, egress_ip = await probe_socks5(
-            host, port, user, pwd, timeout, http_timeout
+            host, port, user, pwd, max(timeout, SOCKS5_CONNECT_TIMEOUT), http_timeout
         )
     elif proto == "http":
         h_conn_to = min(timeout, http_probe_timeout)

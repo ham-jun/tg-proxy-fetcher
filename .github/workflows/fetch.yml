@@ -85,6 +85,8 @@ jobs:
           EDT_HTTP_URLS: ${{ vars.EDT_HTTP_URLS }}
           EDT_SOCKS5_URLS: ${{ vars.EDT_SOCKS5_URLS }}
           PROXIFLY_HTTPS_URLS: ${{ vars.PROXIFLY_HTTPS_URLS }}
+          MONOSANS_SOCKS5_URLS: ${{ vars.MONOSANS_SOCKS5_URLS }}
+          MAXIMILIANFEIX_SOCKS5_URLS: ${{ vars.MAXIMILIANFEIX_SOCKS5_URLS }}
           PROXYIP_ZIP_URLS: ${{ vars.PROXYIP_ZIP_URLS }}
           PROXYIP_TEXT_URLS: ${{ vars.PROXYIP_TEXT_URLS }}
           CHECK_PROXYIP_URL: ${{ inputs.check_proxyip_url || vars.CHECK_PROXYIP_URL || secrets.CHECK_PROXYIP_URL || '' }}
