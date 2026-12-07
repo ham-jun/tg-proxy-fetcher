@@ -22,28 +22,6 @@
     "source": "@cmliussss_all"
   },
   {
-    "proxy": "95.215.244.116:443",
-    "ip": "95.215.244.116",
-    "port": 443,
-    "tls": true,
-    "clientIp": "95.215.244.116",
-    "clientIps": [
-      "95.215.244.116"
-    ],
-    "clientIpv4": "95.215.244.116",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "KG",
-    "country_name": "吉尔吉斯斯坦",
-    "country_cn": "吉尔吉斯斯坦",
-    "country_emoji": "🇰🇬",
-    "asn": "207369",
-    "asOrganization": "Skynet Telecom, LLC",
-    "isp": "Skynet Telecom, LLC",
-    "net_type": "isp",
-    "source": "@Xiaobei09/proxyip"
-  },
-  {
     "proxy": "212.112.125.254:443",
     "ip": "212.112.125.254",
     "port": 443,
@@ -66,24 +44,24 @@
     "source": "@Xiaobei09/proxyip"
   },
   {
-    "proxy": "213.145.150.38:443",
-    "ip": "213.145.150.38",
+    "proxy": "95.215.244.116:443",
+    "ip": "95.215.244.116",
     "port": 443,
     "tls": true,
-    "clientIp": "213.145.150.38",
+    "clientIp": "95.215.244.116",
     "clientIps": [
-      "213.145.150.38"
+      "95.215.244.116"
     ],
-    "clientIpv4": "",
+    "clientIpv4": "95.215.244.116",
     "clientIpv6": "",
     "dual_stack": false,
     "country": "KG",
     "country_name": "吉尔吉斯斯坦",
     "country_cn": "吉尔吉斯斯坦",
     "country_emoji": "🇰🇬",
-    "asn": "12997",
-    "asOrganization": "OJSC Kyrgyztelecom",
-    "isp": "OJSC Kyrgyztelecom",
+    "asn": "207369",
+    "asOrganization": "Skynet Telecom, LLC",
+    "isp": "Skynet Telecom, LLC",
     "net_type": "isp",
     "source": "@Xiaobei09/proxyip"
   }

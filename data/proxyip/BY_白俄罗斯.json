@@ -44,6 +44,28 @@
     "source": "@cmliussss_all"
   },
   {
+    "proxy": "93.85.228.233:443",
+    "ip": "93.85.228.233",
+    "port": 443,
+    "tls": true,
+    "clientIp": "93.85.228.233",
+    "clientIps": [
+      "93.85.228.233"
+    ],
+    "clientIpv4": "93.85.228.233",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "BY",
+    "country_name": "白俄罗斯",
+    "country_cn": "白俄罗斯",
+    "country_emoji": "🇧🇾",
+    "asn": "6697",
+    "asOrganization": "BELTELECOM",
+    "isp": "BELTELECOM",
+    "net_type": "isp",
+    "source": "@Xiaobei09/proxyip"
+  },
+  {
     "proxy": "93.85.228.233:8443",
     "ip": "93.85.228.233",
     "port": 8443,
@@ -64,27 +86,5 @@
     "isp": "BELTELECOM",
     "net_type": "isp",
     "source": "@Xiaobei09/proxyip"
-  },
-  {
-    "proxy": "93.85.236.9:443",
-    "ip": "93.85.236.9",
-    "port": 443,
-    "tls": true,
-    "clientIp": "93.85.236.9",
-    "clientIps": [
-      "93.85.236.9"
-    ],
-    "clientIpv4": "93.85.236.9",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "BY",
-    "country_name": "白俄罗斯",
-    "country_cn": "白俄罗斯",
-    "country_emoji": "🇧🇾",
-    "asn": "6697",
-    "asOrganization": "Republican Unitary Telecommunication Enterprise Beltelecom",
-    "isp": "Republican Unitary Telecommunication Enterprise Beltelecom",
-    "net_type": "isp",
-    "source": "@cmliussss_all"
   }
 ]

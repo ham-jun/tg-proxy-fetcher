@@ -42,27 +42,5 @@
     "isp": "Host Telecom Ltd",
     "net_type": "isp",
     "source": "@cmliussss_all"
-  },
-  {
-    "proxy": "79.112.73.59:443",
-    "ip": "79.112.73.59",
-    "port": 443,
-    "tls": true,
-    "clientIp": "79.112.73.59",
-    "clientIps": [
-      "79.112.73.59"
-    ],
-    "clientIpv4": "79.112.73.59",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "ES",
-    "country_name": "西班牙",
-    "country_cn": "西班牙",
-    "country_emoji": "🇪🇸",
-    "asn": "57269",
-    "asOrganization": "DIGI Spain Telecom IPv6",
-    "isp": "DIGI Spain Telecom IPv6",
-    "net_type": "isp",
-    "source": "@danfeng_chat"
   }
 ]
