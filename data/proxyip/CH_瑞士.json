@@ -86,27 +86,5 @@
     "isp": "Sunrise GmbH",
     "net_type": "isp",
     "source": "@danfeng_chat"
-  },
-  {
-    "proxy": "179.255.191.82:443",
-    "ip": "179.255.191.82",
-    "port": 443,
-    "tls": true,
-    "clientIp": "179.255.191.82",
-    "clientIps": [
-      "179.255.191.82"
-    ],
-    "clientIpv4": "179.255.191.82",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "CH",
-    "country_name": "瑞士",
-    "country_cn": "瑞士",
-    "country_emoji": "🇨🇭",
-    "asn": "214238",
-    "asOrganization": "Host Telecom Ltd",
-    "isp": "Host Telecom Ltd",
-    "net_type": "isp",
-    "source": "@otcjlq"
   }
 ]
