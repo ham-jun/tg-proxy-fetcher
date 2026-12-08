@@ -1233,6 +1233,8 @@ async def probe_https(
             timeout=connect_timeout,
         )
         writer._transport = tls_transport
+        if hasattr(protocol, "_over_ssl"):
+            protocol._over_ssl = True
 
         trace_req = (
             f"GET {PROBE_PATH} HTTP/1.1\r\n"

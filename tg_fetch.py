@@ -341,6 +341,29 @@ MAXIMILIANFEIX_SOCKS5_URLS = _parse_url_list_env(
     DEFAULT_MAXIMILIANFEIX_SOCKS5_URLS,
 )
 
+DEFAULT_PROXYGENERATOR_HTTPS_URLS = [
+    "https://raw.githubusercontent.com/proxygenerator1/ProxyGenerator/main/ALL/all.json",
+    "https://cdn.jsdelivr.net/gh/proxygenerator1/ProxyGenerator@main/ALL/all.json",
+    "https://ghfast.top/https://raw.githubusercontent.com/proxygenerator1/ProxyGenerator/main/ALL/all.json",
+    "https://github.090227.xyz/raw.githubusercontent.com/proxygenerator1/ProxyGenerator/main/ALL/all.json",
+]
+
+DEFAULT_CBX2JUN_HTTPS_URLS = [
+    "https://raw.githubusercontent.com/CB-X2-Jun/proxy-lists/main/public/proxies.json",
+    "https://cdn.jsdelivr.net/gh/CB-X2-Jun/proxy-lists@main/public/proxies.json",
+    "https://ghfast.top/https://raw.githubusercontent.com/CB-X2-Jun/proxy-lists/main/public/proxies.json",
+    "https://github.090227.xyz/raw.githubusercontent.com/CB-X2-Jun/proxy-lists/main/public/proxies.json",
+]
+
+PROXYGENERATOR_HTTPS_URLS = _parse_url_list_env(
+    ("PROXYGENERATOR_HTTPS_URLS", "PROXYGENERATOR_HTTPS_URL"),
+    DEFAULT_PROXYGENERATOR_HTTPS_URLS,
+)
+CBX2JUN_HTTPS_URLS = _parse_url_list_env(
+    ("CBX2JUN_HTTPS_URLS", "CBX2JUN_HTTPS_URL"),
+    DEFAULT_CBX2JUN_HTTPS_URLS,
+)
+
 DEFAULT_PROXYIP_ZIP_URLS = [
     "https://zip.cm.edu.kg.cmliussss.net/all.json",
     "https://raw.githubusercontent.com/Xiaobei09/proxyip/main/data/valid/all.json",
@@ -1508,7 +1531,7 @@ def _race_fetch_json_list(
             return "", []
 
     t_start = time.time()
-    executor = ThreadPoolExecutor(max_workers=min(len(urls), 6), thread_name_prefix="socks5-race")
+    executor = ThreadPoolExecutor(max_workers=min(len(urls), 6), thread_name_prefix="json-race")
     try:
         future_to_url = {executor.submit(_fetch_single, u): u for u in urls}
         for fut in as_completed(future_to_url):
@@ -1897,6 +1920,206 @@ def fetch_maximilianfeix_socks5_proxies(
         existing_keys,
         extra_filter_log=f", 非TLS过滤 {non_https_filtered}" if non_https_filtered > 0 else "",
         stats_counts=stats,
+    )
+
+
+def _format_https_url(host: str, port: int) -> str:
+    """格式化规范的 https:// URL，支持 IPv4/域名与 IPv6 字面量；无效地址或端口返回空串。"""
+    clean_host = str(host or "").strip().strip("[]")
+    if not clean_host or not (1 <= port <= 65535):
+        return ""
+    if not (is_valid_host(clean_host) or is_valid_ipv6(clean_host)):
+        return ""
+    host_fmt = f"[{clean_host}]" if ":" in clean_host else clean_host
+    return f"https://{host_fmt}:{port}"
+
+
+def _normalize_iso2_country(raw_country) -> str:
+    """将国家编码或英文国家全称归一化为两位大写 ISO-2 代码，无法识别或 UN 返回空串。"""
+    s = str(raw_country or "").strip()
+    if not s:
+        return ""
+    if len(s) == 2 and s.isascii() and s.isalpha():
+        code = s.upper()
+        return "" if code == "UN" else code
+    mapped = str(get_country_code(s) or "").strip().upper()
+    if len(mapped) == 2 and mapped.isascii() and mapped.isalpha() and mapped != "UN":
+        return mapped
+    return ""
+
+
+def _admit_external_https_candidates(
+    label: str,
+    source_name: str,
+    candidates: list[tuple[str, int, str]],
+    tombstone: dict[str, int],
+    scraped_proxies: dict[str, dict | str],
+    existing_proxies: dict[str, dict | str] | None,
+    ip_cache: dict[str, dict] | None,
+    extra_filter_log: str = "",
+) -> int:
+    """外部无 ASN 真 TLS HTTPS 代理通用准入：墓碑拦截、存量/同轮严格不覆写、CF 入口拦截，留空出口/ASN 交由质检实测补全。"""
+    existing_keys = {k.strip().lower() for k in existing_proxies.keys()} if existing_proxies else set()
+    scraped_lower = {k.strip().lower() for k in scraped_proxies.keys()}
+    total_added = 0
+    tomb_filtered = 0
+    existing_skipped = 0
+    cf_filtered = 0
+
+    for raw_host, port, raw_country in candidates:
+        host = str(raw_host or "").strip().strip("[]")
+        proxy_url = _format_https_url(host, port)
+        if not proxy_url:
+            continue
+
+        key = canonical_key(host, port)
+        if is_tombstoned(key, tombstone):
+            tomb_filtered += 1
+            continue
+        if key.lower() in existing_keys or key in scraped_proxies or key.lower() in scraped_lower:
+            existing_skipped += 1
+            continue
+        if is_cloudflare_ingress(host, ip_cache=ip_cache):
+            cf_filtered += 1
+            continue
+
+        scraped_proxies[key] = {
+            "url": proxy_url,
+            "proto": "https",
+            "host": host,
+            "port": port,
+            "country": _normalize_iso2_country(raw_country),
+            "egress_ip": "",
+            "asn": "",
+            "isp": "",
+            "net_type": "",
+            "source": source_name,
+            "status": "pending",
+        }
+        scraped_lower.add(key.lower())
+        total_added += 1
+
+    log.info(
+        "%s 提取完成: 新增候选 %d 个 (跳过存量/已抓取 %d, 墓地拦截 %d, CF拦截 %d%s)",
+        label,
+        total_added,
+        existing_skipped,
+        tomb_filtered,
+        cf_filtered,
+        extra_filter_log,
+    )
+    return total_added
+
+
+def fetch_proxygenerator_https_proxies(
+    urls: list[str],
+    proxy: str,
+    tombstone: dict[str, int],
+    scraped_proxies: dict[str, dict | str],
+    existing_proxies: dict[str, dict | str] | None = None,
+    timeout: float = 20.0,
+    ip_cache: dict[str, dict] | None = None,
+) -> int:
+    """
+    专属拉取 proxygenerator1/ProxyGenerator (ALL/all.json) 中的真 TLS HTTPS 代理：
+    - 仅提取 protocol == 'https'，前置过滤 auth_required 与明确标定的 MITM/自签证书；
+    - 不过滤 ssl_cert_valid/tls_to_target=False，避免误杀仅测 google.com 失败的国内/台港澳 ISP 节点；
+    - 留空 egress_ip/asn，由后续 probe_https + enrich_proxies_metadata 实测真实出口与非机房属性。
+    """
+    if not urls:
+        return 0
+
+    log.info("-" * 50)
+    log.info("开始拉取 ProxyGenerator 外部 HTTPS 代理源: %d 个候选镜像 (并发竞速模式)", len(urls))
+    _, data = _race_fetch_json_list("ProxyGenerator HTTPS", urls, proxy=proxy, timeout=timeout)
+    if not data:
+        return 0
+
+    candidates: list[tuple[str, int, str]] = []
+    auth_filtered = 0
+    mitm_filtered = 0
+
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        if str(item.get("protocol") or "").strip().lower() != "https":
+            continue
+        if item.get("auth_required") is True:
+            auth_filtered += 1
+            continue
+        tls = item.get("tls") if isinstance(item.get("tls"), dict) else {}
+        if tls.get("mitm_suspected") is True or tls.get("cert_self_signed") is True:
+            mitm_filtered += 1
+            continue
+
+        host = str(item.get("ip") or "").strip().strip("[]")
+        port = safe_int(item.get("port"), 0)
+        if not host or not (1 <= port <= 65535):
+            continue
+        candidates.append((host, port, str(item.get("country") or "")))
+
+    return _admit_external_https_candidates(
+        "ProxyGenerator HTTPS",
+        "proxygenerator",
+        candidates,
+        tombstone,
+        scraped_proxies,
+        existing_proxies,
+        ip_cache,
+        extra_filter_log=f", 认证过滤 {auth_filtered}, MITM/自签过滤 {mitm_filtered}",
+    )
+
+
+def fetch_cbx2jun_https_proxies(
+    urls: list[str],
+    proxy: str,
+    tombstone: dict[str, int],
+    scraped_proxies: dict[str, dict | str],
+    existing_proxies: dict[str, dict | str] | None = None,
+    timeout: float = 12.0,
+    ip_cache: dict[str, dict] | None = None,
+) -> int:
+    """
+    专属拉取 CB-X2-Jun/proxy-lists (public/proxies.json) 中的已校验真 TLS HTTPS 代理：
+    - 仅采信 protocol == 'https' 且 success > 0 的条目（跳过未校验噪声列表 proxy.txt）；
+    - 严格跳过存量与同轮已抓取 key，留空出口/ASN 交由后续质检实测与非机房过滤。
+    """
+    if not urls:
+        return 0
+
+    log.info("-" * 50)
+    log.info("开始拉取 CB-X2-Jun 外部 HTTPS 代理源: %d 个候选镜像 (并发竞速模式)", len(urls))
+    _, data = _race_fetch_json_list("CB-X2-Jun HTTPS", urls, proxy=proxy, timeout=timeout)
+    if not data:
+        return 0
+
+    candidates: list[tuple[str, int, str]] = []
+    zero_success_filtered = 0
+
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        if str(item.get("protocol") or "").strip().lower() != "https":
+            continue
+        if safe_int(item.get("success"), 0) <= 0:
+            zero_success_filtered += 1
+            continue
+
+        host = str(item.get("ip") or "").strip().strip("[]")
+        port = safe_int(item.get("port"), 0)
+        if not host or not (1 <= port <= 65535):
+            continue
+        candidates.append((host, port, str(item.get("country") or "")))
+
+    return _admit_external_https_candidates(
+        "CB-X2-Jun HTTPS",
+        "cb-x2-jun",
+        candidates,
+        tombstone,
+        scraped_proxies,
+        existing_proxies,
+        ip_cache,
+        extra_filter_log=f", 零成功过滤 {zero_success_filtered}",
     )
 
 
@@ -4591,8 +4814,24 @@ def run_web_scraper():
         _, unrec = fetch_edt_proxies(proto_name, urls, proxy, tombstone, scraped_proxies, ip_cache=ip_cache)
         edt_unrec_all.extend(unrec)
 
-    # 1.6.5 外部 Proxifly 开源 HTTPS 代理源抓取 (前置墓碑与持久化机房 IP 双重过滤)
+    # 1.6.5 外部 Proxifly / ProxyGenerator / CB-X2-Jun 开源 HTTPS 代理源抓取 (新源严格仅补漏、不覆写存量)
     fetch_proxifly_https_proxies(PROXIFLY_HTTPS_URLS, proxy, tombstone, scraped_proxies, ip_cache=ip_cache)
+    fetch_proxygenerator_https_proxies(
+        PROXYGENERATOR_HTTPS_URLS,
+        proxy,
+        tombstone,
+        scraped_proxies,
+        existing_proxies=existing_proxies,
+        ip_cache=ip_cache,
+    )
+    fetch_cbx2jun_https_proxies(
+        CBX2JUN_HTTPS_URLS,
+        proxy,
+        tombstone,
+        scraped_proxies,
+        existing_proxies=existing_proxies,
+        ip_cache=ip_cache,
+    )
 
     # 1.6.6 外部 Monosans / Maximilianfeix 非机房 SOCKS5 代理源抓取 (严格仅补漏、不覆盖存量)
     _, ms_unrec = fetch_monosans_socks5_proxies(
@@ -4983,8 +5222,24 @@ async def run_telethon():
             _, unrec = fetch_edt_proxies(proto_name, urls, web_proxy, tombstone, scraped_proxies, ip_cache=ip_cache)
             edt_unrec_all.extend(unrec)
 
-        # 1.6.5 外部 Proxifly 开源 HTTPS 代理源抓取 (前置墓碑与持久化机房 IP 双重过滤)
+        # 1.6.5 外部 Proxifly / ProxyGenerator / CB-X2-Jun 开源 HTTPS 代理源抓取 (新源严格仅补漏、不覆写存量)
         fetch_proxifly_https_proxies(PROXIFLY_HTTPS_URLS, web_proxy, tombstone, scraped_proxies, ip_cache=ip_cache)
+        fetch_proxygenerator_https_proxies(
+            PROXYGENERATOR_HTTPS_URLS,
+            web_proxy,
+            tombstone,
+            scraped_proxies,
+            existing_proxies=existing_proxies,
+            ip_cache=ip_cache,
+        )
+        fetch_cbx2jun_https_proxies(
+            CBX2JUN_HTTPS_URLS,
+            web_proxy,
+            tombstone,
+            scraped_proxies,
+            existing_proxies=existing_proxies,
+            ip_cache=ip_cache,
+        )
 
         # 1.6.6 外部 Monosans / Maximilianfeix 非机房 SOCKS5 代理源抓取 (严格仅补漏、不覆盖存量)
         _, ms_unrec = fetch_monosans_socks5_proxies(

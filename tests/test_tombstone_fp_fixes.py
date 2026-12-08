@@ -2184,5 +2184,162 @@ class TestExternalSocks5FetchersAndAntiHoneypot(unittest.IsolatedAsyncioTestCase
         self.assertNotIn("93.184.216.22:4145", scraped_strict)
 
 
+class TestExternalHttpsFetchers(unittest.TestCase):
+    def test_fetch_proxygenerator_https_proxies_filters_normalizes_and_protects_existing(self):
+        sample_items = [
+            # 1. Non-https protocol -> skipped
+            {"protocol": "http", "ip": "93.184.216.30", "port": 8080, "country": "United States", "auth_required": False},
+            {"protocol": "socks5", "ip": "93.184.216.31", "port": 1080, "country": "Germany", "auth_required": False},
+            # 2. auth_required=True -> skipped
+            {"protocol": "https", "ip": "93.184.216.32", "port": 443, "country": "United States", "auth_required": True},
+            # 3. mitm_suspected / cert_self_signed -> skipped
+            {
+                "protocol": "https", "ip": "93.184.216.33", "port": 443, "country": "United States",
+                "auth_required": False, "tls": {"mitm_suspected": True, "cert_self_signed": False},
+            },
+            {
+                "protocol": "https", "ip": "93.184.216.34", "port": 443, "country": "United States",
+                "auth_required": False, "tls": {"mitm_suspected": False, "cert_self_signed": True},
+            },
+            # 4. ssl_cert_valid=False & tls_to_target=False & mitm=None (e.g. CN ISP) -> ADMITTED, normalized country, empty egress_ip!
+            {
+                "protocol": "https", "ip": "93.184.216.35", "port": 11143, "country": "China",
+                "auth_required": False, "ssl_cert_valid": False,
+                "tls": {"tls_to_target": False, "mitm_suspected": None, "cert_self_signed": None},
+                "anonymity": {"exit_ip": "127.0.0.1"},
+            },
+            # 5. Unmapped country + dirty exit_ip="127.0.0.1" + duplicate of #4 later in list -> #5 admitted with country="", dup skipped
+            {
+                "protocol": "https", "ip": "93.184.216.36", "port": 443, "country": "Botswana",
+                "auth_required": False, "tls": {"mitm_suspected": False, "cert_self_signed": False},
+                "anonymity": {"exit_ip": "127.0.0.1"},
+            },
+            {
+                "protocol": "https", "ip": "93.184.216.35", "port": 11143, "country": "United States",
+                "auth_required": False,
+            },
+            # 6. IPv6 valid -> formatted as https://[...]:443 with US normalization
+            {
+                "protocol": "https", "ip": "2606:2800:220:1:248:1893:25c8:1946", "port": 443,
+                "country": "United States", "auth_required": False,
+            },
+            # 7. Tombstoned, CF ingress, existing https, existing sstp, and scraped collisions -> all skipped
+            {"protocol": "https", "ip": "93.184.216.37", "port": 443, "country": "United States", "auth_required": False},
+            {"protocol": "https", "ip": "104.16.0.1", "port": 443, "country": "United States", "auth_required": False},
+            {"protocol": "https", "ip": "93.184.216.38", "port": 443, "country": "United States", "auth_required": False},
+            {"protocol": "https", "ip": "93.184.216.39", "port": 443, "country": "United States", "auth_required": False},
+            {"protocol": "https", "ip": "93.184.216.40", "port": 9443, "country": "United States", "auth_required": False},
+        ]
+
+        existing = {
+            "93.184.216.38:443": {"url": "https://user:pwd@93.184.216.38:443", "source": "@user"},
+            "93.184.216.39:443": {"url": "sstp://93.184.216.39:443", "source": "vpngate"},
+        }
+        scraped = {
+            "93.184.216.40:9443": {"url": "https://93.184.216.40:9443", "source": "EDT-Pages"},
+        }
+        tombstone = {"93.184.216.37:443": int(time.time())}
+
+        with patch("tg_fetch.fetch_web_page", return_value=json.dumps(sample_items)):
+            added = tg_fetch.fetch_proxygenerator_https_proxies(
+                ["https://example.invalid/all.json"],
+                proxy="",
+                tombstone=tombstone,
+                scraped_proxies=scraped,
+                existing_proxies=existing,
+                ip_cache={},
+            )
+
+        self.assertEqual(added, 3)
+        self.assertEqual(scraped["93.184.216.35:11143"]["url"], "https://93.184.216.35:11143")
+        self.assertEqual(scraped["93.184.216.35:11143"]["country"], "CN")
+        self.assertEqual(scraped["93.184.216.35:11143"]["egress_ip"], "")
+        self.assertEqual(scraped["93.184.216.35:11143"]["asn"], "")
+        self.assertEqual(scraped["93.184.216.35:11143"]["net_type"], "")
+        self.assertEqual(scraped["93.184.216.35:11143"]["source"], "proxygenerator")
+        self.assertFalse(providers.is_channel_or_user_source(scraped["93.184.216.35:11143"]["source"]))
+
+        self.assertEqual(scraped["93.184.216.36:443"]["country"], "")
+        self.assertEqual(scraped["93.184.216.36:443"]["egress_ip"], "")
+        self.assertEqual(
+            scraped["2606:2800:220:1:248:1893:25c8:1946:443"]["url"],
+            "https://[2606:2800:220:1:248:1893:25c8:1946]:443",
+        )
+        self.assertEqual(scraped["2606:2800:220:1:248:1893:25c8:1946:443"]["country"], "US")
+
+        # Existing & prior scraped items are untouched
+        self.assertEqual(scraped["93.184.216.40:9443"]["source"], "EDT-Pages")
+        for skipped in (
+            "93.184.216.30:8080", "93.184.216.31:1080", "93.184.216.32:443",
+            "93.184.216.33:443", "93.184.216.34:443", "93.184.216.37:443",
+            "104.16.0.1:443", "93.184.216.38:443", "93.184.216.39:443",
+        ):
+            self.assertNotIn(skipped, scraped)
+
+    def test_fetch_cbx2jun_https_proxies_filters_and_protects_existing(self):
+        sample_items = [
+            {"protocol": "http", "ip": "93.184.216.50", "port": 8080, "country": "US", "success": 10},
+            {"protocol": "https", "ip": "93.184.216.51", "port": 443, "country": "US", "success": 0},
+            {"protocol": "https", "ip": "93.184.216.52", "port": 443, "country": "US"},
+            {"protocol": "https", "ip": "93.184.216.53", "port": 443, "country": "ee", "success": 120},
+            {"protocol": "https", "ip": "93.184.216.54", "port": 8443, "country": "UN", "success": 5},
+            {"protocol": "https", "ip": "93.184.216.53", "port": 443, "country": "US", "success": 99},
+            {"protocol": "https", "ip": "93.184.216.55", "port": 443, "country": "ZA", "success": 12},
+            {"protocol": "https", "ip": "104.16.0.2", "port": 443, "country": "US", "success": 12},
+            {"protocol": "https", "ip": "93.184.216.56", "port": 443, "country": "US", "success": 12},
+            {"protocol": "https", "ip": "93.184.216.57", "port": 9443, "country": "US", "success": 12},
+        ]
+
+        existing = {"93.184.216.56:443": {"url": "https://93.184.216.56:443", "source": "proxifly"}}
+        scraped = {"93.184.216.57:9443": {"url": "https://93.184.216.57:9443", "source": "proxygenerator"}}
+        tombstone = {"93.184.216.55:443": int(time.time())}
+
+        with patch("tg_fetch.fetch_web_page", return_value=json.dumps(sample_items)):
+            added = tg_fetch.fetch_cbx2jun_https_proxies(
+                ["https://example.invalid/proxies.json"],
+                proxy="",
+                tombstone=tombstone,
+                scraped_proxies=scraped,
+                existing_proxies=existing,
+                ip_cache={},
+            )
+
+        self.assertEqual(added, 2)
+        self.assertEqual(scraped["93.184.216.53:443"]["url"], "https://93.184.216.53:443")
+        self.assertEqual(scraped["93.184.216.53:443"]["country"], "EE")
+        self.assertEqual(scraped["93.184.216.53:443"]["egress_ip"], "")
+        self.assertEqual(scraped["93.184.216.53:443"]["source"], "cb-x2-jun")
+        self.assertFalse(providers.is_channel_or_user_source(scraped["93.184.216.53:443"]["source"]))
+        self.assertEqual(scraped["93.184.216.54:8443"]["country"], "")
+        self.assertEqual(scraped["93.184.216.57:9443"]["source"], "proxygenerator")
+        for skipped in (
+            "93.184.216.50:8080", "93.184.216.51:443", "93.184.216.52:443",
+            "93.184.216.55:443", "104.16.0.2:443", "93.184.216.56:443",
+        ):
+            self.assertNotIn(skipped, scraped)
+
+    def test_https_fetcher_env_kill_switch(self):
+        with patch.dict(os.environ, {"PROXYGENERATOR_HTTPS_URLS": "none", "CBX2JUN_HTTPS_URLS": "off"}):
+            self.assertEqual(
+                tg_fetch._parse_url_list_env(("PROXYGENERATOR_HTTPS_URLS",), tg_fetch.DEFAULT_PROXYGENERATOR_HTTPS_URLS),
+                [],
+            )
+            self.assertEqual(
+                tg_fetch._parse_url_list_env(("CBX2JUN_HTTPS_URLS",), tg_fetch.DEFAULT_CBX2JUN_HTTPS_URLS),
+                [],
+            )
+
+        with patch("tg_fetch.fetch_web_page") as mock_fetch:
+            self.assertEqual(
+                tg_fetch.fetch_proxygenerator_https_proxies([], proxy="", tombstone={}, scraped_proxies={}),
+                0,
+            )
+            self.assertEqual(
+                tg_fetch.fetch_cbx2jun_https_proxies([], proxy="", tombstone={}, scraped_proxies={}),
+                0,
+            )
+            mock_fetch.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
