@@ -1,49 +1,5 @@
 [
   {
-    "proxy": "61.47.83.74:443",
-    "ip": "61.47.83.74",
-    "port": 443,
-    "tls": true,
-    "clientIp": "49.0.67.36",
-    "clientIps": [
-      "49.0.67.36"
-    ],
-    "clientIpv4": "49.0.67.36",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "TH",
-    "country_name": "泰国",
-    "country_cn": "泰国",
-    "country_emoji": "🇹🇭",
-    "asn": "133481",
-    "asOrganization": "AIS Fibre",
-    "isp": "AIS Fibre",
-    "net_type": "isp",
-    "source": "@Xiaobei09/proxyip"
-  },
-  {
-    "proxy": "61.91.54.186:443",
-    "ip": "61.91.54.186",
-    "port": 443,
-    "tls": true,
-    "clientIp": "49.0.67.36",
-    "clientIps": [
-      "49.0.67.36"
-    ],
-    "clientIpv4": "49.0.67.36",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "TH",
-    "country_name": "泰国",
-    "country_cn": "泰国",
-    "country_emoji": "🇹🇭",
-    "asn": "133481",
-    "asOrganization": "AIS Fibre",
-    "isp": "AIS Fibre",
-    "net_type": "isp",
-    "source": "@danfeng_chat"
-  },
-  {
     "proxy": "27.254.216.110:443",
     "ip": "27.254.216.110",
     "port": 443,
@@ -88,6 +44,50 @@
     "source": "@cmliussss_all"
   },
   {
+    "proxy": "61.91.54.186:443",
+    "ip": "61.91.54.186",
+    "port": 443,
+    "tls": true,
+    "clientIp": "49.0.67.36",
+    "clientIps": [
+      "49.0.67.36"
+    ],
+    "clientIpv4": "49.0.67.36",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "TH",
+    "country_name": "泰国",
+    "country_cn": "泰国",
+    "country_emoji": "🇹🇭",
+    "asn": "133481",
+    "asOrganization": "AIS Fibre",
+    "isp": "AIS Fibre",
+    "net_type": "isp",
+    "source": "@danfeng_chat"
+  },
+  {
+    "proxy": "61.47.83.74:443",
+    "ip": "61.47.83.74",
+    "port": 443,
+    "tls": true,
+    "clientIp": "49.0.67.36",
+    "clientIps": [
+      "49.0.67.36"
+    ],
+    "clientIpv4": "49.0.67.36",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "TH",
+    "country_name": "泰国",
+    "country_cn": "泰国",
+    "country_emoji": "🇹🇭",
+    "asn": "133481",
+    "asOrganization": "AIS Fibre",
+    "isp": "AIS Fibre",
+    "net_type": "isp",
+    "source": "@Xiaobei09/proxyip"
+  },
+  {
     "proxy": "38.54.118.71:9443",
     "ip": "38.54.118.71",
     "port": 9443,
@@ -108,27 +108,5 @@
     "isp": "AIS-Fibre",
     "net_type": "isp",
     "source": "@danfeng_chat"
-  },
-  {
-    "proxy": "27.254.83.238:443",
-    "ip": "27.254.83.238",
-    "port": 443,
-    "tls": true,
-    "clientIp": "27.254.83.238",
-    "clientIps": [
-      "27.254.83.238"
-    ],
-    "clientIpv4": "27.254.83.238",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "TH",
-    "country_name": "泰国",
-    "country_cn": "泰国",
-    "country_emoji": "🇹🇭",
-    "asn": "9891",
-    "asOrganization": "IDC-CBW Customer",
-    "isp": "IDC-CBW Customer",
-    "net_type": "isp",
-    "source": "@Xiaobei09/proxyip"
   }
 ]
