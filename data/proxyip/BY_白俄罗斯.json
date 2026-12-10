@@ -1,5 +1,27 @@
 [
   {
+    "proxy": "95.130.84.36:8443",
+    "ip": "95.130.84.36",
+    "port": 8443,
+    "tls": true,
+    "clientIp": "95.130.84.36",
+    "clientIps": [
+      "95.130.84.36"
+    ],
+    "clientIpv4": "95.130.84.36",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "BY",
+    "country_name": "白俄罗斯",
+    "country_cn": "白俄罗斯",
+    "country_emoji": "🇧🇾",
+    "asn": "25106",
+    "asOrganization": "Mobile TeleSystems JLLC",
+    "isp": "Mobile TeleSystems JLLC",
+    "net_type": "isp",
+    "source": "@cmliussss_all"
+  },
+  {
     "proxy": "93.85.228.233:443",
     "ip": "93.85.228.233",
     "port": 443,
@@ -42,28 +64,6 @@
     "isp": "BELTELECOM",
     "net_type": "isp",
     "source": "@Xiaobei09/proxyip"
-  },
-  {
-    "proxy": "95.130.84.36:8443",
-    "ip": "95.130.84.36",
-    "port": 8443,
-    "tls": true,
-    "clientIp": "95.130.84.36",
-    "clientIps": [
-      "95.130.84.36"
-    ],
-    "clientIpv4": "95.130.84.36",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "BY",
-    "country_name": "白俄罗斯",
-    "country_cn": "白俄罗斯",
-    "country_emoji": "🇧🇾",
-    "asn": "25106",
-    "asOrganization": "Mobile TeleSystems JLLC",
-    "isp": "Mobile TeleSystems JLLC",
-    "net_type": "isp",
-    "source": "@cmliussss_all"
   },
   {
     "proxy": "95.130.84.36:2053",

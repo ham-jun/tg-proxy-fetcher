@@ -1,27 +1,5 @@
 [
   {
-    "proxy": "85.209.231.43:443",
-    "ip": "85.209.231.43",
-    "port": 443,
-    "tls": true,
-    "clientIp": "85.209.231.43",
-    "clientIps": [
-      "85.209.231.43"
-    ],
-    "clientIpv4": "85.209.231.43",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "LT",
-    "country_name": "立陶宛",
-    "country_cn": "立陶宛",
-    "country_emoji": "🇱🇹",
-    "asn": "15440",
-    "asOrganization": "UAB Baltnetos komunikacijos",
-    "isp": "UAB Baltnetos komunikacijos",
-    "net_type": "isp",
-    "source": "@cmliussss_all"
-  },
-  {
     "proxy": "5.20.221.127:443",
     "ip": "5.20.221.127",
     "port": 443,
@@ -42,5 +20,27 @@
     "isp": "Cgates, UAB",
     "net_type": "isp",
     "source": "@Xiaobei09/proxyip"
+  },
+  {
+    "proxy": "85.209.231.43:443",
+    "ip": "85.209.231.43",
+    "port": 443,
+    "tls": true,
+    "clientIp": "85.209.231.43",
+    "clientIps": [
+      "85.209.231.43"
+    ],
+    "clientIpv4": "85.209.231.43",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "LT",
+    "country_name": "立陶宛",
+    "country_cn": "立陶宛",
+    "country_emoji": "🇱🇹",
+    "asn": "15440",
+    "asOrganization": "UAB Baltnetos komunikacijos",
+    "isp": "UAB Baltnetos komunikacijos",
+    "net_type": "isp",
+    "source": "@cmliussss_all"
   }
 ]

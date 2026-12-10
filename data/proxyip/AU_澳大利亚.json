@@ -22,28 +22,6 @@
     "source": "@cmliussss_all"
   },
   {
-    "proxy": "206.168.133.66:443",
-    "ip": "206.168.133.66",
-    "port": 443,
-    "tls": true,
-    "clientIp": "206.168.133.66",
-    "clientIps": [
-      "206.168.133.66"
-    ],
-    "clientIpv4": "206.168.133.66",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "AU",
-    "country_name": "澳大利亚",
-    "country_cn": "澳大利亚",
-    "country_emoji": "🇦🇺",
-    "asn": "142064",
-    "asOrganization": "VergeTel",
-    "isp": "VergeTel",
-    "net_type": "isp",
-    "source": "@danfeng_chat"
-  },
-  {
     "proxy": "58.96.64.83:443",
     "ip": "58.96.64.83",
     "port": 443,
@@ -64,6 +42,28 @@
     "isp": "Exetel Pty Ltd",
     "net_type": "isp",
     "source": "@cmliussss_all"
+  },
+  {
+    "proxy": "206.168.133.66:443",
+    "ip": "206.168.133.66",
+    "port": 443,
+    "tls": true,
+    "clientIp": "206.168.133.66",
+    "clientIps": [
+      "206.168.133.66"
+    ],
+    "clientIpv4": "206.168.133.66",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "AU",
+    "country_name": "澳大利亚",
+    "country_cn": "澳大利亚",
+    "country_emoji": "🇦🇺",
+    "asn": "142064",
+    "asOrganization": "VergeTel",
+    "isp": "VergeTel",
+    "net_type": "isp",
+    "source": "@danfeng_chat"
   },
   {
     "proxy": "123.51.23.113:443",

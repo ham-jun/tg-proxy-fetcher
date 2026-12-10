@@ -22,28 +22,6 @@
     "source": "@danfeng_chat"
   },
   {
-    "proxy": "188.60.117.140:443",
-    "ip": "188.60.117.140",
-    "port": 443,
-    "tls": true,
-    "clientIp": "2a02:1210:7e18:a100:ba27:ebff:fe65:2890",
-    "clientIps": [
-      "2a02:1210:7e18:a100:ba27:ebff:fe65:2890"
-    ],
-    "clientIpv4": "",
-    "clientIpv6": "2a02:1210:7e18:a100:ba27:ebff:fe65:2890",
-    "dual_stack": false,
-    "country": "CH",
-    "country_name": "瑞士",
-    "country_cn": "瑞士",
-    "country_emoji": "🇨🇭",
-    "asn": "3303",
-    "asOrganization": "Bluewin",
-    "isp": "Bluewin",
-    "net_type": "isp",
-    "source": "@cmliussss_all"
-  },
-  {
     "proxy": "195.141.59.27:443",
     "ip": "195.141.59.27",
     "port": 443,
@@ -86,5 +64,27 @@
     "isp": "Sunrise GmbH",
     "net_type": "isp",
     "source": "@danfeng_chat"
+  },
+  {
+    "proxy": "188.60.117.140:443",
+    "ip": "188.60.117.140",
+    "port": 443,
+    "tls": true,
+    "clientIp": "2a02:1210:7e18:a100:ba27:ebff:fe65:2890",
+    "clientIps": [
+      "2a02:1210:7e18:a100:ba27:ebff:fe65:2890"
+    ],
+    "clientIpv4": "",
+    "clientIpv6": "2a02:1210:7e18:a100:ba27:ebff:fe65:2890",
+    "dual_stack": false,
+    "country": "CH",
+    "country_name": "瑞士",
+    "country_cn": "瑞士",
+    "country_emoji": "🇨🇭",
+    "asn": "3303",
+    "asOrganization": "Bluewin",
+    "isp": "Bluewin",
+    "net_type": "isp",
+    "source": "@cmliussss_all"
   }
 ]

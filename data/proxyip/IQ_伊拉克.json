@@ -1,0 +1,24 @@
+[
+  {
+    "proxy": "185.135.69.34:443",
+    "ip": "185.135.69.34",
+    "port": 443,
+    "tls": true,
+    "clientIp": "185.135.69.34",
+    "clientIps": [
+      "185.135.69.34"
+    ],
+    "clientIpv4": "185.135.69.34",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "IQ",
+    "country_name": "伊拉克",
+    "country_cn": "伊拉克",
+    "country_emoji": "🇮🇶",
+    "asn": "205889",
+    "asOrganization": "Giganet Telecom Prefix-6",
+    "isp": "Giganet Telecom Prefix-6",
+    "net_type": "isp",
+    "source": "@Xiaobei09/proxyip"
+  }
+]
