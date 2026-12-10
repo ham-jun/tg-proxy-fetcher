@@ -4906,6 +4906,23 @@ def run_web_scraper():
         ip_cache=ip_cache,
     )
 
+def is_warp_scan_attachment(filename: str) -> bool:
+    """判定附件文件名是否为非反代的 WARP 端点扫描结果（如 OTC_SCAN_WARP_*.txt）"""
+    base = os.path.basename((filename or "").replace("\\", "/")).lower()
+    return bool(base and re.search(r"(?:^|[^a-z0-9])warp(?:[^a-z0-9]|$)", base))
+
+
+def is_scan_or_proxyip_attachment(filename: str) -> bool:
+    """判定频道附件文件名是否属于可解析的优选扫描或反代 ProxyIP 附件（排除 WARP 扫描文件）"""
+    base = os.path.basename((filename or "").replace("\\", "/")).lower()
+    if not base or is_warp_scan_attachment(base):
+        return False
+    return base.endswith(".csv") or (
+        base.endswith(".txt")
+        and any(k in base for k in ("otc_scan", "proxyip", "proxy_ip", "反代", "anti-cf", "anticf", "anti_cf"))
+    )
+
+
 async def run_telethon():
     _reset_asn_probe_budget()
     from telethon import TelegramClient
@@ -4991,7 +5008,13 @@ async def run_telethon():
                         # 支持自动下载并解析代理文件附件 (如 http_proxies.txt, https_proxies.txt, turn_proxies.txt 等)
                         if msg.file and msg.file.name and msg.file.name.lower().endswith(".txt"):
                             fname_lower = msg.file.name.lower()
-                            if not fname_lower.startswith("otc_scan") and "proxyip" not in fname_lower and "反代" not in fname_lower and any(k in fname_lower for k in ("proxy", "proxies", "http", "turn", "socks")):
+                            if (
+                                not is_warp_scan_attachment(msg.file.name)
+                                and not fname_lower.startswith("otc_scan")
+                                and "proxyip" not in fname_lower
+                                and "反代" not in fname_lower
+                                and any(k in fname_lower for k in ("proxy", "proxies", "http", "turn", "socks"))
+                            ):
                                 try:
                                     doc_bytes = await client.download_media(msg, file=bytes)
                                     if doc_bytes:
@@ -5044,12 +5067,10 @@ async def run_telethon():
                         # 支持自动下载并解析优选扫描附件与反代 ProxyIP 附件 (独立归入各自集合)
                         if msg.file and msg.file.name:
                             fname_lower = msg.file.name.lower()
-                            # 1. 自动识别并下载优选测速/反代附件 (CSV/TXT，含 DanFeng、OTC_SCAN、Anti-CF、ProxyIP 等)
-                            is_scan_or_proxy_file = (
-                                fname_lower.endswith(".csv")
-                                or (fname_lower.endswith(".txt") and any(k in fname_lower for k in ("otc_scan", "proxyip", "proxy_ip", "反代", "anti-cf", "anticf", "anti_cf")))
-                            )
-                            if is_scan_or_proxy_file:
+                            if is_warp_scan_attachment(msg.file.name) and fname_lower.endswith((".csv", ".txt")):
+                                log.info("跳过非反代 WARP 扫描附件: 频道 %s 附件 %s", channel_name, msg.file.name)
+                            elif is_scan_or_proxyip_attachment(msg.file.name):
+                                # 1. 自动识别并下载优选测速/反代附件 (CSV/TXT，含 DanFeng、OTC_SCAN、Anti-CF、ProxyIP 等)
                                 try:
                                     doc_bytes = await client.download_media(msg, file=bytes)
                                     if doc_bytes:

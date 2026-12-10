@@ -118,6 +118,45 @@ class TestOtcScanParsing(unittest.TestCase):
         self.assertEqual(uncached_single["asn"], "")
         self.assertEqual(uncached_single.get("asn_hint"), "AS216211")
 
+    def test_warp_scan_attachment_exclusion(self):
+        warp_files = [
+            "OTC_SCAN_WARP_20261209-130154.txt",
+            "OTC_SCAN_WARP_20261208-141215.txt",
+            "OTC_SCAN_WARP_20261209.csv",
+            "warp_endpoints.csv",
+            "cf-warp-scan.txt",
+            "subdir/OTC_SCAN_WARP_1.txt",
+        ]
+        for fname in warp_files:
+            with self.subTest(warp_file=fname):
+                self.assertTrue(tg_fetch.is_warp_scan_attachment(fname))
+                self.assertFalse(tg_fetch.is_scan_or_proxyip_attachment(fname))
+
+        valid_scan_or_proxyip_files = [
+            "OTC_SCAN_YX_AS906_20261207-111024.txt",
+            "OTC_SCAN_YX_CF_20261208-172326.txt",
+            "AS979_NetLab_20261208_205456.csv",
+            "2026-12-06.csv",
+            "proxyip_2026.txt",
+            "反代池.txt",
+            "forward_nodes.csv",
+        ]
+        for fname in valid_scan_or_proxyip_files:
+            with self.subTest(valid_file=fname):
+                self.assertFalse(tg_fetch.is_warp_scan_attachment(fname))
+                self.assertTrue(tg_fetch.is_scan_or_proxyip_attachment(fname))
+
+        non_scan_files = [
+            "http_proxies.txt",
+            "socks5.txt",
+            "readme.md",
+            "",
+        ]
+        for fname in non_scan_files:
+            with self.subTest(non_scan_file=fname):
+                self.assertFalse(tg_fetch.is_warp_scan_attachment(fname))
+                self.assertFalse(tg_fetch.is_scan_or_proxyip_attachment(fname))
+
 
 class TestIpProbeProxyRotation(unittest.TestCase):
     def setUp(self):
