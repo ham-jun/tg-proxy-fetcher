@@ -1,14 +1,12 @@
 ﻿url,proto,host,port,delay_ms,fail_count,status,colo,country,egress_ip,asn,isp,net_type,first_seen,source
-http://8.213.151.128:3128,http,8.213.151.128,3128,323,0,alive,ICN,KR,8.213.151.128,AS45102 Alibaba Cloud,Alibaba Cloud,datacenter,2026-10-19 12:45:55,@otcfxq
-http://78.186.146.140:3310,http,78.186.146.140,3310,324,0,alive,IST,TR,78.186.146.140,AS47331 TTNet A.S.,TTNet A.S.,isp,2026-12-03 08:16:48,EDT-Pages
-http://185.195.254.72:5432,http,185.195.254.72,5432,369,0,alive,IST,TR,185.195.254.72,AS206119 Veganet Teknolojileri ve Hizmetleri LTD STI,Veganet Teknolojileri ve Hizmetleri LTD STI,isp,2026-10-09 22:46:01,EDT-Pages
-http://210.176.114.190:8080,http,210.176.114.190,8080,444,0,alive,HKG,HK,210.176.114.164,AS4515 PCCW IMS Ltd (PCCW Business Internet Access),PCCW IMS Ltd (PCCW Business Internet Access),isp,2026-12-08 08:16:48,EDT-Pages
-http://203.86.122.227:3128,http,203.86.122.227,3128,445,0,alive,HKG,HK,203.86.122.227,AS64079 China Telecom Global Limited,China Telecom Global Limited,isp,2026-12-02 08:17:25,EDT-Pages
-http://103.133.26.119:8080,http,103.133.26.119,8080,610,0,alive,CGK,ID,179.65.205.197,AS45700 SpaceX Services,SpaceX Services,isp,2026-12-02 08:17:25,EDT-Pages
-http://102.244.78.61:8087,http,102.244.78.61,8087,628,0,alive,GIG,CM,102.244.78.57,AS36912 Orange Cameroun SA,Orange Cameroun SA,isp,2026-12-10 08:16:49,EDT-Pages
-http://102.244.78.61:8086,http,102.244.78.61,8086,650,0,alive,GIG,CM,102.244.78.57,AS36912 Orange Cameroun SA,Orange Cameroun SA,isp,2026-12-06 08:16:38,EDT-Pages
-http://186.101.49.211:8080,http,186.101.49.211,8080,797,0,alive,GYE,EC,186.101.49.211,AS27947 Telconet S.A,Telconet S.A,isp,2026-12-09 08:17:28,EDT-Pages
-http://102.244.78.61:8088,http,102.244.78.61,8088,1632,0,alive,GIG,CM,102.244.78.57,AS36912 Orange Cameroun SA,Orange Cameroun SA,isp,2026-12-06 08:16:38,EDT-Pages
-http://176.111.37.5:39811,http,176.111.37.5,39811,1826,0,alive,ARN,SE,176.111.37.5,AS214743 Cogento Backbone Limited,Cogento Backbone Limited,isp,2026-12-05 08:17:02,EDT-Pages
-http://102.164.252.150:8080,http,102.164.252.150,8080,2461,0,alive,LIS,GQ,102.164.252.150,AS328311 CONEXXIA BATA,CONEXXIA BATA,isp,2026-12-10 08:16:49,EDT-Pages
-http://102.244.78.61:8082,http,102.244.78.61,8082,2469,0,alive,LOS,CM,102.244.78.57,AS36912 Orange Cameroun SA,Orange Cameroun SA,isp,2026-12-07 08:16:54,EDT-Pages
+http://8.213.151.128:3128,http,8.213.151.128,3128,267,0,alive,ICN,KR,8.213.151.128,AS45102 Alibaba Cloud,Alibaba Cloud,datacenter,2026-10-19 12:45:55,@otcfxq
+http://203.86.122.227:3128,http,203.86.122.227,3128,364,0,alive,HKG,HK,203.86.122.227,AS64079 China Telecom Global Limited,China Telecom Global Limited,isp,2026-12-02 08:17:25,EDT-Pages
+http://45.119.133.218:3128,http,45.119.133.218,3128,392,0,alive,PNH,KH,45.119.133.218,AS38623 BUCT COMMUNICATION,BUCT COMMUNICATION,isp,2026-12-11 08:16:31,EDT-Pages
+http://185.195.254.72:5432,http,185.195.254.72,5432,447,0,alive,IST,TR,185.195.254.72,AS206119 Veganet Teknolojileri ve Hizmetleri LTD STI,Veganet Teknolojileri ve Hizmetleri LTD STI,isp,2026-10-09 22:46:01,EDT-Pages
+http://78.186.146.140:3310,http,78.186.146.140,3310,448,0,alive,IST,TR,78.186.146.140,AS47331 TTNet A.S.,TTNet A.S.,isp,2026-12-03 08:16:48,EDT-Pages
+http://103.133.26.11:8080,http,103.133.26.11,8080,527,0,alive,CGK,ID,202.65.238.156,AS45700 SpaceX Starlink,SpaceX Starlink,isp,2026-12-11 08:16:31,EDT-Pages
+http://103.133.26.119:8080,http,103.133.26.119,8080,581,0,alive,CGK,ID,179.65.205.197,AS45700 SpaceX Services,SpaceX Services,isp,2026-12-02 08:17:25,EDT-Pages
+http://102.0.13.38:8080,http,102.0.13.38,8080,1363,0,alive,MBA,KE,102.0.13.38,AS36926 Allocated to Airtel Kenya Mobile Broadband and Fixed internet,Allocated to Airtel Kenya Mobile Broadband and Fixed internet,isp,2026-12-11 08:16:31,EDT-Pages
+http://201.139.183.210:999,http,201.139.183.210,999,2632,0,alive,MEX,MX,201.139.183.210,AS28387 Computadoras y Servicios Especiales SA de CV,Computadoras y Servicios Especiales SA de CV,isp,2026-12-11 08:16:31,EDT-Pages
+http://206.135.52.130:999,http,206.135.52.130,999,3186,0,alive,IAH,MX,201.150.1.88,AS28539 Administradora de Servicios de Internet Sandur S.A. de C.V.,Administradora de Servicios de Internet Sandur S.A. de C.V.,isp,2026-12-11 08:16:31,EDT-Pages
+http://38.226.243.129:8080,http,38.226.243.129,8080,3464,0,alive,CGK,ID,38.226.243.129,AS152032 PT Putra Garsel Interkoneksi,PT Putra Garsel Interkoneksi,isp,2026-12-11 08:16:31,EDT-Pages

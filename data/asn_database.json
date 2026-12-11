@@ -3741,7 +3741,20 @@
     "JSC Telephone Company \"Sotcom\"": "AS34467",
     "Giga Nineveh for internet services Ltd": "AS205889",
     "Grande Communications Networks, LLC": "AS7459",
-    "Inter-Telecom LLC": "AS25386"
+    "Inter-Telecom LLC": "AS25386",
+    "Angani Limited": "AS37684",
+    "SERVER.UA LLC": "AS3236",
+    "EXABYTE LTD": "AS150774",
+    "IBNET ISP AS": "AS209825",
+    "Wow Internet Indonesia": "AS58381",
+    "BREEZE NETWORK": "AS34661",
+    "ET ASNET - Altan Halim": "AS49147",
+    "ISP Orbita JSC": "AS61360",
+    "CASPEL LLC": "AS207251",
+    "EDERA Group": "AS42306",
+    "SD SERVIÇOS DE COMUNICACAO E MULTIMIDIA LTDA": "AS272497",
+    "R Cable y Telecable Telecomunicaciones, S.A.U.": "AS12334",
+    "TELECOM COMORES S.A (TELCO S.A)": "AS328061"
   },
   "asn_to_isp": {
     "AS10001": "Mics Network Corporation",
@@ -7442,7 +7455,20 @@
     "AS34467": "JSC Telephone Company \"Sotcom\"",
     "AS205889": "Giga Nineveh for internet services Ltd",
     "AS7459": "Grande Communications Networks, LLC",
-    "AS25386": "Inter-Telecom LLC"
+    "AS25386": "Inter-Telecom LLC",
+    "AS37684": "Angani Limited",
+    "AS3236": "SERVER.UA LLC",
+    "AS150774": "EXABYTE LTD",
+    "AS209825": "IBNET ISP AS",
+    "AS58381": "Wow Internet Indonesia",
+    "AS34661": "BREEZE NETWORK",
+    "AS49147": "ET ASNET - Altan Halim",
+    "AS61360": "ISP Orbita JSC",
+    "AS207251": "CASPEL LLC",
+    "AS42306": "EDERA Group",
+    "AS272497": "SD SERVIÇOS DE COMUNICACAO E MULTIMIDIA LTDA",
+    "AS12334": "R Cable y Telecable Telecomunicaciones, S.A.U.",
+    "AS328061": "TELECOM COMORES S.A (TELCO S.A)"
   },
   "asn_to_net_type": {
     "AS10001": "isp",
@@ -12136,6 +12162,19 @@
     "AS34467": "isp",
     "AS205889": "isp",
     "AS7459": "isp",
-    "AS25386": "isp"
+    "AS25386": "isp",
+    "AS37684": "datacenter",
+    "AS3236": "datacenter",
+    "AS150774": "isp",
+    "AS209825": "isp",
+    "AS58381": "datacenter",
+    "AS34661": "isp",
+    "AS49147": "isp",
+    "AS61360": "isp",
+    "AS207251": "isp",
+    "AS42306": "isp",
+    "AS272497": "isp",
+    "AS12334": "isp",
+    "AS328061": "isp"
   }
 }

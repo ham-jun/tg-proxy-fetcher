@@ -22,28 +22,6 @@
     "source": "@danfeng_chat"
   },
   {
-    "proxy": "84.242.64.86:8443",
-    "ip": "84.242.64.86",
-    "port": 8443,
-    "tls": true,
-    "clientIp": "84.242.64.86",
-    "clientIps": [
-      "84.242.64.86"
-    ],
-    "clientIpv4": "84.242.64.86",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "CZ",
-    "country_name": "捷克",
-    "country_cn": "捷克",
-    "country_emoji": "🇨🇿",
-    "asn": "16019",
-    "asOrganization": "Vodafone Czech Republic a.s.",
-    "isp": "Vodafone Czech Republic a.s.",
-    "net_type": "isp",
-    "source": "@cmliussss_all"
-  },
-  {
     "proxy": "185.21.223.42:8443",
     "ip": "185.21.223.42",
     "port": 8443,
@@ -86,5 +64,27 @@
     "isp": "SMART Comp. a.s.",
     "net_type": "isp",
     "source": "@Xiaobei09/proxyip"
+  },
+  {
+    "proxy": "84.242.64.86:8443",
+    "ip": "84.242.64.86",
+    "port": 8443,
+    "tls": true,
+    "clientIp": "84.242.64.86",
+    "clientIps": [
+      "84.242.64.86"
+    ],
+    "clientIpv4": "84.242.64.86",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "CZ",
+    "country_name": "捷克",
+    "country_cn": "捷克",
+    "country_emoji": "🇨🇿",
+    "asn": "16019",
+    "asOrganization": "Vodafone Czech Republic a.s.",
+    "isp": "Vodafone Czech Republic a.s.",
+    "net_type": "isp",
+    "source": "@cmliussss_all"
   }
 ]
