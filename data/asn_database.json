@@ -3754,7 +3754,20 @@
     "EDERA Group": "AS42306",
     "SD SERVIÇOS DE COMUNICACAO E MULTIMIDIA LTDA": "AS272497",
     "R Cable y Telecable Telecomunicaciones, S.A.U.": "AS12334",
-    "TELECOM COMORES S.A (TELCO S.A)": "AS328061"
+    "TELECOM COMORES S.A (TELCO S.A)": "AS328061",
+    "Paradise Technologies Limited": "AS134186",
+    "Telstra Global": "AS4637",
+    "WIRELESS COLOMBIA S.A.S.": "AS269895",
+    "JP HT d.d. Mostar": "AS20875",
+    "Roman Hapii": "AS52017",
+    "Guneydogu Telekom int.bil. ve ilt. hiz. tic. ltd. sti.": "AS42083",
+    "Fiber One (SL) LIMITED": "AS328581",
+    "Ukrainian Telecommunication Group LLC": "AS50581",
+    "LLC Ordunet": "AS203136",
+    "2Connect Telecommunications Infrastructure & Network Services Ltd.": "AS21334",
+    "SKYNET BROADBAND SERVICES": "AS141831",
+    "CMB": "AS38133",
+    "Matanuska Telecom Association, Incorporated": "AS11090"
   },
   "asn_to_isp": {
     "AS10001": "Mics Network Corporation",
@@ -7468,7 +7481,20 @@
     "AS42306": "EDERA Group",
     "AS272497": "SD SERVIÇOS DE COMUNICACAO E MULTIMIDIA LTDA",
     "AS12334": "R Cable y Telecable Telecomunicaciones, S.A.U.",
-    "AS328061": "TELECOM COMORES S.A (TELCO S.A)"
+    "AS328061": "TELECOM COMORES S.A (TELCO S.A)",
+    "AS134186": "Paradise Technologies Limited",
+    "AS4637": "Telstra Global",
+    "AS269895": "WIRELESS COLOMBIA S.A.S.",
+    "AS20875": "JP HT d.d. Mostar",
+    "AS52017": "Roman Hapii",
+    "AS42083": "Guneydogu Telekom int.bil. ve ilt. hiz. tic. ltd. sti.",
+    "AS328581": "Fiber One (SL) LIMITED",
+    "AS50581": "Ukrainian Telecommunication Group LLC",
+    "AS203136": "LLC Ordunet",
+    "AS21334": "2Connect Telecommunications Infrastructure & Network Services Ltd.",
+    "AS141831": "SKYNET BROADBAND SERVICES",
+    "AS38133": "CMB",
+    "AS11090": "Matanuska Telecom Association, Incorporated"
   },
   "asn_to_net_type": {
     "AS10001": "isp",
@@ -12175,6 +12201,19 @@
     "AS42306": "isp",
     "AS272497": "isp",
     "AS12334": "isp",
-    "AS328061": "isp"
+    "AS328061": "isp",
+    "AS134186": "isp",
+    "AS4637": "isp",
+    "AS269895": "isp",
+    "AS20875": "isp",
+    "AS52017": "isp",
+    "AS42083": "isp",
+    "AS328581": "isp",
+    "AS50581": "isp",
+    "AS203136": "isp",
+    "AS21334": "isp",
+    "AS141831": "isp",
+    "AS38133": "isp",
+    "AS11090": "isp"
   }
 }

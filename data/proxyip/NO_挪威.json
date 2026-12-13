@@ -22,28 +22,6 @@
     "source": "@danfeng_chat"
   },
   {
-    "proxy": "81.166.76.218:443",
-    "ip": "81.166.76.218",
-    "port": 443,
-    "tls": true,
-    "clientIp": "81.166.76.218",
-    "clientIps": [
-      "81.166.76.218"
-    ],
-    "clientIpv4": "81.166.76.218",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "NO",
-    "country_name": "挪威",
-    "country_cn": "挪威",
-    "country_emoji": "🇳🇴",
-    "asn": "29695",
-    "asOrganization": "Lyse Tele",
-    "isp": "Lyse Tele",
-    "net_type": "isp",
-    "source": "@danfeng_chat"
-  },
-  {
     "proxy": "194.5.98.105:2053",
     "ip": "194.5.98.105",
     "port": 2053,
@@ -64,6 +42,28 @@
     "isp": "WebHorizon Norway",
     "net_type": "isp",
     "source": "@Xiaobei09/proxyip"
+  },
+  {
+    "proxy": "81.166.76.218:443",
+    "ip": "81.166.76.218",
+    "port": 443,
+    "tls": true,
+    "clientIp": "81.166.76.218",
+    "clientIps": [
+      "81.166.76.218"
+    ],
+    "clientIpv4": "81.166.76.218",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "NO",
+    "country_name": "挪威",
+    "country_cn": "挪威",
+    "country_emoji": "🇳🇴",
+    "asn": "29695",
+    "asOrganization": "Lyse Tele",
+    "isp": "Lyse Tele",
+    "net_type": "isp",
+    "source": "@danfeng_chat"
   },
   {
     "proxy": "194.5.98.83:8443",

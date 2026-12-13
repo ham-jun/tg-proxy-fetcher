@@ -1,175 +1,173 @@
 ﻿ip,port,tls,delay_ms,speed_kbs,colo,cf_location,asn,isp,fail_count,first_seen,channel
-67.216.206.14,443,true,28,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-07 06:00:23,@danfeng_chat
-154.26.180.128,22471,true,33,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-11-30 12:00:27,@danfeng_chat
-47.88.23.100,443,true,99,,SJC,北美洲 · 美国圣何塞,AS45102 Alibaba Cloud (US),"Alibaba (US) Technology Co., Ltd.",0,2026-12-03 12:00:27,@danfeng_chat
-64.118.155.168,443,true,99,,SJC,北美洲 · 美国圣何塞,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-22 06:00:33,@danfeng_chat
-176.122.169.120,443,true,141,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-30 06:00:27,@danfeng_chat
-179.255.142.146,40173,true,141,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-29 12:00:28,@danfeng_chat
-179.255.146.197,38989,true,141,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-10-16 06:00:28,@danfeng_chat
-69.63.203.93,33333,true,141,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-10-02 12:00:29,@danfeng_chat
-144.34.169.73,443,true,141,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-09-16 18:00:28,@danfeng_chat
-72.249.207.87,18135,true,144,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab Global,0,2026-12-11 06:00:32,@danfeng_chat
-179.253.230.206,23593,true,144,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-08 06:00:28,@danfeng_chat
-144.34.239.207,443,true,144,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-12-07 12:00:27,@danfeng_chat
-144.34.191.56,443,true,144,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-12-03 18:00:17,@danfeng_chat
-179.255.142.146,40094,true,144,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-16 18:00:27,@danfeng_chat
-192.69.89.173,443,true,144,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-10-10 18:00:29,@danfeng_chat
-216.195.213.79,1891,true,144,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab Global,0,2026-10-06 18:00:32,@danfeng_chat
-154.9.240.98,8443,true,144,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab Global,0,2026-10-06 12:00:26,@danfeng_chat
-179.255.142.146,40044,true,145,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-10 12:00:32,@danfeng_chat
-179.255.137.204,8443,true,145,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-07 06:00:21,@danfeng_chat
-179.255.152.43,53928,true,145,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-06 12:00:32,@danfeng_chat
-179.253.224.124,44333,true,145,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-12-05 12:00:22,@danfeng_chat
-179.253.239.229,28375,true,145,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-01 18:00:27,@danfeng_chat
-179.255.106.21,26523,true,145,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-28 18:00:28,@danfeng_chat
-64.186.226.7,58098,true,145,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-11-26 00:00:21,@danfeng_chat
-179.255.96.231,23719,true,145,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-25 12:00:27,@danfeng_chat
-179.253.228.148,45232,true,145,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-24 06:00:23,@danfeng_chat
-179.255.142.146,40111,true,145,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-23 18:00:33,@danfeng_chat
-38.244.60.204,443,true,145,,LAX,北美洲 · 美国洛杉矶,AS1054 Zont LLC (Cogent Communications),Cogent Communications,0,2026-11-19 06:00:21,@danfeng_chat
-179.255.100.52,38423,true,145,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-18 00:00:28,@danfeng_chat
-107.182.27.150,443,true,145,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-17 00:00:27,@danfeng_chat
-154.17.1.172,2888,true,145,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-11-16 06:00:27,@danfeng_chat
-23.172.40.15,443,true,145,,LAX,北美洲 · 美国洛杉矶,AS63150 Bage Cloud,Bage Cloud LLC,0,2026-11-03 12:00:27,@danfeng_chat
-38.65.95.18,26524,true,145,,LAX,北美洲 · 美国洛杉矶,AS46783 EASY LINK LLC,Easy Link LLC,0,2026-10-25 06:00:24,@danfeng_chat
-95.169.6.159,443,true,145,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-10-23 18:00:34,@danfeng_chat
-179.255.105.145,11603,true,145,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-10-19 18:00:30,@danfeng_chat
-144.34.238.87,443,true,146,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-12-03 00:00:27,@danfeng_chat
-179.255.154.227,33373,true,146,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-29 18:00:21,@danfeng_chat
-154.17.10.244,15787,true,146,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-10-18 18:00:38,@danfeng_chat
-104.225.234.41,443,true,154,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-12-11 00:00:27,@danfeng_chat
-154.17.231.30,16881,true,154,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT,0,2026-12-10 18:00:28,@danfeng_chat
-199.168.137.189,443,true,154,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-12-04 12:00:26,@danfeng_chat
-65.49.213.53,443,true,154,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-14 18:00:12,@danfeng_chat
-154.44.4.21,49843,true,155,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab,0,2026-12-10 00:00:27,@danfeng_chat
-179.255.142.64,25701,true,155,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-07 00:00:23,@danfeng_chat
-179.255.108.43,33353,true,155,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-12-06 00:00:21,@danfeng_chat
-179.255.117.129,6937,true,155,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-04 18:00:21,@danfeng_chat
-69.63.214.65,50878,true,155,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-12-02 18:00:18,@danfeng_chat
-179.253.249.200,40496,true,155,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-01 06:00:22,@danfeng_chat
-64.186.249.78,13456,true,155,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-11-28 00:00:26,@danfeng_chat
-179.255.154.119,52389,true,155,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-27 00:00:27,@danfeng_chat
-179.255.139.112,61406,true,155,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-25 06:00:32,@danfeng_chat
-179.255.108.163,9000,true,155,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-11-22 12:00:26,@danfeng_chat
-179.255.146.197,55060,true,155,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-11-18 18:00:22,@danfeng_chat
-179.255.142.72,33959,true,155,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-18 06:00:26,@danfeng_chat
-104.225.238.209,443,true,155,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-14 12:00:28,@danfeng_chat
-179.253.250.57,32597,true,155,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-14 06:00:32,@danfeng_chat
-154.36.170.93,443,true,155,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab Global,0,2026-11-05 18:00:29,@danfeng_chat
-104.194.77.57,443,true,155,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-04 18:00:33,@danfeng_chat
-23.166.168.9,443,true,155,,LAX,北美洲 · 美国洛杉矶,AS8796 Kurun Cloud (Fastnet Data Inc),Fastnet Data Inc,0,2026-11-01 18:00:29,@danfeng_chat
-67.230.190.50,443,true,155,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-10-16 12:00:33,@danfeng_chat
-107.182.190.159,443,true,155,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-10-04 06:00:32,@danfeng_chat
-64.186.234.87,15984,true,155,,SJC,北美洲 · 美国圣何塞,AS906 DMIT,DMIT Cloud Services,0,2026-09-10 00:42:09,@otcfxq
-65.49.230.15,443,true,156,,YVR,北美洲 · Vancouver,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-12-08 18:00:27,@danfeng_chat
-154.9.249.40,443,true,156,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab Global,0,2026-11-16 00:00:29,@danfeng_chat
-154.17.225.143,26676,true,156,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-10-31 12:00:23,@danfeng_chat
-216.195.213.111,1891,true,156,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab Global,0,2026-10-13 06:00:33,@danfeng_chat
-154.17.0.168,1335,true,156,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-10-11 00:00:30,@danfeng_chat
-69.63.202.75,17640,true,156,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-09-09 19:04:23,@otcfxq
-104.243.23.31,8443,true,157,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-10-10 06:00:27,@danfeng_chat
-65.49.233.236,443,true,165,,YVR,北美洲 · Vancouver,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-11 06:00:26,@danfeng_chat
-99.83.207.43,443,true,189,,SEA,北美洲 · Seattle,"AS16509 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-10-22 06:00:28,@danfeng_chat
-166.117.140.55,443,true,193,,IAD,北美洲 · 美国阿什伯恩,"AS16509 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-10-27 06:00:27,@danfeng_chat
-192.243.116.15,443,true,194,,EWR,北美洲 · 美国纽瓦克,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-09-27 06:00:32,@danfeng_chat
-108.165.23.16,30472,true,202,,STL,北美洲 · 圣路易斯,AS203090 BITSFLOWCLOUD LTD,Bitsflowcloud LTD,0,2026-09-30 06:00:33,@danfeng_chat
-54.146.45.11,443,true,217,,IAD,北美洲 · 美国阿什伯恩,AS14618 Amazon AWS (Amazon Technologies Inc.),Amazon Technologies Inc.,0,2026-11-13 18:00:23,@danfeng_chat
-44.207.27.42,443,true,220,,IAD,北美洲 · 美国阿什伯恩,AS14618 Amazon AWS (Amazon.com),Amazon.com,0,2026-10-15 00:00:19,@danfeng_chat
-44.197.227.132,443,true,225,,IAD,北美洲 · 美国阿什伯恩,AS14618 Amazon AWS (Amazon.com),Amazon.com,0,2026-10-18 00:00:23,@danfeng_chat
-34.205.79.148,443,true,233,,IAD,北美洲 · 美国阿什伯恩,"AS14618 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-12-09 06:00:17,@danfeng_chat
-54.85.135.212,443,true,233,,IAD,北美洲 · 美国阿什伯恩,"AS14618 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-11-08 18:00:32,@danfeng_chat
-98.85.241.163,443,true,233,,IAD,北美洲 · 美国阿什伯恩,"AS14618 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-09-14 06:00:33,@danfeng_chat
-52.201.155.193,443,true,234,,IAD,北美洲 · 美国阿什伯恩,"AS14618 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-12-10 06:00:33,@danfeng_chat
-44.213.144.250,443,true,234,,IAD,北美洲 · 美国阿什伯恩,AS14618 Amazon AWS (Amazon.com),Amazon.com,0,2026-11-20 00:00:32,@danfeng_chat
-54.83.72.82,443,true,234,,IAD,北美洲 · 美国阿什伯恩,"AS14618 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-11-02 06:00:28,@danfeng_chat
-34.198.11.167,443,true,235,,IAD,北美洲 · 美国阿什伯恩,"AS14618 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-11-12 12:00:27,@danfeng_chat
-185.184.223.73,50005,true,277,,NRT,亚太 · 日本东京,AS3258 xTom Japan,xTom Japan Corporation,0,2026-10-22 18:00:27,@danfeng_chat
-45.66.218.58,25721,true,287,,NRT,亚太 · 日本东京,AS3258 xTom Japan (VIRMACH),VIRMACH,0,2026-11-28 12:00:22,@danfeng_chat
-154.31.112.237,26418,true,288,,NRT,亚洲 · 日本东京,AS906 DMIT,DMIT Cloud Services,0,2026-09-10 10:28:04,@otcfxq
-103.141.183.85,443,true,292,,NRT,亚太 · 日本东京,"AS139358 SAKURA LTD. (Kansuiun Co., Ltd)","Kansuiun Co., Ltd",0,2026-12-06 06:00:24,@danfeng_chat
-45.143.233.71,36773,true,294,,NRT,亚太 · 日本东京,AS3258 xTom Japan,xTom Japan Corporation,0,2026-11-21 18:00:26,@danfeng_chat
-156.246.89.106,53341,true,294,,NRT,亚太 · 日本东京,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-11-03 00:00:27,@danfeng_chat
-156.246.95.200,42550,true,294,,NRT,亚太 · 日本东京,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-10-30 12:00:28,@danfeng_chat
-195.245.242.47,10312,true,294,,NRT,亚太 · 日本东京,AS3258 xTom Japan,xTom Japan Corporation,0,2026-09-28 06:00:30,@danfeng_chat
-142.248.139.237,51982,true,294,,NRT,亚太 · 日本东京,AS137535 JT Telecom,JT TELECOM INTERNATIONAL PTE.LTD.,0,2026-09-13 12:00:29,@danfeng_chat
-152.175.36.130,55501,true,295,,NRT,亚太 · 日本东京,AS49304 Sakura Link Limited,Sakura Link Limited,0,2026-11-30 18:00:26,@danfeng_chat
-178.157.60.242,20000,true,295,,KIX,亚太 · 大阪,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-10 06:00:27,@danfeng_chat
-45.66.216.81,25071,true,295,,NRT,亚太 · 日本东京,AS3258 xTom Japan (VIRMACH),VIRMACH,0,2026-11-02 12:00:33,@danfeng_chat
-156.246.92.204,14050,true,295,,NRT,亚太 · 日本东京,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-10-28 06:00:28,@danfeng_chat
-18.180.25.22,443,true,295,,NRT,亚太 · 日本东京,AS16509 Amazon AWS (Amazon Technologies Inc.),Amazon Technologies Inc.,0,2026-10-14 00:00:29,@danfeng_chat
-154.83.94.119,18181,true,295,,NRT,亚太 · 日本东京,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-10-07 00:00:28,@danfeng_chat
-156.231.117.230,443,true,295,,NRT,亚太 · 日本东京,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-09-28 18:00:23,@danfeng_chat
-156.246.95.15,20580,true,295,,NRT,亚太 · 日本东京,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-09-28 12:00:19,@danfeng_chat
-45.120.157.69,443,true,295,,NRT,亚太 · 日本东京,AS134835 Starry Network,Starry Network Limited,0,2026-09-25 00:00:27,@danfeng_chat
-154.31.114.162,8443,true,295,,NRT,亚洲 · 日本东京,AS906 DMIT,DMIT Cloud Services,0,2026-09-08 16:34:36,@otcfxq
-166.88.100.64,22222,true,297,,KIX,亚太 · 大阪,AS149440 Evoxt,Evoxt Sdn. Bhd.,0,2026-09-15 12:00:28,@danfeng_chat
-166.0.198.139,18927,true,307,,TPE,亚太 · 台北,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-11-24 12:00:30,@danfeng_chat
-154.40.60.126,443,true,307,,TPE,亚太 · 台北,AS151338 PoloNetwork,Polonetwork Limited,0,2026-11-17 18:00:27,@danfeng_chat
-52.209.88.160,443,true,316,,DUB,欧洲 · 都柏林,"AS16509 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-10-31 18:00:33,@danfeng_chat
-85.237.207.99,35670,true,320,,TPE,亚太 · 台北,AS401443 ZYC (WAP.AC LLC),WAP.AC LLC,0,2026-11-13 12:00:25,@danfeng_chat
-213.210.4.187,21920,true,330,,TPE,亚太 · 台北,AS212336 ByteVirt,ByteVirt LLC,0,2026-10-18 06:00:27,@danfeng_chat
-216.195.205.39,1891,true,345,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-12-05 18:00:27,@danfeng_chat
-216.195.205.102,1891,true,345,41531,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-20 06:00:26,@danfeng_chat
-216.195.205.239,1891,true,346,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-12-09 12:00:31,@danfeng_chat
-216.195.205.242,1891,true,352,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-29 06:00:21,@danfeng_chat
-216.195.205.74,1891,true,353,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-12-06 18:00:16,@danfeng_chat
-85.237.207.92,13714,true,353,,TPE,亚太 · 台北,AS401443 ZYC (WAP.AC LLC),WAP.AC LLC,0,2026-12-02 00:00:32,@danfeng_chat
-216.195.205.169,1891,true,353,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-21 00:00:32,@danfeng_chat
-216.195.205.163,1891,true,353,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-20 18:00:27,@danfeng_chat
-216.195.205.178,1891,true,353,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-10-14 18:00:28,@danfeng_chat
-216.195.205.254,1891,true,354,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-12-04 00:00:27,@danfeng_chat
-193.177.220.197,13223,true,354,,SYD,大洋洲 · 澳大利亚悉尼,AS8888 xTom,xTom Pty Ltd,0,2026-10-31 06:00:34,@danfeng_chat
-216.195.205.0,1891,true,354,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-10-26 06:00:34,@danfeng_chat
-45.221.113.20,43734,true,355,,HKG,亚太 · 香港,AS967 VMISS,VMISS Inc.,0,2026-12-09 18:00:26,@danfeng_chat
-155.254.104.171,44301,true,355,,HKG,亚太 · 香港,AS38136 Akari Networks Limited,Akari Networks Limited,0,2026-12-01 12:00:21,@danfeng_chat
-154.40.61.228,443,true,355,,HKG,亚太 · 香港,AS151338 PoloNetwork,Polonetwork Limited,0,2026-11-27 06:00:21,@danfeng_chat
-155.254.104.174,44301,true,355,,HKG,亚太 · 香港,AS38136 Akari Networks Limited,Akari Networks Limited,0,2026-09-24 06:00:31,@danfeng_chat
-216.236.51.23,1891,true,356,,HKG,亚太 · 香港,AS138997 Eons Data,Eons Data Communications Limited,0,2026-12-08 00:00:17,@danfeng_chat
-149.104.25.82,42807,true,356,,HKG,亚太 · 香港,AS139659 LUCIDACLOUD LIMITED (Cogent Communications),Cogent Communications,0,2026-12-03 06:00:33,@danfeng_chat
-155.254.104.171,44304,true,356,,HKG,亚太 · 香港,AS38136 Akari Networks Limited,Akari Networks Limited,0,2026-12-02 06:00:27,@danfeng_chat
-155.254.104.170,44301,true,356,,HKG,亚太 · 香港,AS38136 Akari Networks Limited,Akari Networks Limited,0,2026-11-29 00:00:26,@danfeng_chat
-216.236.51.55,1891,true,356,,HKG,亚太 · 香港,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-28 06:00:31,@danfeng_chat
-103.197.71.83,44311,true,356,,HKG,亚太 · 香港,AS32135 SAKURA,Sakura Ltd.,0,2026-11-26 18:00:32,@danfeng_chat
-45.135.119.251,32633,true,356,,HKG,亚太 · 香港,AS6134 Xnnet,Xnnet LLC,0,2026-11-11 12:00:27,@danfeng_chat
-198.176.54.11,33344,true,356,,HKG,亚太 · 香港,AS400618 Prime Security,Prime Security Corp,0,2026-10-16 18:00:28,@danfeng_chat
-216.195.203.252,1891,true,356,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-23 18:00:33,@danfeng_chat
-38.59.230.210,14338,true,356,,AMS,欧洲 · 荷兰阿姆斯特丹,AS41378 KirinoNET (Kirino LLC),Kirino LLC,0,2026-09-13 06:00:28,@danfeng_chat
-116.206.178.154,19436,true,356,,HKG,亚太 · 香港,AS6134 Xnnet,Xnnet LLC,0,2026-09-12 18:00:31,@danfeng_chat
-216.236.51.12,1891,true,357,,HKG,亚太 · 香港,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-10 00:00:17,@danfeng_chat
-216.236.1.34,1891,true,357,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-11 12:00:27,@danfeng_chat
-137.220.151.249,443,true,365,,MRS,欧洲 · 法国马赛,AS152194 CTG Server Limited,CTG Server Limited,0,2026-10-19 12:00:31,@danfeng_chat
-103.248.228.175,443,true,370,,SIN,亚太 · 新加坡,AS38136 Akari Networks Limited,Akari Networks Limited,0,2026-10-27 18:00:26,@danfeng_chat
-85.149.211.62,8443,true,380,,SIN,亚太 · 新加坡,AS63150 Bage Cloud,Bage Cloud LLC,0,2026-09-26 18:00:33,@danfeng_chat
-31.57.224.190,19343,true,382,,SIN,亚太 · 新加坡,"AS63473 HostHatch, LLC",HostHatch,0,2026-10-08 06:00:22,@danfeng_chat
-43.163.86.187,443,true,383,,SIN,亚太 · 新加坡,AS132203 Tencent Cloud (Shenzhen Tencent Computer Systems Company Limited),Shenzhen Tencent Computer Systems Company Limited,0,2026-12-07 18:00:22,@danfeng_chat
-47.84.41.49,443,true,383,,SIN,亚太 · 新加坡,AS45102 Alibaba Cloud (Alibaba.com LLC),Alibaba.com LLC,0,2026-11-19 12:00:27,@danfeng_chat
-54.251.138.69,443,true,383,,SIN,亚太 · 新加坡,"AS16509 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-10-09 06:00:32,@danfeng_chat
-96.9.212.206,60093,true,383,,SIN,亚洲 · 新加坡新加坡,AS8888 xTom,xTom Pty Ltd,0,2026-09-09 10:59:23,@otcfxq
-216.195.195.235,443,true,384,,SIN,亚太 · 新加坡,AS197196 Panstar Cloud Limited,Panstar Cloud Limited,0,2026-12-04 06:00:22,@danfeng_chat
-152.42.254.219,443,true,384,,SIN,亚太 · 新加坡,AS14061 DigitalOcean,"DigitalOcean, LLC",0,2026-11-07 12:00:22,@danfeng_chat
-185.36.193.13,54321,true,384,,SIN,亚太 · 新加坡,AS38136 Akari Networks Limited,Akari Networks Limited,0,2026-10-25 12:00:32,@danfeng_chat
-179.255.154.69,16005,true,390,,SIN,亚太 · 新加坡,AS906 DMIT (NetCrew),NetCrew,0,2026-11-03 18:00:29,@danfeng_chat
-166.0.253.110,39971,true,393,,SIN,亚太 · 新加坡,AS149440 Evoxt (Ace Data Centers),Ace Data Centers,0,2026-11-06 12:00:22,@danfeng_chat
-101.52.222.253,443,true,433,,HKG,亚洲 · 中国香港,AS4811 China Telecom (Group),China Telecom (Group),0,2026-09-23 17:58:44,@otcfxq
-194.122.83.189,24443,true,478,,BOM,亚太 · 印度孟买,AS152179 Global Communication Network,Global Communication Network Limited,0,2026-10-02 18:00:32,@danfeng_chat
-194.122.83.139,24443,true,496,,BOM,亚太 · 印度孟买,AS152179 Global Communication Network,Global Communication Network Limited,0,2026-09-25 12:00:28,@danfeng_chat
-45.149.156.48,50035,true,540,,NRT,亚太 · 日本东京,AS3258 xTom Japan,xTom Japan Corporation,0,2026-10-30 06:00:26,@danfeng_chat
-191.40.11.102,1891,true,542,,FRA,欧洲 · 德国法兰克福,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-15 00:00:32,@danfeng_chat
-191.40.11.182,1891,true,547,,WAW,欧洲 · 波兰华沙,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-26 06:00:27,@danfeng_chat
-191.40.10.112,1891,true,555,,WAW,欧洲 · 波兰华沙,AS138997 Eons Data,Eons Data Communications Limited,0,2026-12-08 12:00:32,@danfeng_chat
-191.40.10.158,1891,true,555,,WAW,欧洲 · 波兰华沙,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-13 00:00:30,@danfeng_chat
-191.40.11.160,1891,true,555,,WAW,欧洲 · 波兰华沙,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-07 00:00:29,@danfeng_chat
-191.40.10.197,1891,true,557,,WAW,欧洲 · 波兰华沙,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-25 00:00:32,@danfeng_chat
-216.195.221.171,1891,true,564,,FRA,欧洲 · 德国法兰克福,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-18 12:00:28,@danfeng_chat
-216.195.221.195,1891,true,569,,FRA,欧洲 · 德国法兰克福,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-26 06:00:28,@danfeng_chat
-216.195.221.245,1891,true,570,,FRA,欧洲 · 德国法兰克福,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-06 18:00:22,@danfeng_chat
-103.222.33.59,443,true,589,,ORD,北美洲 · 美国芝加哥,AS4811 China Telecom (Group),China Telecom (Group),0,2026-09-23 17:58:44,@otcfxq
-216.195.221.241,1891,true,590,,FRA,欧洲 · 德国法兰克福,AS138997 Eons Data,Eons Data Communications Limited,0,2026-10-07 06:00:23,@danfeng_chat
-216.195.221.139,1891,true,602,,FRA,欧洲 · 德国法兰克福,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-17 12:00:33,@danfeng_chat
-77.90.35.230,45513,true,773,,SYD,大洋洲 · 澳大利亚悉尼,"AS63473 HostHatch, LLC",HostHatch,0,2026-10-07 18:00:32,@danfeng_chat
-216.236.51.150,1891,true,3062,,HKG,亚太 · 香港,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-08 06:00:32,@danfeng_chat
-216.236.51.163,1891,true,3062,,HKG,亚太 · 香港,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-04 12:00:33,@danfeng_chat
-216.236.51.162,1891,true,3062,,HKG,亚太 · 香港,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-27 12:00:29,@danfeng_chat
-13.230.4.244,443,true,305,,NRT,亚太 · 日本东京,"AS16509 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",1,2026-11-02 00:00:28,@danfeng_chat
-104.194.81.62,443,true,178,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,2,2026-12-05 06:00:21,@danfeng_chat
-216.24.188.6,443,true,207,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,2,2026-10-16 00:00:30,@danfeng_chat
+44.207.27.42,443,true,26,,IAD,北美洲 · 美国阿什伯恩,AS14618 Amazon AWS (Amazon.com),Amazon.com,0,2026-10-15 00:00:19,@danfeng_chat
+52.201.155.193,443,true,29,,IAD,北美洲 · 美国阿什伯恩,"AS14618 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-12-10 06:00:33,@danfeng_chat
+54.146.45.11,443,true,29,,IAD,北美洲 · 美国阿什伯恩,AS14618 Amazon AWS (Amazon Technologies Inc.),Amazon Technologies Inc.,0,2026-11-13 18:00:23,@danfeng_chat
+54.83.72.82,443,true,29,,IAD,北美洲 · 美国阿什伯恩,"AS14618 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-11-02 06:00:28,@danfeng_chat
+166.117.140.55,443,true,29,,IAD,北美洲 · 美国阿什伯恩,"AS16509 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-10-27 06:00:27,@danfeng_chat
+99.83.207.43,443,true,29,,SEA,北美洲 · Seattle,"AS16509 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-10-22 06:00:28,@danfeng_chat
+98.85.241.163,443,true,29,,IAD,北美洲 · 美国阿什伯恩,"AS14618 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-09-14 06:00:33,@danfeng_chat
+34.205.79.148,443,true,30,,IAD,北美洲 · 美国阿什伯恩,"AS14618 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-12-09 06:00:17,@danfeng_chat
+44.213.144.250,443,true,30,,IAD,北美洲 · 美国阿什伯恩,AS14618 Amazon AWS (Amazon.com),Amazon.com,0,2026-11-20 00:00:32,@danfeng_chat
+34.198.11.167,443,true,30,,IAD,北美洲 · 美国阿什伯恩,"AS14618 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-11-12 12:00:27,@danfeng_chat
+54.85.135.212,443,true,30,,IAD,北美洲 · 美国阿什伯恩,"AS14618 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-11-08 18:00:32,@danfeng_chat
+44.197.227.132,443,true,30,,IAD,北美洲 · 美国阿什伯恩,AS14618 Amazon AWS (Amazon.com),Amazon.com,0,2026-10-18 00:00:23,@danfeng_chat
+108.165.23.16,30472,true,121,,STL,北美洲 · 圣路易斯,AS203090 BITSFLOWCLOUD LTD,Bitsflowcloud LTD,0,2026-09-30 06:00:33,@danfeng_chat
+154.17.0.168,1335,true,124,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-10-11 00:00:30,@danfeng_chat
+69.63.203.93,33333,true,125,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-10-02 12:00:29,@danfeng_chat
+154.26.180.128,22471,true,128,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-11-30 12:00:27,@danfeng_chat
+67.216.206.14,443,true,128,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-07 06:00:23,@danfeng_chat
+179.255.146.197,55060,true,136,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-11-18 18:00:22,@danfeng_chat
+179.255.142.146,40173,true,153,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-29 12:00:28,@danfeng_chat
+179.255.117.129,6937,true,154,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-04 18:00:21,@danfeng_chat
+38.244.60.204,443,true,154,,LAX,北美洲 · 美国洛杉矶,AS1054 Zont LLC (Cogent Communications),Cogent Communications,0,2026-11-19 06:00:21,@danfeng_chat
+95.169.6.159,443,true,154,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-10-23 18:00:34,@danfeng_chat
+104.225.234.41,443,true,168,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-12-11 00:00:27,@danfeng_chat
+154.17.231.30,16881,true,168,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT,0,2026-12-10 18:00:28,@danfeng_chat
+69.63.214.65,50878,true,168,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-12-02 18:00:18,@danfeng_chat
+179.255.142.146,40094,true,168,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-16 18:00:27,@danfeng_chat
+154.36.170.93,443,true,168,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab Global,0,2026-11-05 18:00:29,@danfeng_chat
+179.255.154.227,33373,true,169,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-29 18:00:21,@danfeng_chat
+64.186.226.7,58098,true,169,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-11-26 00:00:21,@danfeng_chat
+179.255.108.163,9000,true,169,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-11-22 12:00:26,@danfeng_chat
+144.34.238.87,443,true,173,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-12-03 00:00:27,@danfeng_chat
+179.253.228.148,45232,true,173,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-24 06:00:23,@danfeng_chat
+179.255.100.52,38423,true,173,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-18 00:00:28,@danfeng_chat
+104.225.238.209,443,true,173,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-14 12:00:28,@danfeng_chat
+179.253.230.206,23593,true,174,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-08 06:00:28,@danfeng_chat
+179.255.108.43,33353,true,174,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-12-06 00:00:21,@danfeng_chat
+179.253.224.124,44333,true,174,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-12-05 12:00:22,@danfeng_chat
+179.253.239.229,28375,true,174,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-01 18:00:27,@danfeng_chat
+179.255.106.21,26523,true,174,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-28 18:00:28,@danfeng_chat
+64.186.249.78,13456,true,174,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-11-28 00:00:26,@danfeng_chat
+179.255.154.119,52389,true,174,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-27 00:00:27,@danfeng_chat
+179.255.142.146,40111,true,174,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-23 18:00:33,@danfeng_chat
+179.255.142.72,33959,true,174,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-18 06:00:26,@danfeng_chat
+154.17.1.172,2888,true,174,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-11-16 06:00:27,@danfeng_chat
+179.253.250.57,32597,true,174,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-14 06:00:32,@danfeng_chat
+154.17.225.143,26676,true,174,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-10-31 12:00:23,@danfeng_chat
+154.17.10.244,15787,true,174,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-10-18 18:00:38,@danfeng_chat
+216.195.213.111,1891,true,174,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab Global,0,2026-10-13 06:00:33,@danfeng_chat
+179.255.142.64,25701,true,175,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-07 00:00:23,@danfeng_chat
+199.168.137.189,443,true,175,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-12-04 12:00:26,@danfeng_chat
+144.34.191.56,443,true,175,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-12-03 18:00:17,@danfeng_chat
+179.253.249.200,40496,true,175,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-01 06:00:22,@danfeng_chat
+176.122.169.120,443,true,175,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-30 06:00:27,@danfeng_chat
+107.182.27.150,443,true,175,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-17 00:00:27,@danfeng_chat
+65.49.213.53,443,true,175,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-14 18:00:12,@danfeng_chat
+23.166.168.9,443,true,175,,LAX,北美洲 · 美国洛杉矶,AS8796 Kurun Cloud (Fastnet Data Inc),Fastnet Data Inc,0,2026-11-01 18:00:29,@danfeng_chat
+179.255.105.145,11603,true,175,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-10-19 18:00:30,@danfeng_chat
+179.255.146.197,38989,true,175,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-10-16 06:00:28,@danfeng_chat
+216.24.188.6,443,true,175,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-10-16 00:00:30,@danfeng_chat
+216.195.213.79,1891,true,175,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab Global,0,2026-10-06 18:00:32,@danfeng_chat
+144.34.169.73,443,true,175,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-09-16 18:00:28,@danfeng_chat
+64.186.234.87,15984,true,175,,SJC,北美洲 · 美国圣何塞,AS906 DMIT,DMIT Cloud Services,0,2026-09-10 00:42:09,@otcfxq
+72.249.207.87,18135,true,176,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab Global,0,2026-12-11 06:00:32,@danfeng_chat
+179.255.142.146,40044,true,176,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-10 12:00:32,@danfeng_chat
+154.44.4.21,49843,true,176,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab,0,2026-12-10 00:00:27,@danfeng_chat
+144.34.239.207,443,true,176,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-12-07 12:00:27,@danfeng_chat
+104.194.77.57,443,true,176,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-04 18:00:33,@danfeng_chat
+23.172.40.15,443,true,176,,LAX,北美洲 · 美国洛杉矶,AS63150 Bage Cloud,Bage Cloud LLC,0,2026-11-03 12:00:27,@danfeng_chat
+38.65.95.18,26524,true,176,,LAX,北美洲 · 美国洛杉矶,AS46783 EASY LINK LLC,Easy Link LLC,0,2026-10-25 06:00:24,@danfeng_chat
+107.182.190.159,443,true,176,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-10-04 06:00:32,@danfeng_chat
+69.63.202.75,17640,true,176,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT,DMIT Cloud Services,0,2026-09-09 19:04:23,@otcfxq
+65.49.230.15,443,true,177,,YVR,北美洲 · Vancouver,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-12-08 18:00:27,@danfeng_chat
+179.255.96.231,23719,true,177,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-25 12:00:27,@danfeng_chat
+65.49.233.236,443,true,177,,YVR,北美洲 · Vancouver,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-11 06:00:26,@danfeng_chat
+64.118.155.168,443,true,177,,SJC,北美洲 · 美国圣何塞,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-22 06:00:33,@danfeng_chat
+179.255.139.112,61406,true,178,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-11-25 06:00:32,@danfeng_chat
+154.9.240.98,8443,true,178,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab Global,0,2026-10-06 12:00:26,@danfeng_chat
+52.209.88.160,443,true,183,,DUB,欧洲 · 都柏林,"AS16509 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-10-31 18:00:33,@danfeng_chat
+47.88.23.100,443,true,188,,SJC,北美洲 · 美国圣何塞,AS45102 Alibaba Cloud (US),"Alibaba (US) Technology Co., Ltd.",0,2026-12-03 12:00:27,@danfeng_chat
+104.243.23.31,8443,true,192,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-10-10 06:00:27,@danfeng_chat
+38.59.230.210,14338,true,196,,AMS,欧洲 · 荷兰阿姆斯特丹,AS41378 KirinoNET (Kirino LLC),Kirino LLC,0,2026-09-13 06:00:28,@danfeng_chat
+216.195.221.139,1891,true,200,,FRA,欧洲 · 德国法兰克福,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-17 12:00:33,@danfeng_chat
+216.195.221.171,1891,true,201,,FRA,欧洲 · 德国法兰克福,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-18 12:00:28,@danfeng_chat
+216.195.221.245,1891,true,201,,FRA,欧洲 · 德国法兰克福,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-06 18:00:22,@danfeng_chat
+216.195.221.195,1891,true,201,,FRA,欧洲 · 德国法兰克福,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-26 06:00:28,@danfeng_chat
+216.195.221.241,1891,true,202,,FRA,欧洲 · 德国法兰克福,AS138997 Eons Data,Eons Data Communications Limited,0,2026-10-07 06:00:23,@danfeng_chat
+191.40.10.158,1891,true,226,,WAW,欧洲 · 波兰华沙,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-13 00:00:30,@danfeng_chat
+191.40.10.112,1891,true,227,,WAW,欧洲 · 波兰华沙,AS138997 Eons Data,Eons Data Communications Limited,0,2026-12-08 12:00:32,@danfeng_chat
+191.40.10.197,1891,true,227,,WAW,欧洲 · 波兰华沙,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-25 00:00:32,@danfeng_chat
+191.40.11.160,1891,true,233,,WAW,欧洲 · 波兰华沙,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-07 00:00:29,@danfeng_chat
+191.40.11.102,1891,true,233,,FRA,欧洲 · 德国法兰克福,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-15 00:00:32,@danfeng_chat
+191.40.11.182,1891,true,234,,WAW,欧洲 · 波兰华沙,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-26 06:00:27,@danfeng_chat
+192.243.116.15,443,true,275,,EWR,北美洲 · 美国纽瓦克,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-09-27 06:00:32,@danfeng_chat
+18.180.25.22,443,true,334,,NRT,亚太 · 日本东京,AS16509 Amazon AWS (Amazon Technologies Inc.),Amazon Technologies Inc.,0,2026-10-14 00:00:29,@danfeng_chat
+179.255.137.204,8443,true,335,,LAX,北美洲 · 美国洛杉矶,AS906 DMIT (NetCrew),NetCrew,0,2026-12-07 06:00:21,@danfeng_chat
+103.141.183.85,443,true,335,,NRT,亚太 · 日本东京,"AS139358 SAKURA LTD. (Kansuiun Co., Ltd)","Kansuiun Co., Ltd",0,2026-12-06 06:00:24,@danfeng_chat
+152.175.36.130,55501,true,343,,NRT,亚太 · 日本东京,AS49304 Sakura Link Limited,Sakura Link Limited,0,2026-11-30 18:00:26,@danfeng_chat
+154.31.112.237,26418,true,347,,NRT,亚洲 · 日本东京,AS906 DMIT,DMIT Cloud Services,0,2026-09-10 10:28:04,@otcfxq
+156.231.117.230,443,true,353,,NRT,亚太 · 日本东京,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-09-28 18:00:23,@danfeng_chat
+213.210.4.187,21920,true,357,,TPE,亚太 · 台北,AS212336 ByteVirt,ByteVirt LLC,0,2026-10-18 06:00:27,@danfeng_chat
+166.88.100.64,22222,true,357,,KIX,亚太 · 大阪,AS149440 Evoxt,Evoxt Sdn. Bhd.,0,2026-09-15 12:00:28,@danfeng_chat
+154.40.60.126,443,true,360,,TPE,亚太 · 台北,AS151338 PoloNetwork,Polonetwork Limited,0,2026-11-17 18:00:27,@danfeng_chat
+85.237.207.92,13714,true,361,,TPE,亚太 · 台北,AS401443 ZYC (WAP.AC LLC),WAP.AC LLC,0,2026-12-02 00:00:32,@danfeng_chat
+45.143.233.71,36773,true,363,,NRT,亚太 · 日本东京,AS3258 xTom Japan,xTom Japan Corporation,0,2026-11-21 18:00:26,@danfeng_chat
+154.83.94.119,18181,true,365,,NRT,亚太 · 日本东京,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-10-07 00:00:28,@danfeng_chat
+166.0.198.139,18927,true,368,,TPE,亚太 · 台北,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-11-24 12:00:30,@danfeng_chat
+195.245.242.47,10312,true,370,,NRT,亚太 · 日本东京,AS3258 xTom Japan,xTom Japan Corporation,0,2026-09-28 06:00:30,@danfeng_chat
+45.120.157.69,443,true,370,,NRT,亚太 · 日本东京,AS134835 Starry Network,Starry Network Limited,0,2026-09-25 00:00:27,@danfeng_chat
+178.157.60.242,20000,true,373,,KIX,亚太 · 大阪,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,0,2026-11-10 06:00:27,@danfeng_chat
+45.66.218.58,25721,true,375,,NRT,亚太 · 日本东京,AS3258 xTom Japan (VIRMACH),VIRMACH,0,2026-11-28 12:00:22,@danfeng_chat
+142.248.139.237,51982,true,376,,NRT,亚太 · 日本东京,AS137535 JT Telecom,JT TELECOM INTERNATIONAL PTE.LTD.,0,2026-09-13 12:00:29,@danfeng_chat
+154.31.114.162,8443,true,376,,NRT,亚洲 · 日本东京,AS906 DMIT,DMIT Cloud Services,0,2026-09-08 16:34:36,@otcfxq
+45.66.216.81,25071,true,379,,NRT,亚太 · 日本东京,AS3258 xTom Japan (VIRMACH),VIRMACH,0,2026-11-02 12:00:33,@danfeng_chat
+77.90.35.230,45513,true,387,,SYD,大洋洲 · 澳大利亚悉尼,"AS63473 HostHatch, LLC",HostHatch,0,2026-10-07 18:00:32,@danfeng_chat
+85.237.207.99,35670,true,391,,TPE,亚太 · 台北,AS401443 ZYC (WAP.AC LLC),WAP.AC LLC,0,2026-11-13 12:00:25,@danfeng_chat
+156.246.95.200,42550,true,391,,NRT,亚太 · 日本东京,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-10-30 12:00:28,@danfeng_chat
+156.246.89.106,53341,true,392,,NRT,亚太 · 日本东京,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-11-03 00:00:27,@danfeng_chat
+156.246.92.204,14050,true,395,,NRT,亚太 · 日本东京,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-10-28 06:00:28,@danfeng_chat
+156.246.95.15,20580,true,398,,NRT,亚太 · 日本东京,AS61112 AkileCloud (Akile LTD),Akile LTD,0,2026-09-28 12:00:19,@danfeng_chat
+185.184.223.73,50005,true,400,,NRT,亚太 · 日本东京,AS3258 xTom Japan,xTom Japan Corporation,0,2026-10-22 18:00:27,@danfeng_chat
+216.195.203.252,1891,true,400,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-23 18:00:33,@danfeng_chat
+216.195.205.39,1891,true,402,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-12-05 18:00:27,@danfeng_chat
+216.195.205.254,1891,true,405,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-12-04 00:00:27,@danfeng_chat
+216.195.205.169,1891,true,405,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-21 00:00:32,@danfeng_chat
+216.195.205.178,1891,true,409,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-10-14 18:00:28,@danfeng_chat
+216.195.205.163,1891,true,410,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-20 18:00:27,@danfeng_chat
+216.195.205.102,1891,true,412,41531,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-20 06:00:26,@danfeng_chat
+216.195.205.239,1891,true,413,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-12-09 12:00:31,@danfeng_chat
+216.195.205.242,1891,true,415,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-29 06:00:21,@danfeng_chat
+216.195.205.0,1891,true,415,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-10-26 06:00:34,@danfeng_chat
+216.195.205.74,1891,true,417,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-12-06 18:00:16,@danfeng_chat
+198.176.54.11,33344,true,424,,HKG,亚太 · 香港,AS400618 Prime Security,Prime Security Corp,0,2026-10-16 18:00:28,@danfeng_chat
+216.236.1.34,1891,true,425,,NRT,亚太 · 日本东京,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-11 12:00:27,@danfeng_chat
+103.197.71.83,44311,true,427,,HKG,亚太 · 香港,AS32135 SAKURA,Sakura Ltd.,0,2026-11-26 18:00:32,@danfeng_chat
+216.236.51.162,1891,true,431,,HKG,亚太 · 香港,AS138997 Eons Data,Eons Data Communications Limited,0,2026-09-27 12:00:29,@danfeng_chat
+96.9.212.206,60093,true,436,,SIN,亚洲 · 新加坡新加坡,AS8888 xTom,xTom Pty Ltd,0,2026-09-09 10:59:23,@otcfxq
+185.36.193.13,54321,true,437,,SIN,亚太 · 新加坡,AS38136 Akari Networks Limited,Akari Networks Limited,0,2026-10-25 12:00:32,@danfeng_chat
+31.57.224.190,19343,true,437,,SIN,亚太 · 新加坡,"AS63473 HostHatch, LLC",HostHatch,0,2026-10-08 06:00:22,@danfeng_chat
+155.254.104.170,44301,true,440,,HKG,亚太 · 香港,AS38136 Akari Networks Limited,Akari Networks Limited,0,2026-11-29 00:00:26,@danfeng_chat
+216.236.51.163,1891,true,440,,HKG,亚太 · 香港,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-04 12:00:33,@danfeng_chat
+216.236.51.150,1891,true,441,,HKG,亚太 · 香港,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-08 06:00:32,@danfeng_chat
+155.254.104.171,44304,true,444,,HKG,亚太 · 香港,AS38136 Akari Networks Limited,Akari Networks Limited,0,2026-12-02 06:00:27,@danfeng_chat
+103.248.228.175,443,true,444,,SIN,亚太 · 新加坡,AS38136 Akari Networks Limited,Akari Networks Limited,0,2026-10-27 18:00:26,@danfeng_chat
+155.254.104.174,44301,true,446,,HKG,亚太 · 香港,AS38136 Akari Networks Limited,Akari Networks Limited,0,2026-09-24 06:00:31,@danfeng_chat
+155.254.104.171,44301,true,449,,HKG,亚太 · 香港,AS38136 Akari Networks Limited,Akari Networks Limited,0,2026-12-01 12:00:21,@danfeng_chat
+154.40.61.228,443,true,451,,HKG,亚太 · 香港,AS151338 PoloNetwork,Polonetwork Limited,0,2026-11-27 06:00:21,@danfeng_chat
+45.221.113.20,43734,true,463,,HKG,亚太 · 香港,AS967 VMISS,VMISS Inc.,0,2026-12-09 18:00:26,@danfeng_chat
+149.104.25.82,42807,true,463,,HKG,亚太 · 香港,AS139659 LUCIDACLOUD LIMITED (Cogent Communications),Cogent Communications,0,2026-12-03 06:00:33,@danfeng_chat
+54.251.138.69,443,true,464,,SIN,亚太 · 新加坡,"AS16509 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",0,2026-10-09 06:00:32,@danfeng_chat
+116.206.178.154,19436,true,464,,HKG,亚太 · 香港,AS6134 Xnnet,Xnnet LLC,0,2026-09-12 18:00:31,@danfeng_chat
+47.84.41.49,443,true,472,,SIN,亚太 · 新加坡,AS45102 Alibaba Cloud (Alibaba.com LLC),Alibaba.com LLC,0,2026-11-19 12:00:27,@danfeng_chat
+45.135.119.251,32633,true,473,,HKG,亚太 · 香港,AS6134 Xnnet,Xnnet LLC,0,2026-11-11 12:00:27,@danfeng_chat
+152.42.254.219,443,true,473,,SIN,亚太 · 新加坡,AS14061 DigitalOcean,"DigitalOcean, LLC",0,2026-11-07 12:00:22,@danfeng_chat
+137.220.151.249,443,true,485,,MRS,欧洲 · 法国马赛,AS152194 CTG Server Limited,CTG Server Limited,0,2026-10-19 12:00:31,@danfeng_chat
+43.163.86.187,443,true,492,,SIN,亚太 · 新加坡,AS132203 Tencent Cloud (Shenzhen Tencent Computer Systems Company Limited),Shenzhen Tencent Computer Systems Company Limited,0,2026-12-07 18:00:22,@danfeng_chat
+194.122.83.139,24443,true,501,,BOM,亚太 · 印度孟买,AS152179 Global Communication Network,Global Communication Network Limited,0,2026-09-25 12:00:28,@danfeng_chat
+194.122.83.189,24443,true,502,,BOM,亚太 · 印度孟买,AS152179 Global Communication Network,Global Communication Network Limited,0,2026-10-02 18:00:32,@danfeng_chat
+166.0.253.110,39971,true,512,,SIN,亚太 · 新加坡,AS149440 Evoxt (Ace Data Centers),Ace Data Centers,0,2026-11-06 12:00:22,@danfeng_chat
+45.149.156.48,50035,true,668,,NRT,亚太 · 日本东京,AS3258 xTom Japan,xTom Japan Corporation,0,2026-10-30 06:00:26,@danfeng_chat
+103.222.33.59,443,true,668,,ORD,北美洲 · 美国芝加哥,AS4811 China Telecom (Group),China Telecom (Group),0,2026-09-23 17:58:44,@otcfxq
+216.236.51.23,1891,true,746,,HKG,亚太 · 香港,AS138997 Eons Data,Eons Data Communications Limited,0,2026-12-08 00:00:17,@danfeng_chat
+216.236.51.12,1891,true,746,,HKG,亚太 · 香港,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-10 00:00:17,@danfeng_chat
+216.236.51.55,1891,true,747,,HKG,亚太 · 香港,AS138997 Eons Data,Eons Data Communications Limited,0,2026-11-28 06:00:31,@danfeng_chat
+101.52.222.253,443,true,1520,,HKG,亚洲 · 中国香港,AS4811 China Telecom (Group),China Telecom (Group),0,2026-09-23 17:58:44,@otcfxq
+192.69.89.173,443,true,144,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,1,2026-10-10 18:00:29,@danfeng_chat
+67.230.190.50,443,true,155,,LAX,北美洲 · 美国洛杉矶,AS25820 BandwagonHost (IT7 Networks Inc),IT7 Networks Inc,1,2026-10-16 12:00:33,@danfeng_chat
+154.9.249.40,443,true,156,,LAX,北美洲 · 美国洛杉矶,AS979 NetLab,NetLab Global,1,2026-11-16 00:00:29,@danfeng_chat
+193.177.220.197,13223,true,354,,SYD,大洋洲 · 澳大利亚悉尼,AS8888 xTom,xTom Pty Ltd,1,2026-10-31 06:00:34,@danfeng_chat
+85.149.211.62,8443,true,380,,SIN,亚太 · 新加坡,AS63150 Bage Cloud,Bage Cloud LLC,1,2026-09-26 18:00:33,@danfeng_chat
+216.195.195.235,443,true,384,,SIN,亚太 · 新加坡,AS197196 Panstar Cloud Limited,Panstar Cloud Limited,1,2026-12-04 06:00:22,@danfeng_chat
+179.255.154.69,16005,true,390,,SIN,亚太 · 新加坡,AS906 DMIT (NetCrew),NetCrew,1,2026-11-03 18:00:29,@danfeng_chat
+13.230.4.244,443,true,305,,NRT,亚太 · 日本东京,"AS16509 Amazon AWS (Amazon.com, Inc.)","Amazon.com, Inc.",2,2026-11-02 00:00:28,@danfeng_chat
