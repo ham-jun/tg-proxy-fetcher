@@ -1,27 +1,5 @@
 [
   {
-    "proxy": "45.155.175.237:443",
-    "ip": "45.155.175.237",
-    "port": 443,
-    "tls": true,
-    "clientIp": "178.93.2.198",
-    "clientIps": [
-      "178.93.2.198"
-    ],
-    "clientIpv4": "178.93.2.198",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "UA",
-    "country_name": "乌克兰",
-    "country_cn": "乌克兰",
-    "country_emoji": "🇺🇦",
-    "asn": "215294",
-    "asOrganization": "Lumina Broadband UAB",
-    "isp": "Lumina Broadband UAB",
-    "net_type": "isp",
-    "source": "@otcjlq"
-  },
-  {
     "proxy": "130.0.234.142:443",
     "ip": "130.0.234.142",
     "port": 443,
@@ -42,5 +20,27 @@
     "isp": "3NT Solutions",
     "net_type": "isp",
     "source": "@danfeng_chat"
+  },
+  {
+    "proxy": "45.155.175.237:443",
+    "ip": "45.155.175.237",
+    "port": 443,
+    "tls": true,
+    "clientIp": "178.93.2.198",
+    "clientIps": [
+      "178.93.2.198"
+    ],
+    "clientIpv4": "178.93.2.198",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "UA",
+    "country_name": "乌克兰",
+    "country_cn": "乌克兰",
+    "country_emoji": "🇺🇦",
+    "asn": "215294",
+    "asOrganization": "Lumina Broadband UAB",
+    "isp": "Lumina Broadband UAB",
+    "net_type": "isp",
+    "source": "@otcjlq"
   }
 ]

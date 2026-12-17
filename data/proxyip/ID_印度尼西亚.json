@@ -1,27 +1,5 @@
 [
   {
-    "proxy": "43.229.254.182:443",
-    "ip": "43.229.254.182",
-    "port": 443,
-    "tls": true,
-    "clientIp": "2401:2900:108::116",
-    "clientIps": [
-      "2401:2900:108::116"
-    ],
-    "clientIpv4": "",
-    "clientIpv6": "2401:2900:108::116",
-    "dual_stack": false,
-    "country": "ID",
-    "country_name": "印度尼西亚",
-    "country_cn": "印度尼西亚",
-    "country_emoji": "🇮🇩",
-    "asn": "23679",
-    "asOrganization": "PT. Media Antar Nusa",
-    "isp": "PT. Media Antar Nusa",
-    "net_type": "isp",
-    "source": "@cmliussss_all"
-  },
-  {
     "proxy": "43.229.254.71:443",
     "ip": "43.229.254.71",
     "port": 443,
@@ -86,5 +64,27 @@
     "isp": "PT. Telekomunikasi Selular",
     "net_type": "isp",
     "source": "@otcjlq"
+  },
+  {
+    "proxy": "43.229.254.182:443",
+    "ip": "43.229.254.182",
+    "port": 443,
+    "tls": true,
+    "clientIp": "2401:2900:108::116",
+    "clientIps": [
+      "2401:2900:108::116"
+    ],
+    "clientIpv4": "",
+    "clientIpv6": "2401:2900:108::116",
+    "dual_stack": false,
+    "country": "ID",
+    "country_name": "印度尼西亚",
+    "country_cn": "印度尼西亚",
+    "country_emoji": "🇮🇩",
+    "asn": "23679",
+    "asOrganization": "PT. Media Antar Nusa",
+    "isp": "PT. Media Antar Nusa",
+    "net_type": "isp",
+    "source": "@cmliussss_all"
   }
 ]
