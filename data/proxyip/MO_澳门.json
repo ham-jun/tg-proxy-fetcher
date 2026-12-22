@@ -1,7 +1,7 @@
 [
   {
-    "proxy": "208.75.135.216:443",
-    "ip": "208.75.135.216",
+    "proxy": "208.75.135.211:443",
+    "ip": "208.75.135.211",
     "port": 443,
     "tls": true,
     "clientIp": "60.246.20.92",
@@ -19,7 +19,7 @@
     "asOrganization": "Companhia de Telecomunicacoes de Macau SARL",
     "isp": "Companhia de Telecomunicacoes de Macau SARL",
     "net_type": "isp",
-    "source": "@danfeng_chat"
+    "source": "@otcjlq"
   },
   {
     "proxy": "208.75.135.132:443",
@@ -42,28 +42,6 @@
     "isp": "Companhia de Telecomunicacoes de Macau SARL",
     "net_type": "isp",
     "source": "@danfeng_chat"
-  },
-  {
-    "proxy": "208.75.135.211:443",
-    "ip": "208.75.135.211",
-    "port": 443,
-    "tls": true,
-    "clientIp": "60.246.20.92",
-    "clientIps": [
-      "60.246.20.92"
-    ],
-    "clientIpv4": "60.246.20.92",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "MO",
-    "country_name": "澳门",
-    "country_cn": "澳门",
-    "country_emoji": "🇲🇴",
-    "asn": "4609",
-    "asOrganization": "Companhia de Telecomunicacoes de Macau SARL",
-    "isp": "Companhia de Telecomunicacoes de Macau SARL",
-    "net_type": "isp",
-    "source": "@otcjlq"
   },
   {
     "proxy": "60.246.22.45:2083",
@@ -110,15 +88,15 @@
     "source": "@C_CFly"
   },
   {
-    "proxy": "60.246.23.48:443",
-    "ip": "60.246.23.48",
+    "proxy": "208.75.135.216:443",
+    "ip": "208.75.135.216",
     "port": 443,
     "tls": true,
-    "clientIp": "60.246.23.48",
+    "clientIp": "60.246.20.92",
     "clientIps": [
-      "60.246.23.48"
+      "60.246.20.92"
     ],
-    "clientIpv4": "60.246.23.48",
+    "clientIpv4": "60.246.20.92",
     "clientIpv6": "",
     "dual_stack": false,
     "country": "MO",
@@ -126,9 +104,9 @@
     "country_cn": "澳门",
     "country_emoji": "🇲🇴",
     "asn": "4609",
-    "asOrganization": "CTM",
-    "isp": "CTM",
+    "asOrganization": "Companhia de Telecomunicacoes de Macau SARL",
+    "isp": "Companhia de Telecomunicacoes de Macau SARL",
     "net_type": "isp",
-    "source": "@Xiaobei09/proxyip"
+    "source": "@danfeng_chat"
   }
 ]

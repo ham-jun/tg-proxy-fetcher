@@ -44,6 +44,50 @@
     "source": "@danfeng_chat"
   },
   {
+    "proxy": "195.250.72.162:443",
+    "ip": "195.250.72.162",
+    "port": 443,
+    "tls": true,
+    "clientIp": "195.250.72.162",
+    "clientIps": [
+      "195.250.72.162"
+    ],
+    "clientIpv4": "195.250.72.162",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "AM",
+    "country_name": "亚美尼亚",
+    "country_cn": "亚美尼亚",
+    "country_emoji": "🇦🇲",
+    "asn": "49800",
+    "asOrganization": "GNC-Alfa CJSC",
+    "isp": "GNC-Alfa CJSC",
+    "net_type": "isp",
+    "source": "@danfeng_chat"
+  },
+  {
+    "proxy": "178.160.230.90:443",
+    "ip": "178.160.230.90",
+    "port": 443,
+    "tls": true,
+    "clientIp": "178.160.230.90",
+    "clientIps": [
+      "178.160.230.90"
+    ],
+    "clientIpv4": "178.160.230.90",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "AM",
+    "country_name": "亚美尼亚",
+    "country_cn": "亚美尼亚",
+    "country_emoji": "🇦🇲",
+    "asn": "12297",
+    "asOrganization": "Telecom Armenia OJSC",
+    "isp": "Telecom Armenia OJSC",
+    "net_type": "isp",
+    "source": "@danfeng2"
+  },
+  {
     "proxy": "178.160.230.83:443",
     "ip": "178.160.230.83",
     "port": 443,
@@ -106,72 +150,6 @@
     "asn": "12297",
     "asOrganization": "Telecom Armenia OJSC",
     "isp": "Telecom Armenia OJSC",
-    "net_type": "isp",
-    "source": "@danfeng2"
-  },
-  {
-    "proxy": "178.160.230.90:443",
-    "ip": "178.160.230.90",
-    "port": 443,
-    "tls": true,
-    "clientIp": "178.160.230.90",
-    "clientIps": [
-      "178.160.230.90"
-    ],
-    "clientIpv4": "178.160.230.90",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "AM",
-    "country_name": "亚美尼亚",
-    "country_cn": "亚美尼亚",
-    "country_emoji": "🇦🇲",
-    "asn": "12297",
-    "asOrganization": "Telecom Armenia OJSC",
-    "isp": "Telecom Armenia OJSC",
-    "net_type": "isp",
-    "source": "@danfeng2"
-  },
-  {
-    "proxy": "195.250.72.162:443",
-    "ip": "195.250.72.162",
-    "port": 443,
-    "tls": true,
-    "clientIp": "195.250.72.162",
-    "clientIps": [
-      "195.250.72.162"
-    ],
-    "clientIpv4": "195.250.72.162",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "AM",
-    "country_name": "亚美尼亚",
-    "country_cn": "亚美尼亚",
-    "country_emoji": "🇦🇲",
-    "asn": "49800",
-    "asOrganization": "GNC-Alfa CJSC",
-    "isp": "GNC-Alfa CJSC",
-    "net_type": "isp",
-    "source": "@danfeng_chat"
-  },
-  {
-    "proxy": "37.186.84.80:443",
-    "ip": "37.186.84.80",
-    "port": 443,
-    "tls": true,
-    "clientIp": "37.186.84.80",
-    "clientIps": [
-      "37.186.84.80"
-    ],
-    "clientIpv4": "37.186.84.80",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "AM",
-    "country_name": "亚美尼亚",
-    "country_cn": "亚美尼亚",
-    "country_emoji": "🇦🇲",
-    "asn": "49800",
-    "asOrganization": "GNC-Alfa CJSC",
-    "isp": "GNC-Alfa CJSC",
     "net_type": "isp",
     "source": "@danfeng2"
   }

@@ -1,326 +1,305 @@
 ﻿url,proto,host,port,delay_ms,fail_count,status,colo,country,egress_ip,asn,isp,net_type,first_seen,source
-https://72.52.87.198:46978,https,72.52.87.198,46978,76,0,alive,SJC,US,74.82.60.198,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
-https://72.52.87.198:58009,https,72.52.87.198,58009,79,0,alive,SJC,US,74.82.60.198,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
-https://65.49.14.178:443,https,65.49.14.178,443,79,0,alive,SJC,US,74.82.60.198,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
-https://216.218.159.87:443,https,216.218.159.87,443,84,0,alive,SJC,US,216.218.159.66,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-10-15 10:08:09,EDT-Pages
-https://65.49.14.178:27360,https,65.49.14.178,27360,84,0,alive,SJC,US,74.82.60.198,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
-https://65.49.14.178:12066,https,65.49.14.178,12066,91,0,alive,SJC,US,74.82.60.198,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
-https://72.52.87.198:443,https,72.52.87.198,443,99,0,alive,SJC,US,74.82.60.198,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
-https://104.36.250.217:443,https,104.36.250.217,443,99,0,alive,SJC,US,104.36.250.120,"AS30548 ARUBA NETWORKS, INC.","ARUBA NETWORKS, INC.",business,2026-11-08 14:06:45,proxifly
-https://104.36.250.48:443,https,104.36.250.48,443,99,0,alive,SJC,US,104.36.250.48,"AS30548 ARUBA NETWORKS, INC.","ARUBA NETWORKS, INC.",business,2026-10-27 13:10:20,EDT-Pages
-https://47.149.9.211:443,https,47.149.9.211,443,119,0,alive,LAX,US,47.149.9.211,"AS5650 Frontier Communications of America, Inc.","Frontier Communications of America, Inc.",isp,2026-11-27 08:17:07,proxifly
-https://38.207.171.149:22,https,38.207.171.149,22,129,0,alive,LAX,US,38.207.171.149,AS979 NetLab,NetLab,business,2026-12-08 20:48:35,@user
-https://73.97.247.195:443,https,73.97.247.195,443,137,0,alive,SEA,US,2601:601:300:1a68:f4f5:3cff:fed5:72a6,"AS7922 Comcast Cable Communications, LLC","Comcast Cable Communications, LLC",isp,2026-11-06 14:52:45,EDT-Pages
-https://208.66.248.70:443,https,208.66.248.70,443,139,0,alive,SEA,CA,208.66.248.70,AS14642 Morewave Communication Inc.,Morewave Communication Inc.,isp,2026-10-15 10:08:09,EDT-Pages
-https://12.202.180.118:9443,https,12.202.180.118,9443,174,0,alive,ORD,US,12.202.180.132,"AS7018 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-12-05 08:17:02,EDT-Pages
-https://12.202.180.10:443,https,12.202.180.10,443,179,0,alive,ORD,US,12.202.180.110,"AS7018 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-11-03 14:55:56,proxifly
-https://208.72.4.50:443,https,208.72.4.50,443,184,0,alive,DEN,US,208.72.4.1,AS6289 HONDA CANADA INC.,HONDA CANADA INC.,business,2026-10-27 13:10:20,EDT-Pages
-https://181.215.52.11:9443,https,181.215.52.11,9443,195,0,alive,YYZ,CA,181.215.52.15,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-12-05 08:17:02,proxifly
-https://181.215.52.30:9443,https,181.215.52.30,9443,196,0,alive,YYZ,CA,181.215.52.35,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-11-06 14:52:45,EDT-Pages
-https://181.215.52.20:9443,https,181.215.52.20,9443,199,0,alive,YYZ,CA,181.215.52.37,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-12-13 12:49:13,EDT-Pages
-https://181.215.52.101:9443,https,181.215.52.101,9443,199,0,alive,YYZ,CA,181.215.52.105,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-10-25 14:07:00,EDT-Pages
-https://149.57.28.9:9443,https,149.57.28.9,9443,201,0,alive,YYZ,CA,149.57.28.254,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-11-07 14:03:05,proxifly
-https://181.215.52.11:443,https,181.215.52.11,443,202,0,alive,YYZ,CA,181.215.52.15,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-11-28 08:16:36,proxifly
-https://181.215.52.6:9443,https,181.215.52.6,9443,204,0,alive,YYZ,CA,181.215.52.10,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-12-13 12:49:13,EDT-Pages
-https://12.202.180.10:9443,https,12.202.180.10,9443,205,0,alive,ORD,US,12.202.180.110,"AS7018 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-12-05 08:17:02,EDT-Pages
-https://181.215.52.40:9443,https,181.215.52.40,9443,211,0,alive,YYZ,CA,181.215.52.43,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-12-13 12:49:13,EDT-Pages
-https://181.215.52.25:9443,https,181.215.52.25,9443,219,0,alive,YYZ,CA,181.215.52.29,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-10-25 14:07:00,EDT-Pages
-https://181.215.52.30:443,https,181.215.52.30,443,219,0,alive,YYZ,CA,181.215.52.35,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-11-06 14:52:45,proxifly
-https://149.57.28.9:443,https,149.57.28.9,443,222,0,alive,YYZ,CA,149.57.28.254,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-10-25 14:07:00,EDT-Pages
-https://206.223.183.13:443,https,206.223.183.13,443,222,0,alive,YYZ,CA,96.45.193.51,AS21949 Beanfield Technologies Inc.,Beanfield Technologies Inc.,isp,2026-12-13 12:49:13,EDT-Pages
-https://64.98.50.100:443,https,64.98.50.100,443,223,0,alive,DEN,US,64.98.50.100,AS32133 Ting Fiber Inc.,Ting Fiber Inc.,isp,2026-12-09 08:17:28,EDT-Pages
-https://12.202.180.118:443,https,12.202.180.118,443,223,0,alive,ORD,US,12.202.180.132,"AS7018 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-12-13 12:49:13,EDT-Pages
-https://149.57.28.8:9443,https,149.57.28.8,9443,224,0,alive,YYZ,CA,149.57.28.228,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-12-18 07:41:13,EDT-Pages
-https://149.57.28.6:9443,https,149.57.28.6,9443,226,0,alive,YYZ,CA,149.57.28.187,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-11-26 08:16:35,proxifly
-https://162.251.67.250:443,https,162.251.67.250,443,231,0,alive,DFW,US,162.251.67.250,AS53315 Nexus IS,Nexus IS,business,2026-12-18 07:41:13,proxygenerator
-https://67.214.181.66:9443,https,67.214.181.66,9443,231,0,alive,YYZ,US,67.214.181.76,AS7201 Network Edge LLC,Network Edge LLC,isp,2026-11-04 14:35:03,proxifly
-https://181.215.52.16:443,https,181.215.52.16,443,232,0,alive,YYZ,CA,181.215.52.17,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-11-03 14:55:56,proxifly
-https://67.214.181.50:443,https,67.214.181.50,443,233,0,alive,YYZ,US,67.214.181.56,AS7201 Network Edge LLC,Network Edge LLC,isp,2026-11-06 14:52:45,EDT-Pages
-https://206.223.183.13:9443,https,206.223.183.13,9443,234,0,alive,YYZ,CA,96.45.193.51,AS21949 Beanfield Technologies Inc.,Beanfield Technologies Inc.,isp,2026-12-05 08:17:02,EDT-Pages
-https://206.223.183.16:443,https,206.223.183.16,443,244,0,alive,YYZ,CA,206.223.183.206,AS21949 Beanfield Technologies Inc.,Beanfield Technologies Inc.,isp,2026-11-07 14:03:05,proxifly
-https://12.221.146.147:9443,https,12.221.146.147,9443,247,0,alive,DFW,US,12.221.146.155,"AS7018 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-12-05 08:17:02,EDT-Pages
-https://206.223.161.47:9443,https,206.223.161.47,9443,247,0,alive,YYZ,CA,96.45.193.42,AS21949 Beanfield Technologies Inc.,Beanfield Technologies Inc.,isp,2026-12-05 08:17:02,EDT-Pages
-https://206.223.183.21:443,https,206.223.183.21,443,247,0,alive,YYZ,CA,206.223.183.222,AS21949 Beanfield Technologies Inc.,Beanfield Technologies Inc.,isp,2026-12-22 11:11:22,EDT-Pages
-https://206.223.183.16:9443,https,206.223.183.16,9443,249,0,alive,YYZ,CA,206.223.183.206,AS21949 Beanfield Technologies Inc.,Beanfield Technologies Inc.,isp,2026-12-05 08:17:02,EDT-Pages
-https://67.214.181.66:443,https,67.214.181.66,443,268,0,alive,YYZ,US,67.214.181.76,AS7201 Network Edge LLC,Network Edge LLC,isp,2026-11-07 14:03:05,proxifly
-https://209.191.136.62:443,https,209.191.136.62,443,276,0,alive,ORD,US,209.191.136.30,AS26307 Horace Mann Service Corporation,Horace Mann Service Corporation,business,2026-10-21 15:52:42,EDT-Pages
-https://67.214.181.50:9443,https,67.214.181.50,9443,293,0,alive,YYZ,US,67.214.181.56,AS7201 Network Edge LLC,Network Edge LLC,isp,2026-11-06 14:52:45,EDT-Pages
-https://74.103.66.18:443,https,74.103.66.18,443,304,0,alive,PHL,US,74.103.66.2,AS701 Verizon Business,Verizon Business,isp,2026-10-21 15:52:42,EDT-Pages
-https://65.183.178.67:443,https,65.183.178.67,443,310,0,alive,ORD,US,65.183.178.66,"AS12129 123.Net, Inc.","123.Net, Inc.",isp,2026-12-18 07:41:13,proxifly
-https://24.225.10.211:443,https,24.225.10.211,443,336,0,alive,MCI,US,24.225.10.210,AS14155 Rural Telephone Service Company,Rural Telephone Service Company,isp,2026-11-14 14:39:09,EDT-Pages
-https://181.215.52.16:9443,https,181.215.52.16,9443,351,0,alive,YYZ,CA,181.215.52.17,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-10-25 14:07:00,EDT-Pages
-https://207.5.30.9:443,https,207.5.30.9,443,374,0,alive,ATL,US,207.5.30.9,"AS22646 Hargray Communications Group, Inc.","Hargray Communications Group, Inc.",isp,2026-10-09 00:00:00,EDT-Pages
-https://180.71.58.14:9443,https,180.71.58.14,9443,375,0,alive,ICN,KR,180.71.58.14,AS9318 SK Broadband,SK Broadband,isp,2026-12-08 20:48:35,@user
-https://58.120.141.74:443,https,58.120.141.74,443,376,0,alive,ICN,KR,58.120.141.78,AS9318 SK Broadband,SK Broadband,isp,2026-10-09 00:00:00,EDT-Pages
-https://58.120.141.74:9443,https,58.120.141.74,9443,380,0,alive,ICN,KR,58.120.141.78,AS9318 SK Broadband,SK Broadband,isp,2026-11-07 14:03:05,proxifly
-https://103.135.244.2:443,https,103.135.244.2,443,385,0,alive,NRT,JP,103.135.244.13,AS138652 Super Godzilla Communications GK,Super Godzilla Communications GK,isp,2026-10-23 12:55:36,proxifly
-https://162.244.227.36:443,https,162.244.227.36,443,388,0,alive,OMA,US,162.244.227.36,"AS1423 Rainbow Communications, L.L.C.","Rainbow Communications, L.L.C.",isp,2026-10-09 00:00:00,EDT-Pages
-https://23.161.192.49:9443,https,23.161.192.49,9443,415,0,alive,EWR,US,23.161.192.63,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-10-28 13:46:58,proxifly
-https://70.91.247.164:8443,https,70.91.247.164,8443,420,0,alive,ORD,US,70.91.247.164,"AS7922 Comcast Cable Communications, LLC","Comcast Cable Communications, LLC",isp,2026-10-29 13:52:21,proxifly
-https://23.161.192.65:9443,https,23.161.192.65,9443,420,0,alive,EWR,US,23.161.192.76,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-11-07 14:03:05,EDT-Pages
-https://23.161.192.16:9443,https,23.161.192.16,9443,426,0,alive,EWR,US,23.161.192.32,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-11-07 14:03:05,EDT-Pages
-https://23.161.192.97:9443,https,23.161.192.97,9443,427,0,alive,EWR,US,23.161.192.108,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-10-25 14:07:00,proxifly
-https://23.161.192.2:9443,https,23.161.192.2,9443,428,0,alive,EWR,US,23.161.192.9,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-11-03 14:55:56,EDT-Pages
-https://23.161.192.81:9443,https,23.161.192.81,9443,429,0,alive,EWR,US,23.161.192.90,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-11-07 14:03:05,EDT-Pages
-https://23.161.192.33:9443,https,23.161.192.33,9443,437,0,alive,EWR,US,23.161.192.37,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-11-07 14:03:05,EDT-Pages
-https://64.83.34.31:8443,https,64.83.34.31,8443,443,0,alive,NRT,JP,64.83.34.31,AS979 NetLab,NetLab,business,2026-12-22 11:11:22,EDT-Pages
-https://74.103.66.15:443,https,74.103.66.15,443,459,0,alive,PHL,US,74.103.66.19,AS701 Verizon Business,Verizon Business,isp,2026-12-11 08:16:31,proxifly
-https://66.135.172.202:443,https,66.135.172.202,443,474,0,alive,MIA,US,66.135.172.202,"AS8092 Access Media Holdings, LLC","Access Media Holdings, LLC",isp,2026-11-13 14:54:12,proxifly
-https://2.12.242.106:443,https,2.12.242.106,443,497,0,alive,CDG,FR,2.12.242.106,AS3215 Orange,Orange,isp,2026-10-25 16:44:06,@user
-https://193.203.16.6:443,https,193.203.16.6,443,505,0,alive,HAM,DE,193.203.16.6,AS50629 Cassens Strassenbau GmbH,Cassens Strassenbau GmbH,isp,2026-10-15 10:08:09,EDT-Pages
-https://66.153.187.90:8090,https,66.153.187.90,8090,509,0,alive,ATL,US,66.153.187.90,AS21565 Nations Title Agency Carolina s,Nations Title Agency Carolina s,isp,2026-11-05 14:53:11,EDT-Pages
-https://45.131.254.246:443,https,45.131.254.246,443,518,0,alive,ZRH,CH,2001:1680:101:93::246,AS9044 BSE Software GmbH,BSE Software GmbH,isp,2026-10-15 10:08:09,EDT-Pages
-https://152.230.28.131:8081,https,152.230.28.131,8081,524,0,alive,SCL,CL,190.96.12.146,AS14259 Gtd Internet S.A.,Gtd Internet S.A.,isp,2026-10-20 12:55:22,proxifly
-https://77.85.175.148:443,https,77.85.175.148,443,526,0,alive,SOF,BG,80.72.66.116,AS35654 Cores Networks EOOD,Cores Networks EOOD,isp,2026-12-22 11:11:22,proxygenerator
-https://46.229.114.132:40000,https,46.229.114.132,40000,542,0,alive,PRG,CZ,46.229.114.132,AS56450 Alberon Letohrad s.r.o,Alberon Letohrad s.r.o,isp,2026-10-15 10:08:09,EDT-Pages
-https://mrwdfNTD8M79LCukCieldrqZWqs%3D:exaxgqkKkd0TAMrCxeonWg%3D%3D@twmoon1-cdn-route.couldflare-cdn.com:1443,https,twmoon1-cdn-route.couldflare-cdn.com,1443,543,0,alive,TPE,TW,61.223.124.120,AS3462 Chunghwa Telecom HiNet,Chunghwa Telecom HiNet,isp,2026-12-02 22:23:20,@user
-https://193.226.205.54:443,https,193.226.205.54,443,555,0,alive,BUD,HU,193.226.205.54,AS12301 Invitech ICT Services Kft.,Invitech ICT Services Kft.,isp,2026-10-15 10:08:09,EDT-Pages
-https://194.15.211.132:10000,https,194.15.211.132,10000,555,0,alive,FRA,DE,194.15.211.132,AS15779 Reply S.p.A.,Reply S.p.A.,business,2026-10-15 10:08:09,EDT-Pages
-https://90.160.15.197:443,https,90.160.15.197,443,555,0,alive,MAD,ES,77.230.129.82,AS12430 Vodafone Espana S.A.U.,Vodafone Espana S.A.U.,isp,2026-10-25 16:44:06,@user
-https://88.135.143.159:443,https,88.135.143.159,443,557,0,alive,RIX,LV,88.135.143.159,AS24589 Telenet SIA,Telenet SIA,isp,2026-10-09 00:00:00,EDT-Pages
-https://147.210.214.60:443,https,147.210.214.60,443,569,0,alive,CDG,FR,147.210.214.148,AS2202 Renater,Renater,education,2026-11-03 14:55:56,EDT-Pages
-https://195.200.166.126:443,https,195.200.166.126,443,571,0,alive,CDG,FR,195.200.166.122,AS34177 Pacwan Network,Pacwan Network,isp,2026-10-15 10:08:09,EDT-Pages
-https://221.126.247.53:22,https,221.126.247.53,22,571,0,alive,HKG,HK,221.126.247.53,AS9304 HGC Global Communications Limited,HGC Global Communications Limited,isp,2026-10-15 10:08:09,EDT-Pages
-https://210.207.52.13:443,https,210.207.52.13,443,573,0,alive,ICN,KR,210.207.52.2,AS3786 LG DACOM Corporation,LG DACOM Corporation,isp,2026-10-15 10:08:09,EDT-Pages
-https://217.96.36.36:443,https,217.96.36.36,443,576,0,alive,WAW,PL,217.96.36.36,AS5617 Orange Swiatlowod,Orange Swiatlowod,isp,2026-10-15 10:08:09,EDT-Pages
-https://134.0.63.185:443,https,134.0.63.185,443,579,0,alive,TIA,AL,134.0.63.189,AS5576 Agjencia Kombetare Shoqerise se Informacionit,Agjencia Kombetare Shoqerise se Informacionit,government,2026-10-15 10:08:09,EDT-Pages
-https://81.180.222.73:443,https,81.180.222.73,443,581,0,alive,OTP,RO,81.180.222.73,AS2614 Universitatea Tehnica Gheorghe Asachi din Iasi,Universitatea Tehnica Gheorghe Asachi din Iasi,education,2026-10-15 10:08:09,EDT-Pages
-https://80.72.66.116:443,https,80.72.66.116,443,581,0,alive,SOF,BG,80.72.66.116,AS35654 Cores Networks EOOD,Cores Networks EOOD,isp,2026-11-13 14:54:12,proxifly
-https://83.211.198.117:443,https,83.211.198.117,443,585,0,alive,FCO,IT,83.211.198.117,AS3302 Retelit Digital Services S.p.A.,Retelit Digital Services S.p.A.,isp,2026-10-27 13:10:20,EDT-Pages
-https://123.108.164.103:443,https,123.108.164.103,443,586,0,alive,ICN,KR,123.108.164.103,AS7562 HCN Dongjak,HCN Dongjak,isp,2026-10-21 15:52:42,EDT-Pages
-https://185.225.28.50:9443,https,185.225.28.50,9443,590,0,alive,SOF,MK,185.225.28.58,AS205119 TELEKS DOOEL Skopje,TELEKS DOOEL Skopje,isp,2026-10-31 13:48:00,proxifly
-https://131.154.10.44:443,https,131.154.10.44,443,591,0,alive,FCO,IT,131.154.10.44,AS137 Consortium GARR,Consortium GARR,education,2026-11-13 14:54:12,proxifly
-https://138.66.65.52:443,https,138.66.65.52,443,591,0,alive,FCO,IT,138.66.64.251,AS20981 InnovaPuglia SpA,InnovaPuglia SpA,business,2026-10-30 15:25:20,EDT-Pages
-https://95.153.32.2:443,https,95.153.32.2,443,599,0,alive,TLL,EE,95.153.32.14,AS1257 Tele2 Sverige AB,Tele2 Sverige AB,isp,2026-11-04 14:35:03,proxifly
-https://88.12.29.14:443,https,88.12.29.14,443,602,0,alive,MAD,ES,88.12.29.14,AS3352 Telefonica de Espana SAU,Telefonica de Espana SAU,isp,2026-11-06 14:52:45,EDT-Pages
-https://82.64.46.151:443,https,82.64.46.151,443,603,0,alive,MRS,FR,82.64.46.151,AS12322 Free SAS,Free SAS,isp,2026-12-07 08:16:54,EDT-Pages
-https://138.118.81.189:443,https,138.118.81.189,443,608,0,alive,SJO,CR,138.118.81.189,AS52263 TELECABLE RESIDENCIAL,TELECABLE RESIDENCIAL,isp,2026-10-15 10:08:09,EDT-Pages
-https://103.87.68.50:443,https,103.87.68.50,443,612,0,alive,CGK,ID,103.87.68.58,AS150249 PT Atharva Telematika Persada,PT Atharva Telematika Persada,isp,2026-11-07 14:03:05,EDT-Pages
-https://103.87.68.146:443,https,103.87.68.146,443,612,0,alive,CGK,ID,103.87.68.158,AS150249 PT Atharva Telematika Persada,PT Atharva Telematika Persada,isp,2026-12-18 07:41:13,EDT-Pages
-https://95.153.31.66:9443,https,95.153.31.66,9443,615,0,alive,TLL,EE,95.153.31.75,AS1257 Tele2 Sverige AB,Tele2 Sverige AB,isp,2026-12-09 08:17:28,cb-x2-jun
-https://95.153.31.66:443,https,95.153.31.66,443,616,0,alive,TLL,EE,95.153.31.75,AS1257 Tele2 Sverige AB,Tele2 Sverige AB,isp,2026-12-04 08:17:07,EDT-Pages
-https://198.40.90.50:443,https,198.40.90.50,443,619,0,alive,DUS,DE,198.40.90.50,AS3320 Deutsche Telekom AG,Deutsche Telekom AG,isp,2026-11-10 15:23:16,EDT-Pages
-https://162.191.226.246:9443,https,162.191.226.246,9443,621,0,alive,ORD,US,162.191.226.246,"AS21928 T-Mobile USA, Inc.","T-Mobile USA, Inc.",isp,2026-10-09 00:00:00,EDT-Pages
-https://46.199.75.105:443,https,46.199.75.105,443,625,0,alive,LCA,CY,46.199.75.109,AS6866 Cyprus Telecommunications Authority,Cyprus Telecommunications Authority,isp,2026-12-09 08:17:28,cb-x2-jun
-https://201.55.8.55:443,https,201.55.8.55,443,626,0,alive,GRU,BR,201.55.6.212,AS28637 Cia Proc. de Dados do Estado de S Paulo - Prodesp,Cia Proc. de Dados do Estado de S Paulo - Prodesp,government,2026-11-09 14:39:00,EDT-Pages
-https://95.153.32.2:9443,https,95.153.32.2,9443,627,0,alive,TLL,EE,95.153.32.14,AS1257 Tele2 Sverige AB,Tele2 Sverige AB,isp,2026-10-09 00:00:00,EDT-Pages
-https://58.26.247.226:443,https,58.26.247.226,443,631,0,alive,KUL,MY,103.130.149.83,AS138339 SMARTSEL SDN BHD,SMARTSEL SDN BHD,isp,2026-11-06 14:52:45,EDT-Pages
-https://166.142.1.114:9443,https,166.142.1.114,9443,638,0,alive,ORD,US,166.142.1.114,AS6167 Verizon Business,Verizon Business,isp,2026-12-01 08:17:35,proxifly
-https://221.120.177.43:443,https,221.120.177.43,443,638,0,alive,HKG,HK,221.120.177.43,AS17975 APT Datamatrix Limited,APT Datamatrix Limited,isp,2026-10-27 13:10:20,EDT-Pages
-https://103.87.68.50:9443,https,103.87.68.50,9443,640,0,alive,CGK,ID,103.87.68.58,AS150249 PT Atharva Telematika Persada,PT Atharva Telematika Persada,isp,2026-10-25 14:07:00,EDT-Pages
-https://87.120.103.242:443,https,87.120.103.242,443,646,0,alive,TIA,AL,87.120.103.254,AS198890 Albanian Fiber Telecommunications SHPK,Albanian Fiber Telecommunications SHPK,isp,2026-10-31 13:48:00,proxifly
-https://185.225.28.50:443,https,185.225.28.50,443,647,0,alive,SOF,MK,185.225.28.58,AS205119 TELEKS DOOEL Skopje,TELEKS DOOEL Skopje,isp,2026-12-05 08:17:02,EDT-Pages
-https://149.12.210.39:443,https,149.12.210.39,443,656,0,alive,FRA,FR,149.12.210.39,"AS174 Cogent Communications, LLC","Cogent Communications, LLC",isp,2026-10-15 10:08:09,EDT-Pages
-https://190.112.224.179:443,https,190.112.224.179,443,657,0,alive,MIA,CW,190.112.224.132,AS52233 Columbus Communications Curacao NV,Columbus Communications Curacao NV,isp,2026-10-15 10:08:09,EDT-Pages
-https://89.188.125.42:443,https,89.188.125.42,443,659,0,alive,HEL,RU,89.188.125.42,AS29076 Citytelecom LLC (Filanco),Citytelecom LLC (Filanco),isp,2026-11-22 08:16:43,EDT-Pages
-https://193.25.2.239:443,https,193.25.2.239,443,660,0,alive,BUD,PL,193.25.2.239,AS59686 Gemini Internet Sp. z o.o.,Gemini Internet Sp. z o.o.,isp,2026-10-15 10:08:09,EDT-Pages
-https://103.87.68.146:9443,https,103.87.68.146,9443,661,0,alive,CGK,ID,103.87.68.158,AS150249 PT Atharva Telematika Persada,PT Atharva Telematika Persada,isp,2026-10-25 14:07:00,EDT-Pages
-https://123.108.164.102:443,https,123.108.164.102,443,662,0,alive,ICN,KR,123.108.164.102,AS7562 HCN Dongjak,HCN Dongjak,isp,2026-10-21 15:52:42,EDT-Pages
-https://88.14.206.48:443,https,88.14.206.48,443,662,0,alive,MAD,ES,88.14.206.48,AS3352 Telefonica de Espana SAU,Telefonica de Espana SAU,isp,2026-12-08 22:03:27,@user
-https://46.199.75.105:9443,https,46.199.75.105,9443,662,0,alive,LCA,CY,46.199.75.109,AS6866 Cyprus Telecommunications Authority,Cyprus Telecommunications Authority,isp,2026-12-05 08:17:02,EDT-Pages
-https://50.184.176.222:8090,https,50.184.176.222,8090,691,0,alive,JAX,US,50.184.176.222,"AS7922 Comcast Cable Communications, LLC","Comcast Cable Communications, LLC",isp,2026-11-21 08:16:56,proxifly
-https://166.142.53.211:9443,https,166.142.53.211,9443,708,0,alive,ORD,US,166.142.53.211,AS6167 Verizon Business,Verizon Business,isp,2026-12-01 08:17:35,proxifly
-https://183.111.240.139:443,https,183.111.240.139,443,716,0,alive,ICN,KR,211.38.95.10,AS4766 Korea Telecom,Korea Telecom,isp,2026-10-19 12:45:55,EDT-Pages
-https://210.19.96.163:443,https,210.19.96.163,443,719,0,alive,KUL,MY,210.19.96.163,AS9930 TT DOTCOM SDN BHD,TT DOTCOM SDN BHD,isp,2026-12-18 07:41:13,EDT-Pages
-https://213.207.130.34:443,https,213.207.130.34,443,721,0,alive,MRS,CY,213.207.130.38,AS15805 EPIC Ltd,EPIC Ltd,isp,2026-10-09 00:00:00,EDT-Pages
-https://24.142.229.178:8090,https,24.142.229.178,8090,723,0,alive,ATL,US,24.142.229.178,AS11426 Charter Communications Inc,Charter Communications Inc,isp,2026-12-05 08:17:02,EDT-Pages
-https://103.135.244.2:9443,https,103.135.244.2,9443,729,0,alive,NRT,JP,103.135.244.13,AS138652 Super Godzilla Communications GK,Super Godzilla Communications GK,isp,2026-10-09 00:00:00,EDT-Pages
-https://213.207.132.2:9443,https,213.207.132.2,9443,729,0,alive,MRS,CY,213.207.132.7,AS15805 EPIC Ltd,EPIC Ltd,isp,2026-10-09 00:00:00,EDT-Pages
-https://94.102.226.59:443,https,94.102.226.59,443,740,0,alive,BEG,ME,94.102.226.59,AS47881 One Crna Gora DOO,One Crna Gora DOO,isp,2026-10-15 10:08:09,EDT-Pages
-https://166.157.172.235:8443,https,166.157.172.235,8443,758,0,alive,ORD,US,166.157.172.235,AS6167 Verizon Business,Verizon Business,isp,2026-11-13 14:54:12,proxifly
-https://213.207.130.34:9443,https,213.207.130.34,9443,761,0,alive,MRS,CY,213.207.130.38,AS15805 EPIC Ltd,EPIC Ltd,isp,2026-11-04 14:35:03,proxifly
-https://196.43.240.49:9443,https,196.43.240.49,9443,761,0,alive,LAD,CG,196.43.240.61,AS37548 ARPCE,ARPCE,business,2026-10-25 14:07:00,EDT-Pages
-https://213.207.132.2:443,https,213.207.132.2,443,766,0,alive,MRS,CY,213.207.132.7,AS15805 EPIC Ltd,EPIC Ltd,isp,2026-10-31 13:48:00,proxifly
-https://83.103.36.213:443,https,83.103.36.213,443,771,0,alive,FCO,IT,83.103.36.211,AS12874 Fastweb Networks,Fastweb Networks,isp,2026-10-15 10:08:09,EDT-Pages
-https://213.241.124.228:443,https,213.241.124.228,443,775,0,alive,WAW,PL,213.241.124.228,AS12741 Netia SA,Netia SA,isp,2026-10-15 10:08:09,EDT-Pages
-https://159.66.238.44:443,https,159.66.238.44,443,785,0,alive,IAH,US,159.66.238.224,AS30175 EPICOR,EPICOR,business,2026-10-25 14:07:00,EDT-Pages
-https://72.28.165.185:8090,https,72.28.165.185,8090,787,0,alive,ATL,US,72.28.165.185,"AS11776 Atlantic Broadband, LLC","Atlantic Broadband, LLC",isp,2026-11-12 15:18:03,EDT-Pages
-https://180.166.128.182:13010,https,180.166.128.182,13010,790,0,alive,SJC,CN,58.34.88.74,AS4812 China Telecom (Group),China Telecom (Group),isp,2026-12-10 08:16:49,proxygenerator
-https://93.63.43.131:443,https,93.63.43.131,443,791,0,alive,FCO,IT,93.63.84.182,AS12874 Fastweb SpA,Fastweb SpA,isp,2026-11-17 08:16:24,proxifly
-https://138.66.66.136:443,https,138.66.66.136,443,797,0,alive,FCO,IT,138.66.64.251,AS20981 InnovaPuglia SpA,InnovaPuglia SpA,business,2026-10-30 15:25:20,EDT-Pages
-https://50.76.211.251:8090,https,50.76.211.251,8090,801,0,alive,MEM,US,50.76.211.250,"AS7922 Comcast Cable Communications, LLC","Comcast Cable Communications, LLC",isp,2026-11-27 08:17:07,EDT-Pages
-https://138.66.66.225:443,https,138.66.66.225,443,801,0,alive,FCO,IT,138.66.64.251,AS20981 InnovaPuglia SpA,InnovaPuglia SpA,business,2026-10-30 15:25:20,EDT-Pages
-https://180.166.128.182:34001,https,180.166.128.182,34001,817,0,alive,LAX,CN,58.34.88.74,AS4812 China Telecom (Group),China Telecom (Group),isp,2026-12-09 08:17:28,proxygenerator
-https://180.166.128.182:12011,https,180.166.128.182,12011,819,0,alive,SJC,CN,58.34.88.74,AS4812 China Telecom (Group),China Telecom (Group),isp,2026-12-09 08:17:28,cb-x2-jun
-https://116.254.118.180:443,https,116.254.118.180,443,828,0,alive,CGK,ID,116.254.118.179,AS55666 PT Media Sarana Data,PT Media Sarana Data,isp,2026-12-13 12:49:13,EDT-Pages
-https://213.96.140.33:443,https,213.96.140.33,443,829,0,alive,MAD,ES,213.96.140.33,AS3352 Telefonica De Espana SAU NCC 2000013794,Telefonica De Espana SAU NCC 2000013794,isp,2026-10-15 10:08:09,EDT-Pages
-https://184.188.139.2:8090,https,184.188.139.2,8090,832,0,alive,IAD,US,184.188.139.2,AS22773 Cox Communications Inc.,Cox Communications Inc.,isp,2026-12-10 08:16:49,EDT-Pages
-https://180.166.128.182:11200,https,180.166.128.182,11200,847,0,alive,LAX,CN,58.34.88.74,AS4812 China Telecom (Group),China Telecom (Group),isp,2026-12-09 08:17:28,proxygenerator
-https://194.243.172.243:443,https,194.243.172.243,443,849,0,alive,MXP,IT,194.243.172.243,AS3269 Telecom Italia S.p.A.,Telecom Italia S.p.A.,isp,2026-10-15 10:08:09,EDT-Pages
-https://138.66.66.229:443,https,138.66.66.229,443,852,0,alive,FCO,IT,138.66.64.251,AS20981 InnovaPuglia SpA,InnovaPuglia SpA,business,2026-10-30 15:25:20,EDT-Pages
-https://180.166.128.182:34000,https,180.166.128.182,34000,854,0,alive,SJC,CN,58.34.88.74,AS4812 China Telecom (Group),China Telecom (Group),isp,2026-12-10 08:16:49,proxygenerator
-https://84.237.50.68:444,https,84.237.50.68,444,855,0,alive,ARN,RU,84.237.50.68,AS3335 NSU,NSU,education,2026-10-15 10:08:09,EDT-Pages
-https://27.254.162.98:443,https,27.254.162.98,443,870,0,alive,BKK,TH,27.254.162.98,AS9891 CS LOXINFO Public Company Limited.,CS LOXINFO Public Company Limited.,isp,2026-12-22 11:11:22,proxifly
-https://79.188.239.42:8443,https,79.188.239.42,8443,879,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-07 08:16:54,EDT-Pages
-https://103.1.100.17:443,https,103.1.100.17,443,882,0,alive,BOM,IN,2402:a00:401:64d5:93b:1669:f8c6:28e5,AS45916 Gtpl Broadband Pvt. Ltd.,Gtpl Broadband Pvt. Ltd.,isp,2026-12-04 08:17:07,proxifly
-https://156.38.64.51:443,https,156.38.64.51,443,884,0,alive,LOS,TG,156.38.64.51,AS36924 GVA Togo,GVA Togo,isp,2026-10-15 10:08:09,EDT-Pages
-https://190.213.55.167:443,https,190.213.55.167,443,886,0,alive,POS,TT,190.213.55.167,AS27665 Columbus Communications Trinidad Limited.,Columbus Communications Trinidad Limited.,isp,2026-11-27 08:17:07,EDT-Pages
-https://84.237.50.68:8444,https,84.237.50.68,8444,888,0,alive,ARN,RU,84.237.50.68,AS3335 NSU,NSU,education,2026-10-15 10:08:09,EDT-Pages
-https://166.141.149.232:9443,https,166.141.149.232,9443,895,0,alive,PHL,US,166.141.149.232,AS6167 Verizon Business,Verizon Business,isp,2026-12-07 08:16:54,proxifly
-https://201.217.148.180:443,https,201.217.148.180,443,897,0,alive,EZE,UY,201.217.148.180,AS6057 Administracion Nacional de Telecomunicaciones,Administracion Nacional de Telecomunicaciones,isp,2026-10-15 10:08:09,EDT-Pages
-https://168.205.255.238:443,https,168.205.255.238,443,903,0,alive,UDI,BR,189.50.88.38,AS28327 Rei das Tecnologias LTDA ME,Rei das Tecnologias LTDA ME,isp,2026-10-15 10:08:09,EDT-Pages
-https://120.193.185.169:8118,https,120.193.185.169,8118,911,0,alive,LHR,CN,120.193.185.169,AS9808 China Mobile,China Mobile,isp,2026-12-08 22:03:27,@user
-https://181.126.49.38:443,https,181.126.49.38,443,913,0,alive,ASU,PY,181.126.49.38,AS23201 Telecel S.A.,Telecel S.A.,isp,2026-10-09 00:00:00,EDT-Pages
-https://130.180.211.56:443,https,130.180.211.56,443,916,0,alive,CDG,FR,185.210.108.69,AS24904 KNET,KNET,isp,2026-10-09 00:00:00,EDT-Pages
-https://41.205.129.179:443,https,41.205.129.179,443,931,0,alive,WDH,NA,41.205.129.179,AS36996 Telecom Namibia,Telecom Namibia,isp,2026-10-15 10:08:09,EDT-Pages
-https://107.91.88.249:8443,https,107.91.88.249,8443,943,0,alive,SJC,US,107.91.88.249,"AS20057 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-11-13 14:54:12,proxifly
-https://82.66.235.221:443,https,82.66.235.221,443,944,0,alive,CDG,FR,2a01:e0a:1018:8c90:be24:11ff:fe98:e8b1,AS12322 Free SAS,Free SAS,isp,2026-10-09 00:00:00,EDT-Pages
-https://192.145.93.74:443,https,192.145.93.74,443,957,0,alive,FRA,DE,192.145.93.74,AS21413 Envia Tel GmbH,Envia Tel GmbH,isp,2026-12-22 11:11:22,EDT-Pages
-https://2.228.224.4:443,https,2.228.224.4,443,961,0,alive,FCO,IT,2.228.224.4,AS12874 Fastweb SpA,Fastweb SpA,isp,2026-10-15 10:08:09,EDT-Pages
-https://168.167.220.28:443,https,168.167.220.28,443,979,0,alive,JNB,BW,168.167.220.28,AS14988 Botswana Telecommunications Corporation,Botswana Telecommunications Corporation,isp,2026-10-15 10:08:09,EDT-Pages
-https://180.166.128.182:24001,https,180.166.128.182,24001,980,0,alive,FRA,CN,58.34.88.74,AS4812 China Telecom (Group),China Telecom (Group),isp,2026-12-10 08:16:49,proxygenerator
-https://103.86.117.202:443,https,103.86.117.202,443,983,0,alive,CGK,ID,103.86.116.118,AS150552 PT Link Data Sumber Barokah,PT Link Data Sumber Barokah,isp,2026-10-09 00:00:00,EDT-Pages
-https://112.1.69.236:5443,https,112.1.69.236,5443,989,0,alive,LHR,CN,112.1.69.236,AS56046 China Mobile Communications Corporation,China Mobile Communications Corporation,isp,2026-12-08 22:03:27,@user
-https://129.205.246.123:443,https,129.205.246.123,443,999,0,alive,GBE,BW,129.205.246.123,AS37678 BOTSWANA FIBRE NETWORKS Proprietary Limited,BOTSWANA FIBRE NETWORKS Proprietary Limited,isp,2026-10-15 10:08:09,EDT-Pages
-https://98.101.229.212:8090,https,98.101.229.212,8090,1002,0,alive,ATL,US,98.101.229.210,AS11426 Charter Communications Inc,Charter Communications Inc,isp,2026-12-08 08:16:48,EDT-Pages
-https://103.86.116.118:443,https,103.86.116.118,443,1011,0,alive,CGK,ID,103.86.116.118,AS150552 PT Link Data Sumber Barokah,PT Link Data Sumber Barokah,isp,2026-10-09 00:00:00,EDT-Pages
-https://168.167.220.27:443,https,168.167.220.27,443,1014,0,alive,JNB,BW,168.167.220.27,AS14988 Botswana Telecommunications Corporation,Botswana Telecommunications Corporation,isp,2026-10-15 10:08:09,EDT-Pages
-https://196.21.187.115:443,https,196.21.187.115,443,1014,0,alive,JNB,ZA,196.21.186.253,AS2018 TENET,TENET,education,2026-10-15 10:08:09,EDT-Pages
-https://41.191.232.21:443,https,41.191.232.21,443,1018,0,alive,HRE,ZW,41.191.232.21,AS37123 Telco Applications servers and hosted facilities,Telco Applications servers and hosted facilities,isp,2026-10-15 10:08:09,EDT-Pages
-https://164.160.240.37:443,https,164.160.240.37,443,1023,0,alive,LOS,GH,164.160.240.2,AS328439 Ghana Institute of Management and Public Administration - Gimpa,Ghana Institute of Management and Public Administration - Gimpa,education,2026-10-15 10:08:09,EDT-Pages
-https://166.139.68.3:9443,https,166.139.68.3,9443,1025,0,alive,DFW,US,166.139.68.3,AS6167 Verizon Business,Verizon Business,isp,2026-12-11 08:16:31,proxifly
-https://162.191.87.112:8443,https,162.191.87.112,8443,1027,0,alive,ORD,US,162.191.87.112,"AS21928 T-Mobile USA, Inc.","T-Mobile USA, Inc.",isp,2026-10-09 00:00:00,EDT-Pages
-https://176.94.74.21:443,https,176.94.74.21,443,1034,0,alive,FRA,DE,176.94.74.21,AS3209 Vodafone GmbH,Vodafone GmbH,isp,2026-10-09 00:00:00,EDT-Pages
-https://14.225.71.128:443,https,14.225.71.128,443,1049,0,alive,HKG,VN,14.225.71.128,AS135905 Vietnam Posts and Telecommunications Group,Vietnam Posts and Telecommunications Group,isp,2026-10-09 00:00:00,EDT-Pages
-https://43.132.188.221:8443,https,43.132.188.221,8443,1075,0,alive,BOS,US,158.104.247.145,AS6079 RCN,RCN,isp,2026-12-03 08:16:48,EDT-Pages
-https://62.90.77.30:443,https,62.90.77.30,443,1080,0,alive,TLV,IL,62.90.77.18,AS1680 Cellcom Fixed Line Communication L.P,Cellcom Fixed Line Communication L.P,isp,2026-10-09 00:00:00,EDT-Pages
-https://91.246.116.84:443,https,91.246.116.84,443,1084,0,alive,HEL,RU,91.246.116.84,"AS50498 JSC ""ER-Telecom Holding""","JSC ""ER-Telecom Holding""",isp,2026-11-06 14:52:45,EDT-Pages
-https://217.92.132.233:443,https,217.92.132.233,443,1089,0,alive,TXL,DE,2003:a:4:e500:215:5dff:fe83:c00b,AS3320 Deutsche Telekom AG,Deutsche Telekom AG,isp,2026-10-09 00:00:00,EDT-Pages
-https://196.21.109.82:443,https,196.21.109.82,443,1097,0,alive,JNB,ZA,45.220.167.49,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-10-15 10:08:09,EDT-Pages
-https://79.188.239.43:8443,https,79.188.239.43,8443,1106,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-13 12:49:13,proxifly
-https://161.248.64.25:443,https,161.248.64.25,443,1123,0,alive,BOM,IN,161.248.64.1,AS134331 Smartlink Solutions Pvt. Ltd.,Smartlink Solutions Pvt. Ltd.,isp,2026-11-26 08:16:35,EDT-Pages
-https://107.91.88.78:8443,https,107.91.88.78,8443,1135,0,alive,SJC,US,107.91.88.78,"AS20057 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-11-07 14:03:05,EDT-Pages
-https://103.142.225.37:443,https,103.142.225.37,443,1137,0,alive,DEL,IN,103.142.225.37,AS138231 Indian Institute Of Information Technology Allahabad,Indian Institute Of Information Technology Allahabad,education,2026-10-15 10:08:09,EDT-Pages
-https://200.23.153.161:443,https,200.23.153.161,443,1138,0,alive,FOR,BR,201.71.218.253,AS271145 PIAUI LINK S/A,PIAUI LINK S/A,government,2026-10-15 10:08:09,EDT-Pages
-https://178.219.43.226:443,https,178.219.43.226,443,1139,0,alive,FRA,RU,178.219.43.226,AS51077 Modern Technologies Ltd.,Modern Technologies Ltd.,isp,2026-11-30 08:16:22,proxifly
-https://161.248.65.133:443,https,161.248.65.133,443,1164,0,alive,BOM,IN,161.248.64.1,AS134331 Smartlink Solutions Pvt. Ltd.,Smartlink Solutions Pvt. Ltd.,isp,2026-11-26 08:16:35,EDT-Pages
-https://87.120.103.242:9443,https,87.120.103.242,9443,1185,0,alive,TIA,AL,87.120.103.254,AS198890 Albanian Fiber Telecommunications SHPK,Albanian Fiber Telecommunications SHPK,isp,2026-11-17 08:16:24,proxifly
-https://170.210.44.231:443,https,170.210.44.231,443,1201,0,alive,EZE,AR,170.210.44.235,AS4270 Red de Interconexion Universitaria,Red de Interconexion Universitaria,education,2026-10-09 00:00:00,EDT-Pages
-https://64.62.219.84:20040,https,64.62.219.84,20040,1208,0,alive,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
-https://120.193.185.169:8443,https,120.193.185.169,8443,1216,0,alive,LHR,CN,120.193.185.169,AS9808 China Mobile,China Mobile,isp,2026-12-08 22:03:27,@user
-https://217.181.201.254:8090,https,217.181.201.254,8090,1218,0,alive,CDG,FR,217.181.201.254,AS8399 Sewan SAS,Sewan SAS,isp,2026-12-10 08:16:49,proxifly
-https://200.108.214.80:443,https,200.108.214.80,443,1286,0,alive,EZE,UY,200.108.214.68,AS20255 Tecnowind S.A.,Tecnowind S.A.,isp,2026-10-19 12:45:55,EDT-Pages
-https://179.27.167.72:443,https,179.27.167.72,443,1324,0,alive,EZE,UY,200.108.214.68,AS20255 Tecnowind S.A.,Tecnowind S.A.,isp,2026-10-19 12:45:55,EDT-Pages
-https://79.188.239.44:8443,https,79.188.239.44,8443,1330,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-07 08:16:54,EDT-Pages
-https://110.38.225.213:443,https,110.38.225.213,443,1335,0,alive,KHI,PK,110.38.225.213,AS38264 Wateen Telecom Limited,Wateen Telecom Limited,isp,2026-10-25 14:07:00,EDT-Pages
-https://196.21.60.44:443,https,196.21.60.44,443,1339,0,alive,DUR,ZA,196.21.61.122,AS2018 TENET,TENET,education,2026-12-13 12:49:13,proxygenerator
-https://211.144.19.13:10878,https,211.144.19.13,10878,1359,0,alive,LAX,CN,211.144.19.76,AS4808 China Unicom Beijing Province Network,China Unicom Beijing Province Network,isp,2026-12-09 08:17:28,proxygenerator
-https://58.220.95.12:10878,https,58.220.95.12,10878,1383,0,alive,FRA,CN,58.220.95.62,AS137697 CHINANET jiangsu province network,CHINANET jiangsu province network,isp,2026-12-18 07:41:13,proxygenerator
-https://147.210.214.62:443,https,147.210.214.62,443,1387,0,alive,CDG,FR,147.210.214.148,AS2202 Renater,Renater,education,2026-11-01 14:11:17,EDT-Pages
-https://211.144.19.24:10878,https,211.144.19.24,10878,1391,0,alive,LAX,CN,211.144.19.67,AS4808 China Unicom Beijing Province Network,China Unicom Beijing Province Network,isp,2026-12-09 08:17:28,proxygenerator
-https://211.144.19.13:11143,https,211.144.19.13,11143,1392,0,alive,LAX,CN,211.144.19.76,AS4808 China Unicom Beijing Province Network,China Unicom Beijing Province Network,isp,2026-12-09 08:17:28,proxygenerator
-https://166.143.240.79:9443,https,166.143.240.79,9443,1393,0,alive,PHL,US,166.143.240.79,AS6167 Verizon Business,Verizon Business,isp,2026-12-04 08:17:07,proxifly
-https://211.144.19.24:11143,https,211.144.19.24,11143,1414,0,alive,LAX,CN,211.144.19.67,AS4808 China Unicom Beijing Province Network,China Unicom Beijing Province Network,isp,2026-12-09 08:17:28,proxygenerator
-https://58.220.95.12:12417,https,58.220.95.12,12417,1415,0,alive,FRA,CN,58.220.95.62,AS137697 CHINANET jiangsu province network,CHINANET jiangsu province network,isp,2026-12-18 07:41:13,proxygenerator
-https://58.220.95.11:11143,https,58.220.95.11,11143,1421,0,alive,FRA,CN,58.220.95.64,AS137697 CHINANET jiangsu province network,CHINANET jiangsu province network,isp,2026-12-09 08:17:28,proxygenerator
-https://94.246.130.82:5443,https,94.246.130.82,5443,1468,0,alive,WAW,PL,94.246.130.82,AS33923 ART-COM Sp. z o.o.,ART-COM Sp. z o.o.,isp,2026-10-15 10:08:09,EDT-Pages
-https://107.91.88.6:8443,https,107.91.88.6,8443,1487,0,alive,SJC,US,107.91.88.6,"AS20057 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-10-09 00:00:00,EDT-Pages
-https://46.170.93.122:443,https,46.170.93.122,443,1530,0,alive,WAW,PL,46.170.93.122,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-03 08:16:48,EDT-Pages
-https://196.21.61.67:443,https,196.21.61.67,443,1584,0,alive,DUR,ZA,196.21.61.107,AS2018 TENET,TENET,education,2026-10-15 10:08:09,EDT-Pages
-https://87.120.103.226:9443,https,87.120.103.226,9443,1636,0,alive,TIA,AL,87.120.103.231,AS198890 Albanian Fiber Telecommunications SHPK,Albanian Fiber Telecommunications SHPK,isp,2026-11-28 08:16:36,EDT-Pages
-https://79.188.239.40:8443,https,79.188.239.40,8443,1643,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-10 08:16:49,EDT-Pages
-https://65.49.2.84:41931,https,65.49.2.84,41931,1644,0,alive,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
-https://212.200.119.174:443,https,212.200.119.174,443,1675,0,alive,BEG,RS,77.46.160.61,AS8400 TELEKOM SRBIJA a.d.,TELEKOM SRBIJA a.d.,isp,2026-10-15 10:08:09,EDT-Pages
-https://65.49.14.154:42897,https,65.49.14.154,42897,1875,0,alive,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
-https://193.137.38.135:443,https,193.137.38.135,443,1915,0,alive,LIS,PT,193.137.38.135,"AS1930 Fundacao para a Ciencia e a Tecnologia, I.P.","Fundacao para a Ciencia e a Tecnologia, I.P.",education,2026-11-03 14:55:56,EDT-Pages
-https://82.137.178.74:443,https,82.137.178.74,443,2020,0,alive,ARN,RU,82.137.185.2,AS3267 The State Russian Museum,The State Russian Museum,education,2026-11-27 08:17:07,EDT-Pages
-https://65.49.2.84:16622,https,65.49.2.84,16622,2023,0,alive,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
-https://195.146.134.204:443,https,195.146.134.204,443,2292,0,alive,PRG,SK,195.146.134.200,AS6855 Slovak Telecom AS6855,Slovak Telecom AS6855,isp,2026-10-15 10:08:09,EDT-Pages
-https://190.113.112.147:443,https,190.113.112.147,443,2338,0,alive,SJO,CR,190.113.112.147,AS52263 Telecable Economico S.A.,Telecable Economico S.A.,isp,2026-11-27 08:17:07,EDT-Pages
-https://58.220.95.11:10878,https,58.220.95.11,10878,2381,0,alive,FRA,CN,58.220.95.64,AS137697 CHINANET jiangsu province network,CHINANET jiangsu province network,isp,2026-12-18 07:41:13,proxygenerator
-https://64.62.219.84:48189,https,64.62.219.84,48189,2385,0,alive,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
-https://58.220.95.12:11143,https,58.220.95.12,11143,2460,0,alive,FRA,CN,58.220.95.62,AS137697 CHINANET jiangsu province network,CHINANET jiangsu province network,isp,2026-12-22 11:11:22,proxygenerator
-https://94.246.130.82:443,https,94.246.130.82,443,2792,0,alive,WAW,PL,94.246.130.82,AS33923 ART-COM Sp. z o.o.,ART-COM Sp. z o.o.,isp,2026-10-15 10:08:09,EDT-Pages
-https://43.136.120.141:7777,https,43.136.120.141,7777,2816,0,alive,HKG,HK,112.120.48.73,AS4760 HKT,HKT,isp,2026-12-06 08:16:38,proxifly
-https://83.13.36.250:443,https,83.13.36.250,443,3195,0,alive,WAW,PL,83.13.36.250,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-10-15 10:08:09,EDT-Pages
-https://80.24.34.107:8090,https,80.24.34.107,8090,3271,0,alive,MAD,ES,80.24.34.107,AS3352 Red de servicios IP,Red de servicios IP,isp,2026-11-07 14:03:05,EDT-Pages
-https://79.188.239.45:8443,https,79.188.239.45,8443,3334,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-09 08:17:28,proxygenerator
-https://134.59.1.187:443,https,134.59.1.187,443,4067,0,alive,CDG,FR,134.59.1.71,AS2200 Universite Nice Sophia Antipolis,Universite Nice Sophia Antipolis,education,2026-10-19 12:45:55,EDT-Pages
-https://65.49.14.154:17697,https,65.49.14.154,17697,4154,0,alive,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
-https://65.49.68.84:27976,https,65.49.68.84,27976,5367,0,alive,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
-https://65.49.14.154:18930,https,65.49.14.154,18930,5796,0,alive,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
-https://64.62.219.84:47632,https,64.62.219.84,47632,5987,0,alive,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
-https://213.98.90.68:8080,https,213.98.90.68,8080,6179,0,alive,MAD,ES,213.98.90.68,AS3352 Telefonica de Espana SAU,Telefonica de Espana SAU,isp,2026-10-25 16:44:06,@user
-https://195.231.110.164:443,https,195.231.110.164,443,6232,0,alive,MXP,IT,2a00:6d43:10e:4300:5054:ff:fe6e:85a8,AS202613 Aruba S.p.A. Broadband Pool BNG,Aruba S.p.A. Broadband Pool BNG,isp,2026-11-28 08:16:36,proxifly
-https://79.188.239.41:8443,https,79.188.239.41,8443,6972,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-08 08:16:48,EDT-Pages
-https://79.188.239.46:8443,https,79.188.239.46,8443,7198,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-09 08:17:28,EDT-Pages
-https://79.188.239.47:8443,https,79.188.239.47,8443,8299,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-13 12:49:13,EDT-Pages
-https://162.251.67.243:443,https,162.251.67.243,443,174,1,timeout,DFW,US,162.251.67.251,AS53315 Nexus IS,Nexus IS,business,2026-12-18 07:41:13,proxygenerator
-https://190.211.102.2:443,https,190.211.102.2,443,248,1,timeout,SJO,CR,190.211.102.2,AS262145 Cooperativa de Electrificación Rural de San Carlos R.L. Coopelesca R.L.,Cooperativa de Electrificación Rural de San Carlos R.L. Coopelesca R.L.,isp,2026-10-15 10:08:09,EDT-Pages
-https://209.148.53.153:8090,https,209.148.53.153,8090,292,1,timeout,EWR,US,209.148.53.153,AS46887 CORPORATE SUITES 825 LLC,CORPORATE SUITES 825 LLC,isp,2026-11-14 14:39:09,EDT-Pages
-https://212.243.240.120:443,https,212.243.240.120,443,292,1,timeout,ZRH,CH,212.243.240.120,AS3303 Bluewin,Bluewin,isp,2026-10-15 10:08:09,EDT-Pages
-https://71.43.26.234:443,https,71.43.26.234,443,332,1,timeout,MIA,US,71.43.26.234,"AS33363 Charter Communications, Inc","Charter Communications, Inc",isp,2026-11-06 14:52:45,EDT-Pages
-https://195.231.110.164:8448,https,195.231.110.164,8448,356,1,timeout,MXP,IT,2a00:6d43:10e:4300:5054:ff:fe6e:85a8,AS202613 Aruba S.p.A. Broadband Pool BNG,Aruba S.p.A. Broadband Pool BNG,isp,2026-11-27 08:17:07,EDT-Pages
-https://193.77.81.97:443,https,193.77.81.97,443,358,1,timeout,MXP,SI,193.77.81.97,"AS5603 Telekom Slovenije, d.d.","Telekom Slovenije, d.d.",isp,2026-10-15 10:08:09,EDT-Pages
-https://188.219.81.243:443,https,188.219.81.243,443,382,1,timeout,MXP,IT,77.43.104.170,AS3302 Retelit Digital Services S.p.A.,Retelit Digital Services S.p.A.,isp,2026-12-11 08:16:31,proxygenerator
-https://200.52.72.14:443,https,200.52.72.14,443,430,1,timeout,MEX,MX,200.52.72.14,"AS14178 Megacable Comunicaciones de Mexico, S.A. de C.V.","Megacable Comunicaciones de Mexico, S.A. de C.V.",isp,2026-10-15 10:08:09,EDT-Pages
-https://188.219.81.246:443,https,188.219.81.246,443,467,1,timeout,MXP,IT,77.43.104.170,AS3302 Retelit Digital Services S.p.A.,Retelit Digital Services S.p.A.,isp,2026-12-11 08:16:31,proxygenerator
-https://82.64.255.151:443,https,82.64.255.151,443,501,1,timeout,MRS,FR,2a01:e0a:ea5:74b0:be24:11ff:fe75:8c7f,AS12322 Free SAS,Free SAS,isp,2026-12-01 08:17:35,proxifly
-https://77.81.71.62:443,https,77.81.71.62,443,505,1,timeout,OTP,RO,77.81.71.62,AS56654 Infinity Telecom SRL,Infinity Telecom SRL,isp,2026-10-15 10:08:09,EDT-Pages
-https://88.197.53.165:443,https,88.197.53.165,443,558,1,timeout,ATH,GR,88.197.53.165,AS8643 NATIONAL AND KAPODISTRIAN UNIVERSITY OF ATHENS,NATIONAL AND KAPODISTRIAN UNIVERSITY OF ATHENS,education,2026-10-15 10:08:09,EDT-Pages
-https://31.32.19.111:8081,https,31.32.19.111,8081,596,1,timeout,CDG,FR,31.32.19.111,AS5410 Bouygues Telecom SA,Bouygues Telecom SA,isp,2026-10-09 00:00:00,EDT-Pages
-https://41.77.155.164:443,https,41.77.155.164,443,686,1,timeout,JNB,ZA,41.77.155.164,AS32653 eNetworks cc,eNetworks cc,isp,2026-10-15 10:08:09,EDT-Pages
-https://41.77.152.84:443,https,41.77.152.84,443,686,1,timeout,CPT,ZA,41.77.152.84,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-10-25 16:44:06,@user
-https://41.77.155.154:443,https,41.77.155.154,443,687,1,timeout,CPT,ZA,41.77.155.154,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-10-25 16:44:06,@user
-https://41.77.155.141:443,https,41.77.155.141,443,712,1,timeout,CPT,ZA,41.77.155.141,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-12-09 08:17:28,cb-x2-jun
-https://41.77.152.91:443,https,41.77.152.91,443,737,1,timeout,CPT,ZA,41.77.152.91,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-10-25 16:44:06,@user
-https://110.173.188.221:443,https,110.173.188.221,443,844,1,timeout,BOM,IN,110.173.188.221,AS17426 PRIMENET GLOBAL LTD.,PRIMENET GLOBAL LTD.,isp,2026-10-09 00:00:00,EDT-Pages
-https://41.77.155.137:443,https,41.77.155.137,443,868,1,timeout,CPT,ZA,41.77.155.137,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-10-25 16:44:06,@user
-https://41.77.155.147:443,https,41.77.155.147,443,874,1,timeout,CPT,ZA,41.77.155.147,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-10-25 16:44:06,@user
-https://134.0.214.206:443,https,134.0.214.206,443,878,1,timeout,MCT,OM,134.0.214.206,AS28885 Oman Telecommunications Company (S.A.O.G),Oman Telecommunications Company (S.A.O.G),isp,2026-12-09 08:17:28,EDT-Pages
-https://198.54.223.176:443,https,198.54.223.176,443,884,1,timeout,CPT,ZA,198.54.223.176,AS2018 Peninsula Technikon,Peninsula Technikon,education,2026-10-15 10:08:09,EDT-Pages
-https://45.220.173.35:443,https,45.220.173.35,443,915,1,timeout,JNB,ZA,45.220.173.35,AS32653 eNetworks cc,eNetworks cc,isp,2026-10-15 10:08:09,EDT-Pages
-https://93.42.177.250:443,https,93.42.177.250,443,1015,1,timeout,FCO,IT,93.42.177.250,AS12874 Fastweb SpA,Fastweb SpA,isp,2026-12-13 12:49:13,EDT-Pages
-https://65.49.14.154:21176,https,65.49.14.154,21176,1670,1,conn_reset,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
-https://64.62.219.84:20062,https,64.62.219.84,20062,1691,1,conn_reset,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
-https://83.206.1.225:8090,https,83.206.1.225,8090,1722,1,conn_reset,MRS,FR,83.206.1.225,AS3215 Orange,Orange,isp,2026-12-18 07:41:13,EDT-Pages
-https://65.49.2.84:32371,https,65.49.2.84,32371,1768,1,conn_reset,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,proxifly
-https://65.49.68.84:55903,https,65.49.68.84,55903,2020,1,timeout,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
-https://162.191.139.40:8443,https,162.191.139.40,8443,2051,1,timeout,ORD,US,162.191.139.40,"AS21928 T-Mobile USA, Inc.","T-Mobile USA, Inc.",isp,2026-10-09 00:00:00,EDT-Pages
-https://65.49.68.84:46319,https,65.49.68.84,46319,2464,1,timeout,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
-https://65.49.68.84:59146,https,65.49.68.84,59146,2557,1,conn_reset,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
-https://65.49.14.154:23565,https,65.49.14.154,23565,2605,1,conn_reset,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,proxifly
-https://65.49.14.154:59085,https,65.49.14.154,59085,2981,1,timeout,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
-https://65.49.14.154:51237,https,65.49.14.154,51237,2994,1,timeout,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
-https://65.49.2.84:27227,https,65.49.2.84,27227,3307,1,timeout,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
-https://65.49.68.84:27326,https,65.49.68.84,27326,3697,1,timeout,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
-https://23.153.24.11:443,https,23.153.24.11,443,5690,1,timeout,SJC,US,23.153.24.11,AS394144 LTY CONNECT,LTY CONNECT,isp,2026-12-18 07:41:13,EDT-Pages
-https://190.113.112.147:4443,https,190.113.112.147,4443,5791,1,timeout,SJO,CR,190.113.112.147,AS52263 Telecable Economico S.A.,Telecable Economico S.A.,isp,2026-11-27 08:17:07,EDT-Pages
-https://65.49.68.84:35018,https,65.49.68.84,35018,0,1,timeout,,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
-https://64.62.219.84:34472,https,64.62.219.84,34472,0,1,timeout,,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
-https://65.49.68.84:24789,https,65.49.68.84,24789,0,1,timeout,,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
-https://65.49.14.154:49124,https,65.49.14.154,49124,0,1,timeout,,US,65.49.14.154,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
-https://65.49.14.154:20774,https,65.49.14.154,20774,0,1,timeout,,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
-https://193.136.58.86:443,https,193.136.58.86,443,0,1,timeout,,PT,193.136.58.101,"AS1930 Fundacao para a Ciencia e a Tecnologia, I.P.","Fundacao para a Ciencia e a Tecnologia, I.P.",education,2026-12-22 11:11:22,EDT-Pages
-https://65.49.68.84:35270,https,65.49.68.84,35270,0,1,timeout,,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
-https://65.49.14.154:30371,https,65.49.14.154,30371,0,1,conn_reset,,US,65.49.14.154,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
-https://64.62.219.84:28902,https,64.62.219.84,28902,0,1,conn_reset,,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
-https://65.49.2.84:58853,https,65.49.2.84,58853,0,1,timeout,,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
-https://65.49.2.84:59225,https,65.49.2.84,59225,0,1,conn_reset,,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
-https://95.0.151.178:4343,https,95.0.151.178,4343,0,1,timeout,,TR,95.0.151.178,AS9121 Turk Telekomunikasyon Anonim Sirketi,Turk Telekomunikasyon Anonim Sirketi,isp,2026-12-22 11:11:22,proxygenerator
-https://95.0.151.178:443,https,95.0.151.178,443,0,1,timeout,,TR,95.0.151.178,AS9121 Turk Telekomunikasyon Anonim Sirketi,Turk Telekomunikasyon Anonim Sirketi,isp,2026-12-22 11:11:22,proxygenerator
-https://138.108.28.48:443,https,138.108.28.48,443,145,2,timeout,ORD,US,138.108.24.20,AS396290 Nielsen Consumer LLC,Nielsen Consumer LLC,business,2026-10-15 10:08:09,EDT-Pages
-https://82.64.46.151:8017,https,82.64.46.151,8017,338,2,timeout,MRS,FR,82.64.46.151,AS12322 Free SAS,Free SAS,isp,2026-12-07 08:16:54,EDT-Pages
-https://82.64.46.151:8007,https,82.64.46.151,8007,339,2,timeout,MRS,FR,82.64.46.151,AS12322 Free SAS,Free SAS,isp,2026-12-09 08:17:28,EDT-Pages
-https://82.64.46.151:8012,https,82.64.46.151,8012,354,2,timeout,MRS,FR,82.64.46.151,AS12322 Free SAS,Free SAS,isp,2026-12-07 08:16:54,EDT-Pages
-https://134.1.7.9:443,https,134.1.7.9,443,369,2,timeout,HAM,DE,134.1.7.9,AS680 Verein zur Foerderung eines Deutschen Forschungsnetzes e.V.,Verein zur Foerderung eines Deutschen Forschungsnetzes e.V.,education,2026-12-11 08:16:31,cb-x2-jun
-https://82.64.46.151:8013,https,82.64.46.151,8013,376,2,timeout,MRS,FR,82.64.46.151,AS12322 Free SAS,Free SAS,isp,2026-12-07 08:16:54,EDT-Pages
-https://195.246.238.180:443,https,195.246.238.180,443,437,2,timeout,LIS,PT,195.246.238.180,"AS2860 NOS COMUNICACOES, S.A.","NOS COMUNICACOES, S.A.",isp,2026-11-13 14:54:12,proxifly
-https://80.124.109.22:8090,https,80.124.109.22,8090,603,2,conn_reset,CDG,FR,80.124.109.22,AS15557 Societe Francaise Du Radiotelephone - SFR SA,Societe Francaise Du Radiotelephone - SFR SA,isp,2026-12-10 08:16:49,EDT-Pages
-https://109.116.41.154:443,https,109.116.41.154,443,773,2,timeout,FCO,IT,109.116.41.154,AS30722 Vodafone Italia S.p.A.,Vodafone Italia S.p.A.,isp,2026-11-02 14:11:43,EDT-Pages
-https://43.251.18.20:443,https,43.251.18.20,443,793,2,timeout,SIN,MY,43.251.18.20,AS141201 MAMPU PDSA1,MAMPU PDSA1,government,2026-10-15 10:08:09,EDT-Pages
-https://166.141.204.129:9443,https,166.141.204.129,9443,937,2,timeout,DFW,US,166.141.204.129,AS6167 Verizon Business,Verizon Business,isp,2026-11-23 08:16:10,proxifly
-https://166.139.93.205:9443,https,166.139.93.205,9443,951,2,timeout,DFW,US,166.139.93.205,AS6167 Verizon Business,Verizon Business,isp,2026-12-02 08:17:25,EDT-Pages
-https://107.91.88.70:8443,https,107.91.88.70,8443,981,2,timeout,SJC,US,107.91.88.70,"AS20057 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-10-09 00:00:00,EDT-Pages
-https://65.49.2.84:46159,https,65.49.2.84,46159,1696,2,timeout,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
-https://65.49.68.84:37763,https,65.49.68.84,37763,1731,2,conn_reset,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
-https://64.62.219.84:36593,https,64.62.219.84,36593,2621,2,timeout,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
-https://64.62.219.84:41059,https,64.62.219.84,41059,2969,2,conn_reset,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
-https://65.49.2.84:28902,https,65.49.2.84,28902,3896,2,timeout,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
-https://191.101.179.131:4443,https,191.101.179.131,4443,6108,2,timeout,LAX,CN,118.184.157.67,AS23650 China Telecom,China Telecom,isp,2026-11-21 08:16:56,proxifly
-https://85.154.30.91:4343,https,85.154.30.91,4343,0,2,timeout,,OM,85.154.30.91,AS28885 Oman Telecommunications Company (S.A.O.G),Oman Telecommunications Company (S.A.O.G),isp,2026-12-18 07:41:13,proxifly
-https://64.62.219.84:51449,https,64.62.219.84,51449,0,2,timeout,,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
-https://85.154.30.91:443,https,85.154.30.91,443,0,2,timeout,,OM,85.154.30.91,AS28885 Oman Telecommunications Company (S.A.O.G),Oman Telecommunications Company (S.A.O.G),isp,2026-12-18 07:41:13,proxifly
-https://65.49.68.84:55565,https,65.49.68.84,55565,0,2,timeout,,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
-https://64.62.219.84:56863,https,64.62.219.84,56863,0,2,conn_reset,,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
-https://85.154.30.90:443,https,85.154.30.90,443,0,2,timeout,,OM,85.154.30.90,AS28885 Oman Telecommunications Company (S.A.O.G),Oman Telecommunications Company (S.A.O.G),isp,2026-12-18 07:41:13,proxifly
+https://74.103.66.18:443,https,74.103.66.18,443,66,0,alive,PHL,US,74.103.66.2,AS701 Verizon Business,Verizon Business,isp,2026-10-21 15:52:42,EDT-Pages
+https://149.57.28.9:443,https,149.57.28.9,443,69,0,alive,YYZ,CA,149.57.28.254,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-10-25 14:07:00,EDT-Pages
+https://181.215.52.11:9443,https,181.215.52.11,9443,72,0,alive,YYZ,CA,181.215.52.15,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-12-05 08:17:02,proxifly
+https://181.215.52.30:9443,https,181.215.52.30,9443,73,0,alive,YYZ,CA,181.215.52.34,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-11-06 14:52:45,EDT-Pages
+https://181.215.52.11:443,https,181.215.52.11,443,75,0,alive,YYZ,CA,181.215.52.15,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-11-28 08:16:36,proxifly
+https://181.215.52.101:9443,https,181.215.52.101,9443,76,0,alive,YYZ,CA,181.215.52.114,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-10-25 14:07:00,EDT-Pages
+https://181.215.52.16:9443,https,181.215.52.16,9443,78,0,alive,YYZ,CA,181.215.52.19,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-10-25 14:07:00,EDT-Pages
+https://181.215.52.16:443,https,181.215.52.16,443,80,0,alive,YYZ,CA,181.215.52.19,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-11-03 14:55:56,proxifly
+https://206.223.183.16:443,https,206.223.183.16,443,80,0,alive,YYZ,CA,206.223.183.204,AS21949 Beanfield Technologies Inc.,Beanfield Technologies Inc.,isp,2026-11-07 14:03:05,proxifly
+https://181.215.52.25:9443,https,181.215.52.25,9443,81,0,alive,YYZ,CA,181.215.52.29,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-10-25 14:07:00,EDT-Pages
+https://181.215.52.30:443,https,181.215.52.30,443,82,0,alive,YYZ,CA,181.215.52.34,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-11-06 14:52:45,proxifly
+https://181.215.52.6:9443,https,181.215.52.6,9443,87,0,alive,YYZ,CA,181.215.52.10,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-12-13 12:49:13,EDT-Pages
+https://12.202.180.10:9443,https,12.202.180.10,9443,87,0,alive,ORD,US,12.202.180.115,"AS7018 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-12-05 08:17:02,EDT-Pages
+https://67.214.181.66:443,https,67.214.181.66,443,88,0,alive,YYZ,US,67.214.181.78,AS7201 Network Edge LLC,Network Edge LLC,isp,2026-11-07 14:03:05,proxifly
+https://67.214.181.50:9443,https,67.214.181.50,9443,88,0,alive,YYZ,US,67.214.181.55,AS7201 Network Edge LLC,Network Edge LLC,isp,2026-11-06 14:52:45,EDT-Pages
+https://206.223.183.13:9443,https,206.223.183.13,9443,90,0,alive,YYZ,CA,96.45.193.50,AS21949 Beanfield Technologies Inc.,Beanfield Technologies Inc.,isp,2026-12-05 08:17:02,EDT-Pages
+https://149.57.28.9:9443,https,149.57.28.9,9443,91,0,alive,YYZ,CA,149.57.28.254,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-11-07 14:03:05,proxifly
+https://181.215.52.40:9443,https,181.215.52.40,9443,96,0,alive,YYZ,CA,181.215.52.49,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-12-13 12:49:13,EDT-Pages
+https://149.57.28.6:9443,https,149.57.28.6,9443,97,0,alive,YYZ,CA,149.57.28.189,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-11-26 08:16:35,proxifly
+https://12.202.180.118:443,https,12.202.180.118,443,98,0,alive,ORD,US,12.202.180.134,"AS7018 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-12-13 12:49:13,EDT-Pages
+https://181.215.52.20:9443,https,181.215.52.20,9443,99,0,alive,YYZ,CA,181.215.52.37,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-12-13 12:49:13,EDT-Pages
+https://149.57.28.8:9443,https,149.57.28.8,9443,99,0,alive,YYZ,CA,149.57.28.235,AS397540 Windscribe Limited,Windscribe Limited,isp,2026-12-18 07:41:13,EDT-Pages
+https://206.223.183.13:443,https,206.223.183.13,443,99,0,alive,YYZ,CA,96.45.193.50,AS21949 Beanfield Technologies Inc.,Beanfield Technologies Inc.,isp,2026-12-13 12:49:13,EDT-Pages
+https://206.223.161.47:9443,https,206.223.161.47,9443,101,0,alive,YYZ,CA,96.45.193.41,AS21949 Beanfield Technologies Inc.,Beanfield Technologies Inc.,isp,2026-12-05 08:17:02,EDT-Pages
+https://206.223.183.21:443,https,206.223.183.21,443,103,0,alive,YYZ,CA,206.223.183.223,AS21949 Beanfield Technologies Inc.,Beanfield Technologies Inc.,isp,2026-12-22 11:11:22,EDT-Pages
+https://206.223.183.16:9443,https,206.223.183.16,9443,106,0,alive,YYZ,CA,206.223.183.204,AS21949 Beanfield Technologies Inc.,Beanfield Technologies Inc.,isp,2026-12-05 08:17:02,EDT-Pages
+https://67.214.181.66:9443,https,67.214.181.66,9443,128,0,alive,YYZ,US,67.214.181.78,AS7201 Network Edge LLC,Network Edge LLC,isp,2026-11-04 14:35:03,proxifly
+https://12.202.180.10:443,https,12.202.180.10,443,130,0,alive,ORD,US,12.202.180.115,"AS7018 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-11-03 14:55:56,proxifly
+https://67.214.181.50:443,https,67.214.181.50,443,131,0,alive,YYZ,US,67.214.181.55,AS7201 Network Edge LLC,Network Edge LLC,isp,2026-11-06 14:52:45,EDT-Pages
+https://12.202.180.118:9443,https,12.202.180.118,9443,135,0,alive,ORD,US,12.202.180.134,"AS7018 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-12-05 08:17:02,EDT-Pages
+https://209.191.136.62:443,https,209.191.136.62,443,151,0,alive,ORD,US,209.191.136.30,AS26307 Horace Mann Service Corporation,Horace Mann Service Corporation,business,2026-10-21 15:52:42,EDT-Pages
+https://162.251.67.250:443,https,162.251.67.250,443,173,0,alive,DFW,US,162.251.67.250,AS53315 Nexus IS,Nexus IS,business,2026-12-18 07:41:13,proxygenerator
+https://38.207.171.149:22,https,38.207.171.149,22,185,0,alive,LAX,US,38.207.171.149,AS979 NetLab,NetLab,business,2026-12-08 20:48:35,@user
+https://72.52.87.198:58009,https,72.52.87.198,58009,200,0,alive,SJC,US,65.49.2.198,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
+https://65.49.14.178:443,https,65.49.14.178,443,201,0,alive,SJC,US,65.49.2.198,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
+https://65.49.14.178:12066,https,65.49.14.178,12066,201,0,alive,SJC,US,65.49.2.198,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
+https://12.221.146.147:9443,https,12.221.146.147,9443,202,0,alive,DFW,US,12.221.146.155,"AS7018 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-12-05 08:17:02,EDT-Pages
+https://72.52.87.198:443,https,72.52.87.198,443,205,0,alive,SJC,US,65.49.2.198,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
+https://65.49.14.178:27360,https,65.49.14.178,27360,206,0,alive,SJC,US,65.49.2.198,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
+https://66.135.172.202:443,https,66.135.172.202,443,210,0,alive,MIA,US,66.135.172.202,"AS8092 Access Media Holdings, LLC","Access Media Holdings, LLC",isp,2026-11-13 14:54:12,proxifly
+https://208.72.4.50:443,https,208.72.4.50,443,213,0,alive,DEN,US,208.72.4.1,AS6289 HONDA CANADA INC.,HONDA CANADA INC.,business,2026-10-27 13:10:20,EDT-Pages
+https://190.113.112.147:4443,https,190.113.112.147,4443,218,0,alive,SJO,CR,190.113.112.147,AS52263 Telecable Economico S.A.,Telecable Economico S.A.,isp,2026-11-27 08:17:07,EDT-Pages
+https://72.52.87.198:46978,https,72.52.87.198,46978,220,0,alive,SJC,US,65.49.2.198,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
+https://23.161.192.49:9443,https,23.161.192.49,9443,223,0,alive,EWR,US,23.161.192.55,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-10-28 13:46:58,proxifly
+https://23.161.192.65:9443,https,23.161.192.65,9443,230,0,alive,EWR,US,23.161.192.77,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-11-07 14:03:05,EDT-Pages
+https://216.218.159.87:443,https,216.218.159.87,443,232,0,alive,SJC,US,216.218.159.66,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-10-15 10:08:09,EDT-Pages
+https://23.161.192.97:9443,https,23.161.192.97,9443,233,0,alive,EWR,US,23.161.192.106,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-10-25 14:07:00,proxifly
+https://23.161.192.33:9443,https,23.161.192.33,9443,234,0,alive,EWR,US,23.161.192.41,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-11-07 14:03:05,EDT-Pages
+https://23.161.192.81:9443,https,23.161.192.81,9443,235,0,alive,EWR,US,23.161.192.95,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-11-07 14:03:05,EDT-Pages
+https://23.161.192.16:9443,https,23.161.192.16,9443,236,0,alive,EWR,US,23.161.192.23,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-11-07 14:03:05,EDT-Pages
+https://47.149.9.211:443,https,47.149.9.211,443,237,0,alive,LAX,US,47.149.9.211,"AS5650 Frontier Communications of America, Inc.","Frontier Communications of America, Inc.",isp,2026-11-27 08:17:07,proxifly
+https://23.161.192.2:9443,https,23.161.192.2,9443,242,0,alive,EWR,US,23.161.192.12,AS19575 ISPNET Communications LLC,ISPNET Communications LLC,isp,2026-11-03 14:55:56,EDT-Pages
+https://162.244.227.36:443,https,162.244.227.36,443,254,0,alive,OMA,US,162.244.227.36,"AS1423 Rainbow Communications, L.L.C.","Rainbow Communications, L.L.C.",isp,2026-10-09 00:00:00,EDT-Pages
+https://104.36.250.114:4343,https,104.36.250.114,4343,259,0,alive,SJC,US,104.36.250.114,"AS30548 ARUBA NETWORKS, INC.","ARUBA NETWORKS, INC.",business,2026-12-22 18:21:09,proxygenerator
+https://104.36.250.114:443,https,104.36.250.114,443,260,0,alive,SJC,US,104.36.250.114,"AS30548 ARUBA NETWORKS, INC.","ARUBA NETWORKS, INC.",business,2026-12-22 18:21:09,proxygenerator
+https://104.36.250.48:443,https,104.36.250.48,443,267,0,alive,SJC,US,104.36.250.48,"AS30548 ARUBA NETWORKS, INC.","ARUBA NETWORKS, INC.",business,2026-10-27 13:10:20,EDT-Pages
+https://64.98.50.100:443,https,64.98.50.100,443,276,0,alive,DEN,US,64.98.50.100,AS32133 Ting Fiber Inc.,Ting Fiber Inc.,isp,2026-12-09 08:17:28,EDT-Pages
+https://70.91.247.164:8443,https,70.91.247.164,8443,280,0,alive,ORD,US,70.91.247.164,"AS7922 Comcast Cable Communications, LLC","Comcast Cable Communications, LLC",isp,2026-10-29 13:52:21,proxifly
+https://2.12.242.106:443,https,2.12.242.106,443,294,0,alive,CDG,FR,2.12.242.106,AS3215 Orange,Orange,isp,2026-10-25 16:44:06,@user
+https://194.15.211.132:10000,https,194.15.211.132,10000,308,0,alive,FRA,DE,194.15.211.132,AS15779 Reply S.p.A.,Reply S.p.A.,business,2026-10-15 10:08:09,EDT-Pages
+https://193.136.58.86:443,https,193.136.58.86,443,310,0,alive,LIS,PT,193.136.58.101,"AS1930 Fundacao para a Ciencia e a Tecnologia, I.P.","Fundacao para a Ciencia e a Tecnologia, I.P.",education,2026-12-22 11:11:22,EDT-Pages
+https://193.203.16.6:443,https,193.203.16.6,443,322,0,alive,HAM,DE,193.203.16.6,AS50629 Cassens Strassenbau GmbH,Cassens Strassenbau GmbH,isp,2026-10-15 10:08:09,EDT-Pages
+https://190.112.224.179:443,https,190.112.224.179,443,322,0,alive,MIA,CW,190.112.224.132,AS52233 Columbus Communications Curacao NV,Columbus Communications Curacao NV,isp,2026-10-15 10:08:09,EDT-Pages
+https://147.210.214.62:443,https,147.210.214.62,443,328,0,alive,CDG,FR,147.210.214.148,AS2202 Renater,Renater,education,2026-11-01 14:11:17,EDT-Pages
+https://88.12.29.14:443,https,88.12.29.14,443,329,0,alive,MAD,ES,88.12.29.14,AS3352 Telefonica de Espana SAU,Telefonica de Espana SAU,isp,2026-11-06 14:52:45,EDT-Pages
+https://46.229.114.132:40000,https,46.229.114.132,40000,332,0,alive,PRG,CZ,46.229.114.132,AS56450 Alberon Letohrad s.r.o,Alberon Letohrad s.r.o,isp,2026-10-15 10:08:09,EDT-Pages
+https://193.226.205.54:443,https,193.226.205.54,443,338,0,alive,BUD,HU,193.226.205.54,AS12301 Invitech ICT Services Kft.,Invitech ICT Services Kft.,isp,2026-10-15 10:08:09,EDT-Pages
+https://147.210.214.60:443,https,147.210.214.60,443,342,0,alive,CDG,FR,147.210.214.148,AS2202 Renater,Renater,education,2026-11-03 14:55:56,EDT-Pages
+https://195.231.110.164:8448,https,195.231.110.164,8448,342,0,alive,MXP,IT,2a00:6d43:10e:4300:5254:ff:fe6e:85a8,AS202613 Aruba S.p.A. Broadband Pool BNG,Aruba S.p.A. Broadband Pool BNG,isp,2026-11-27 08:17:07,EDT-Pages
+https://45.131.254.246:443,https,45.131.254.246,443,355,0,alive,ZRH,CH,2001:1680:101:93::246,AS9044 BSE Software GmbH,BSE Software GmbH,isp,2026-10-15 10:08:09,EDT-Pages
+https://198.40.90.50:443,https,198.40.90.50,443,356,0,alive,DUS,DE,198.40.90.50,AS3320 Deutsche Telekom AG,Deutsche Telekom AG,isp,2026-11-10 15:23:16,EDT-Pages
+https://193.77.81.97:443,https,193.77.81.97,443,362,0,alive,MXP,SI,193.77.81.97,"AS5603 Telekom Slovenije, d.d.","Telekom Slovenije, d.d.",isp,2026-10-15 10:08:09,EDT-Pages
+https://193.25.2.239:443,https,193.25.2.239,443,366,0,alive,BUD,PL,193.25.2.239,AS59686 Gemini Internet Sp. z o.o.,Gemini Internet Sp. z o.o.,isp,2026-10-15 10:08:09,EDT-Pages
+https://190.113.112.147:443,https,190.113.112.147,443,368,0,alive,SJO,CR,190.113.112.147,AS52263 Telecable Economico S.A.,Telecable Economico S.A.,isp,2026-11-27 08:17:07,EDT-Pages
+https://73.97.247.195:443,https,73.97.247.195,443,368,0,alive,SEA,US,2601:601:300:1a68:f4f5:3cff:fed5:72a6,"AS7922 Comcast Cable Communications, LLC","Comcast Cable Communications, LLC",isp,2026-11-06 14:52:45,EDT-Pages
+https://138.66.65.52:443,https,138.66.65.52,443,372,0,alive,FCO,IT,138.66.64.251,AS20981 InnovaPuglia SpA,InnovaPuglia SpA,business,2026-10-30 15:25:20,EDT-Pages
+https://209.148.53.153:8090,https,209.148.53.153,8090,376,0,alive,EWR,US,209.148.53.153,AS46887 CORPORATE SUITES 825 LLC,CORPORATE SUITES 825 LLC,isp,2026-11-14 14:39:09,EDT-Pages
+https://82.64.46.151:443,https,82.64.46.151,443,376,0,alive,MRS,FR,82.64.46.151,AS12322 Free SAS,Free SAS,isp,2026-12-07 08:16:54,EDT-Pages
+https://195.231.110.164:443,https,195.231.110.164,443,378,0,alive,MXP,IT,2a00:6d43:10e:4300:5254:ff:fe6e:85a8,AS202613 Aruba S.p.A. Broadband Pool BNG,Aruba S.p.A. Broadband Pool BNG,isp,2026-11-28 08:16:36,proxifly
+https://149.12.210.39:443,https,149.12.210.39,443,380,0,alive,FRA,FR,149.12.210.39,"AS174 Cogent Communications, LLC","Cogent Communications, LLC",isp,2026-10-15 10:08:09,EDT-Pages
+https://208.66.248.70:443,https,208.66.248.70,443,381,0,alive,SEA,CA,208.66.248.70,AS14642 Morewave Communication Inc.,Morewave Communication Inc.,isp,2026-10-15 10:08:09,EDT-Pages
+https://217.96.36.36:443,https,217.96.36.36,443,384,0,alive,WAW,PL,217.96.36.36,AS5617 Orange Swiatlowod,Orange Swiatlowod,isp,2026-10-15 10:08:09,EDT-Pages
+https://166.143.240.79:9443,https,166.143.240.79,9443,384,0,alive,PHL,US,166.143.240.79,AS6167 Verizon Business,Verizon Business,isp,2026-12-04 08:17:07,proxifly
+https://195.200.166.126:443,https,195.200.166.126,443,386,0,alive,CDG,FR,195.200.166.122,AS34177 Pacwan Network,Pacwan Network,isp,2026-10-15 10:08:09,EDT-Pages
+https://88.135.143.159:443,https,88.135.143.159,443,386,0,alive,RIX,LV,88.135.143.159,AS24589 Telenet SIA,Telenet SIA,isp,2026-10-09 00:00:00,EDT-Pages
+https://24.225.10.211:443,https,24.225.10.211,443,387,0,alive,DEN,US,24.225.10.210,AS14155 Rural Telephone Service Company,Rural Telephone Service Company,isp,2026-11-14 14:39:09,EDT-Pages
+https://138.118.81.189:443,https,138.118.81.189,443,394,0,alive,SJO,CR,138.118.81.189,AS52263 TELECABLE RESIDENCIAL,TELECABLE RESIDENCIAL,isp,2026-10-15 10:08:09,EDT-Pages
+https://190.211.102.2:443,https,190.211.102.2,443,400,0,alive,MIA,CR,201.202.103.10,AS11830 Instituto Costarricense de Electricidad y Telecom.,Instituto Costarricense de Electricidad y Telecom.,isp,2026-10-15 10:08:09,EDT-Pages
+https://90.160.15.197:443,https,90.160.15.197,443,400,0,alive,MAD,ES,77.230.129.82,AS12430 Vodafone Espana S.A.U.,Vodafone Espana S.A.U.,isp,2026-10-25 16:44:06,@user
+https://95.153.31.66:9443,https,95.153.31.66,9443,401,0,alive,TLL,EE,95.153.31.70,AS1257 Tele2 Sverige AB,Tele2 Sverige AB,isp,2026-12-09 08:17:28,cb-x2-jun
+https://95.153.32.2:443,https,95.153.32.2,443,404,0,alive,TLL,EE,95.153.32.12,AS1257 Tele2 Sverige AB,Tele2 Sverige AB,isp,2026-11-04 14:35:03,proxifly
+https://193.137.38.135:443,https,193.137.38.135,443,405,0,alive,LIS,PT,193.137.38.135,"AS1930 Fundacao para a Ciencia e a Tecnologia, I.P.","Fundacao para a Ciencia e a Tecnologia, I.P.",education,2026-11-03 14:55:56,EDT-Pages
+https://201.55.8.55:443,https,201.55.8.55,443,406,0,alive,GRU,BR,201.55.6.212,AS28637 Cia Proc. de Dados do Estado de S Paulo - Prodesp,Cia Proc. de Dados do Estado de S Paulo - Prodesp,government,2026-11-09 14:39:00,EDT-Pages
+https://50.76.211.251:8090,https,50.76.211.251,8090,408,0,alive,MEM,US,50.76.211.250,"AS7922 Comcast Cable Communications, LLC","Comcast Cable Communications, LLC",isp,2026-11-27 08:17:07,EDT-Pages
+https://88.14.206.48:443,https,88.14.206.48,443,411,0,alive,MAD,ES,88.14.206.48,AS3352 Telefonica de Espana SAU,Telefonica de Espana SAU,isp,2026-12-08 22:03:27,@user
+https://134.0.63.185:443,https,134.0.63.185,443,418,0,alive,TIA,AL,134.0.63.189,AS5576 Agjencia Kombetare Shoqerise se Informacionit,Agjencia Kombetare Shoqerise se Informacionit,government,2026-10-15 10:08:09,EDT-Pages
+https://131.154.10.44:443,https,131.154.10.44,443,420,0,alive,FCO,IT,131.154.10.44,AS137 Consortium GARR,Consortium GARR,education,2026-11-13 14:54:12,proxifly
+https://166.157.172.235:8443,https,166.157.172.235,8443,420,0,alive,ORD,US,166.157.172.235,AS6167 Verizon Business,Verizon Business,isp,2026-11-13 14:54:12,proxifly
+https://95.153.32.2:9443,https,95.153.32.2,9443,422,0,alive,TLL,EE,95.153.32.12,AS1257 Tele2 Sverige AB,Tele2 Sverige AB,isp,2026-10-09 00:00:00,EDT-Pages
+https://195.146.134.204:443,https,195.146.134.204,443,423,0,alive,PRG,SK,195.146.134.200,AS6855 Slovak Telecom AS6855,Slovak Telecom AS6855,isp,2026-10-15 10:08:09,EDT-Pages
+https://95.153.31.66:443,https,95.153.31.66,443,425,0,alive,TLL,EE,95.153.31.70,AS1257 Tele2 Sverige AB,Tele2 Sverige AB,isp,2026-12-04 08:17:07,EDT-Pages
+https://87.120.103.242:443,https,87.120.103.242,443,426,0,alive,TIA,AL,87.120.103.247,AS198890 Albanian Fiber Telecommunications SHPK,Albanian Fiber Telecommunications SHPK,isp,2026-10-31 13:48:00,proxifly
+https://185.225.28.50:9443,https,185.225.28.50,9443,431,0,alive,SOF,MK,185.225.28.55,AS205119 TELEKS DOOEL Skopje,TELEKS DOOEL Skopje,isp,2026-10-31 13:48:00,proxifly
+https://50.184.176.222:8090,https,50.184.176.222,8090,435,0,alive,JAX,US,50.184.176.222,"AS7922 Comcast Cable Communications, LLC","Comcast Cable Communications, LLC",isp,2026-11-21 08:16:56,proxifly
+https://166.141.149.232:9443,https,166.141.149.232,9443,435,0,alive,PHL,US,166.141.149.232,AS6167 Verizon Business,Verizon Business,isp,2026-12-07 08:16:54,proxifly
+https://213.96.140.33:443,https,213.96.140.33,443,444,0,alive,MAD,ES,213.96.140.33,AS3352 Telefonica De Espana SAU NCC 2000013794,Telefonica De Espana SAU NCC 2000013794,isp,2026-10-15 10:08:09,EDT-Pages
+https://83.103.36.213:443,https,83.103.36.213,443,454,0,alive,FCO,IT,83.103.36.211,AS12874 Fastweb Networks,Fastweb Networks,isp,2026-10-15 10:08:09,EDT-Pages
+https://185.225.28.50:443,https,185.225.28.50,443,456,0,alive,SOF,MK,185.225.28.55,AS205119 TELEKS DOOEL Skopje,TELEKS DOOEL Skopje,isp,2026-12-05 08:17:02,EDT-Pages
+https://46.199.75.105:443,https,46.199.75.105,443,469,0,alive,LCA,CY,46.199.75.109,AS6866 Cyprus Telecommunications Authority,Cyprus Telecommunications Authority,isp,2026-12-09 08:17:28,cb-x2-jun
+https://152.230.28.131:8081,https,152.230.28.131,8081,476,0,alive,SCL,CL,190.96.12.146,AS14259 Gtd Internet S.A.,Gtd Internet S.A.,isp,2026-10-20 12:55:22,proxifly
+https://166.142.53.211:9443,https,166.142.53.211,9443,487,0,alive,ORD,US,166.142.53.211,AS6167 Verizon Business,Verizon Business,isp,2026-12-01 08:17:35,proxifly
+https://93.63.43.131:443,https,93.63.43.131,443,490,0,alive,FCO,IT,93.63.84.182,AS12874 Fastweb SpA,Fastweb SpA,isp,2026-11-17 08:16:24,proxifly
+https://138.66.66.229:443,https,138.66.66.229,443,491,0,alive,FCO,IT,138.66.64.251,AS20981 InnovaPuglia SpA,InnovaPuglia SpA,business,2026-10-30 15:25:20,EDT-Pages
+https://166.142.1.114:9443,https,166.142.1.114,9443,495,0,alive,ORD,US,166.142.1.114,AS6167 Verizon Business,Verizon Business,isp,2026-12-01 08:17:35,proxifly
+https://194.243.172.243:443,https,194.243.172.243,443,510,0,alive,MXP,IT,194.243.172.243,AS3269 Telecom Italia S.p.A.,Telecom Italia S.p.A.,isp,2026-10-15 10:08:09,EDT-Pages
+https://200.23.153.161:443,https,200.23.153.161,443,511,0,alive,FOR,BR,201.71.218.253,AS271145 PIAUI LINK S/A,PIAUI LINK S/A,government,2026-10-15 10:08:09,EDT-Pages
+https://138.66.66.225:443,https,138.66.66.225,443,513,0,alive,FCO,IT,138.66.64.251,AS20981 InnovaPuglia SpA,InnovaPuglia SpA,business,2026-10-30 15:25:20,EDT-Pages
+https://200.52.72.14:443,https,200.52.72.14,443,513,0,alive,MEX,MX,200.52.72.14,"AS14178 Megacable Comunicaciones de Mexico, S.A. de C.V.","Megacable Comunicaciones de Mexico, S.A. de C.V.",isp,2026-10-15 10:08:09,EDT-Pages
+https://89.188.125.42:443,https,89.188.125.42,443,525,0,alive,FRA,RU,89.188.125.42,AS29076 Citytelecom LLC (Filanco),Citytelecom LLC (Filanco),isp,2026-11-22 08:16:43,EDT-Pages
+https://213.207.130.34:443,https,213.207.130.34,443,528,0,alive,MRS,CY,213.207.130.44,AS15805 EPIC Ltd,EPIC Ltd,isp,2026-10-09 00:00:00,EDT-Pages
+https://213.207.130.34:9443,https,213.207.130.34,9443,530,0,alive,MRS,CY,213.207.130.44,AS15805 EPIC Ltd,EPIC Ltd,isp,2026-11-04 14:35:03,proxifly
+https://82.66.235.221:443,https,82.66.235.221,443,531,0,alive,CDG,FR,2a01:e0a:1018:8c90:be24:11ff:fe98:e8b1,AS12322 Free SAS,Free SAS,isp,2026-10-09 00:00:00,EDT-Pages
+https://213.207.132.2:443,https,213.207.132.2,443,532,0,alive,MRS,CY,213.207.132.12,AS15805 EPIC Ltd,EPIC Ltd,isp,2026-10-31 13:48:00,proxifly
+https://180.71.58.14:9443,https,180.71.58.14,9443,534,0,alive,ICN,KR,180.71.58.14,AS9318 SK Broadband,SK Broadband,isp,2026-12-08 20:48:35,@user
+https://212.200.119.174:443,https,212.200.119.174,443,536,0,alive,BEG,RS,77.46.160.61,AS8400 TELEKOM SRBIJA a.d.,TELEKOM SRBIJA a.d.,isp,2026-10-15 10:08:09,EDT-Pages
+https://162.191.226.246:9443,https,162.191.226.246,9443,536,0,alive,ORD,US,162.191.226.246,"AS21928 T-Mobile USA, Inc.","T-Mobile USA, Inc.",isp,2026-10-09 00:00:00,EDT-Pages
+https://138.66.66.136:443,https,138.66.66.136,443,542,0,alive,FCO,IT,138.66.64.251,AS20981 InnovaPuglia SpA,InnovaPuglia SpA,business,2026-10-30 15:25:20,EDT-Pages
+https://58.120.141.74:9443,https,58.120.141.74,9443,542,0,alive,ICN,KR,58.120.141.78,AS9318 SK Broadband,SK Broadband,isp,2026-11-07 14:03:05,proxifly
+https://213.241.124.228:443,https,213.241.124.228,443,543,0,alive,WAW,PL,213.241.124.228,AS12741 Netia SA,Netia SA,isp,2026-10-15 10:08:09,EDT-Pages
+https://95.0.151.178:443,https,95.0.151.178,443,543,0,alive,IST,TR,95.0.151.178,AS9121 Turk Telekomunikasyon Anonim Sirketi,Turk Telekomunikasyon Anonim Sirketi,isp,2026-12-22 11:11:22,proxygenerator
+https://58.120.141.74:443,https,58.120.141.74,443,547,0,alive,ICN,KR,58.120.141.78,AS9318 SK Broadband,SK Broadband,isp,2026-10-09 00:00:00,EDT-Pages
+https://176.94.74.21:443,https,176.94.74.21,443,548,0,alive,FRA,DE,176.94.74.21,AS3209 Vodafone GmbH,Vodafone GmbH,isp,2026-10-09 00:00:00,EDT-Pages
+https://46.199.75.105:9443,https,46.199.75.105,9443,550,0,alive,LCA,CY,46.199.75.109,AS6866 Cyprus Telecommunications Authority,Cyprus Telecommunications Authority,isp,2026-12-05 08:17:02,EDT-Pages
+https://213.207.132.2:9443,https,213.207.132.2,9443,580,0,alive,MRS,CY,213.207.132.12,AS15805 EPIC Ltd,EPIC Ltd,isp,2026-10-09 00:00:00,EDT-Pages
+https://95.0.151.178:4343,https,95.0.151.178,4343,581,0,alive,IST,TR,95.0.151.178,AS9121 Turk Telekomunikasyon Anonim Sirketi,Turk Telekomunikasyon Anonim Sirketi,isp,2026-12-22 11:11:22,proxygenerator
+https://103.135.244.2:9443,https,103.135.244.2,9443,585,0,alive,NRT,JP,103.135.244.17,AS138652 Super Godzilla Communications GK,Super Godzilla Communications GK,isp,2026-10-09 00:00:00,EDT-Pages
+https://190.213.55.167:443,https,190.213.55.167,443,593,0,alive,POS,TT,190.213.55.167,AS27665 Columbus Communications Trinidad Limited.,Columbus Communications Trinidad Limited.,isp,2026-11-27 08:17:07,EDT-Pages
+https://79.188.239.43:8443,https,79.188.239.43,8443,600,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-13 12:49:13,proxifly
+https://79.188.239.42:8443,https,79.188.239.42,8443,601,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-07 08:16:54,EDT-Pages
+https://192.145.93.74:443,https,192.145.93.74,443,602,0,alive,FRA,DE,192.145.93.74,AS21413 Envia Tel GmbH,Envia Tel GmbH,isp,2026-12-22 11:11:22,EDT-Pages
+https://79.188.239.41:8443,https,79.188.239.41,8443,605,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-08 08:16:48,EDT-Pages
+https://79.188.239.46:8443,https,79.188.239.46,8443,606,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-09 08:17:28,EDT-Pages
+https://168.205.255.238:443,https,168.205.255.238,443,613,0,alive,UDI,BR,189.50.88.38,AS28327 Rei das Tecnologias LTDA ME,Rei das Tecnologias LTDA ME,isp,2026-10-15 10:08:09,EDT-Pages
+https://mrwdfNTD8M79LCukCieldrqZWqs%3D:exaxgqkKkd0TAMrCxeonWg%3D%3D@twmoon1-cdn-route.couldflare-cdn.com:1443,https,twmoon1-cdn-route.couldflare-cdn.com,1443,614,0,alive,KHH,TW,61.223.124.120,AS3462 Chunghwa Telecom HiNet,Chunghwa Telecom HiNet,isp,2026-12-02 22:23:20,@user
+https://181.126.49.38:443,https,181.126.49.38,443,624,0,alive,ASU,PY,181.126.49.38,AS23201 Telecel S.A.,Telecel S.A.,isp,2026-10-09 00:00:00,EDT-Pages
+https://103.1.100.17:443,https,103.1.100.17,443,650,0,alive,BOM,IN,2402:a00:401:64d5:93b:1669:f8c6:28e5,AS45916 Gtpl Broadband Pvt. Ltd.,Gtpl Broadband Pvt. Ltd.,isp,2026-12-04 08:17:07,proxifly
+https://162.191.87.112:8443,https,162.191.87.112,8443,662,0,alive,ORD,US,162.191.87.112,"AS21928 T-Mobile USA, Inc.","T-Mobile USA, Inc.",isp,2026-10-09 00:00:00,EDT-Pages
+https://130.180.211.56:443,https,130.180.211.56,443,675,0,alive,CDG,FR,185.210.108.69,AS24904 KNET,KNET,isp,2026-10-09 00:00:00,EDT-Pages
+https://210.207.52.13:443,https,210.207.52.13,443,688,0,alive,ICN,KR,210.207.52.2,AS3786 LG DACOM Corporation,LG DACOM Corporation,isp,2026-10-15 10:08:09,EDT-Pages
+https://2.228.224.4:443,https,2.228.224.4,443,695,0,alive,MXP,IT,87.27.184.158,AS3269 Telecom Italia S.p.A. IPTV,Telecom Italia S.p.A. IPTV,isp,2026-10-15 10:08:09,EDT-Pages
+https://91.246.116.84:443,https,91.246.116.84,443,704,0,alive,HEL,RU,91.246.116.84,"AS50498 JSC ""ER-Telecom Holding""","JSC ""ER-Telecom Holding""",isp,2026-11-06 14:52:45,EDT-Pages
+https://41.77.155.147:443,https,41.77.155.147,443,709,0,alive,CPT,ZA,41.77.155.147,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-10-25 16:44:06,@user
+https://217.92.132.233:443,https,217.92.132.233,443,713,0,alive,TXL,DE,2003:a:4:e500:215:5dff:fe83:c00b,AS3320 Deutsche Telekom AG,Deutsche Telekom AG,isp,2026-10-09 00:00:00,EDT-Pages
+https://156.38.64.51:443,https,156.38.64.51,443,715,0,alive,LOS,TG,156.38.64.51,AS36924 GVA Togo,GVA Togo,isp,2026-10-15 10:08:09,EDT-Pages
+https://41.77.155.164:443,https,41.77.155.164,443,719,0,alive,JNB,ZA,41.77.155.164,AS32653 eNetworks cc,eNetworks cc,isp,2026-10-15 10:08:09,EDT-Pages
+https://221.126.247.53:22,https,221.126.247.53,22,723,0,alive,HKG,HK,221.126.247.53,AS9304 HGC Global Communications Limited,HGC Global Communications Limited,isp,2026-10-15 10:08:09,EDT-Pages
+https://41.77.152.91:443,https,41.77.152.91,443,725,0,alive,CPT,ZA,41.77.152.91,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-10-25 16:44:06,@user
+https://62.90.77.30:443,https,62.90.77.30,443,729,0,alive,TLV,IL,62.90.77.18,AS1680 Cellcom Fixed Line Communication L.P,Cellcom Fixed Line Communication L.P,isp,2026-10-09 00:00:00,EDT-Pages
+https://103.87.68.50:443,https,103.87.68.50,443,731,0,alive,CGK,ID,103.87.68.58,AS150249 PT Atharva Telematika Persada,PT Atharva Telematika Persada,isp,2026-11-07 14:03:05,EDT-Pages
+https://82.137.178.74:443,https,82.137.178.74,443,741,0,alive,AMS,RU,82.137.185.2,AS3267 The State Russian Museum,The State Russian Museum,education,2026-11-27 08:17:07,EDT-Pages
+https://217.181.201.254:8090,https,217.181.201.254,8090,778,0,alive,CDG,FR,217.181.201.254,AS8399 Sewan SAS,Sewan SAS,isp,2026-12-10 08:16:49,proxifly
+https://103.87.68.146:443,https,103.87.68.146,443,781,0,alive,CGK,ID,103.87.68.155,AS150249 PT Atharva Telematika Persada,PT Atharva Telematika Persada,isp,2026-12-18 07:41:13,EDT-Pages
+https://210.19.96.163:443,https,210.19.96.163,443,791,0,alive,KUL,MY,210.19.96.163,AS9930 TT DOTCOM SDN BHD,TT DOTCOM SDN BHD,isp,2026-12-18 07:41:13,EDT-Pages
+https://178.219.43.226:443,https,178.219.43.226,443,794,0,alive,FRA,RU,178.219.43.226,AS51077 Modern Technologies Ltd.,Modern Technologies Ltd.,isp,2026-11-30 08:16:22,proxifly
+https://168.167.220.28:443,https,168.167.220.28,443,795,0,alive,JNB,BW,168.167.220.28,AS14988 Botswana Telecommunications Corporation,Botswana Telecommunications Corporation,isp,2026-10-15 10:08:09,EDT-Pages
+https://103.87.68.146:9443,https,103.87.68.146,9443,798,0,alive,CGK,ID,103.87.68.155,AS150249 PT Atharva Telematika Persada,PT Atharva Telematika Persada,isp,2026-10-25 14:07:00,EDT-Pages
+https://103.87.68.50:9443,https,103.87.68.50,9443,800,0,alive,CGK,ID,103.87.68.58,AS150249 PT Atharva Telematika Persada,PT Atharva Telematika Persada,isp,2026-10-25 14:07:00,EDT-Pages
+https://58.26.247.226:443,https,58.26.247.226,443,802,0,alive,KUL,MY,103.130.149.83,AS138339 SMARTSEL SDN BHD,SMARTSEL SDN BHD,isp,2026-11-06 14:52:45,EDT-Pages
+https://168.167.220.27:443,https,168.167.220.27,443,806,0,alive,JNB,BW,168.167.220.27,AS14988 Botswana Telecommunications Corporation,Botswana Telecommunications Corporation,isp,2026-10-15 10:08:09,EDT-Pages
+https://64.83.34.31:8443,https,64.83.34.31,8443,819,0,alive,NRT,JP,64.83.34.31,AS979 NetLab,NetLab,business,2026-12-22 11:11:22,EDT-Pages
+https://159.66.238.44:443,https,159.66.238.44,443,823,0,alive,IAH,US,159.66.238.224,AS30175 EPICOR,EPICOR,business,2026-10-25 14:07:00,EDT-Pages
+https://116.254.118.180:443,https,116.254.118.180,443,842,0,alive,CGK,ID,116.254.118.179,AS55666 PT Media Sarana Data,PT Media Sarana Data,isp,2026-12-13 12:49:13,EDT-Pages
+https://170.210.44.231:443,https,170.210.44.231,443,842,0,alive,EZE,AR,170.210.44.235,AS4270 Red de Interconexion Universitaria,Red de Interconexion Universitaria,education,2026-10-09 00:00:00,EDT-Pages
+https://179.27.167.72:443,https,179.27.167.72,443,843,0,alive,EZE,UY,200.108.214.68,AS20255 Tecnowind S.A.,Tecnowind S.A.,isp,2026-10-19 12:45:55,EDT-Pages
+https://196.43.240.49:9443,https,196.43.240.49,9443,849,0,alive,CPT,CG,196.43.240.61,AS37548 ARPCE,ARPCE,business,2026-10-25 14:07:00,EDT-Pages
+https://198.54.223.176:443,https,198.54.223.176,443,853,0,alive,CPT,ZA,198.54.223.176,AS2018 Peninsula Technikon,Peninsula Technikon,education,2026-10-15 10:08:09,EDT-Pages
+https://41.205.129.179:443,https,41.205.129.179,443,906,0,alive,WDH,NA,41.205.129.179,AS36996 Telecom Namibia,Telecom Namibia,isp,2026-10-15 10:08:09,EDT-Pages
+https://110.173.188.221:443,https,110.173.188.221,443,907,0,alive,BOM,IN,110.173.188.221,AS17426 PRIMENET GLOBAL LTD.,PRIMENET GLOBAL LTD.,isp,2026-10-09 00:00:00,EDT-Pages
+https://196.21.187.115:443,https,196.21.187.115,443,916,0,alive,JNB,ZA,196.21.186.253,AS2018 TENET,TENET,education,2026-10-15 10:08:09,EDT-Pages
+https://221.120.177.43:443,https,221.120.177.43,443,921,0,alive,HKG,HK,221.120.177.43,AS17975 APT Datamatrix Limited,APT Datamatrix Limited,isp,2026-10-27 13:10:20,EDT-Pages
+https://180.166.128.182:24001,https,180.166.128.182,24001,922,0,alive,LAX,CN,58.34.88.74,AS4812 China Telecom (Group),China Telecom (Group),isp,2026-12-10 08:16:49,proxygenerator
+https://180.166.128.182:13010,https,180.166.128.182,13010,923,0,alive,LAX,CN,58.34.88.74,AS4812 China Telecom (Group),China Telecom (Group),isp,2026-12-10 08:16:49,proxygenerator
+https://103.135.244.2:443,https,103.135.244.2,443,926,0,alive,NRT,JP,103.135.244.17,AS138652 Super Godzilla Communications GK,Super Godzilla Communications GK,isp,2026-10-23 12:55:36,proxifly
+https://84.237.50.68:8444,https,84.237.50.68,8444,926,0,alive,AMS,RU,84.237.50.68,AS3335 NSU,NSU,education,2026-10-15 10:08:09,EDT-Pages
+https://41.77.155.141:443,https,41.77.155.141,443,927,0,alive,CPT,ZA,41.77.155.141,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-12-09 08:17:28,cb-x2-jun
+https://41.77.155.137:443,https,41.77.155.137,443,941,0,alive,CPT,ZA,41.77.155.137,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-10-25 16:44:06,@user
+https://180.166.128.182:12011,https,180.166.128.182,12011,946,0,alive,SJC,CN,58.34.88.74,AS4812 China Telecom (Group),China Telecom (Group),isp,2026-12-09 08:17:28,cb-x2-jun
+https://196.21.109.82:443,https,196.21.109.82,443,966,0,alive,JNB,ZA,45.220.167.49,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-10-15 10:08:09,EDT-Pages
+https://201.217.148.180:443,https,201.217.148.180,443,971,0,alive,EZE,UY,201.217.148.180,AS6057 Administracion Nacional de Telecomunicaciones,Administracion Nacional de Telecomunicaciones,isp,2026-10-15 10:08:09,EDT-Pages
+https://87.120.103.242:9443,https,87.120.103.242,9443,980,0,alive,TIA,AL,87.120.103.247,AS198890 Albanian Fiber Telecommunications SHPK,Albanian Fiber Telecommunications SHPK,isp,2026-11-17 08:16:24,proxifly
+https://129.205.246.123:443,https,129.205.246.123,443,984,0,alive,GBE,BW,129.205.246.123,AS37678 BOTSWANA FIBRE NETWORKS Proprietary Limited,BOTSWANA FIBRE NETWORKS Proprietary Limited,isp,2026-10-15 10:08:09,EDT-Pages
+https://200.108.214.80:443,https,200.108.214.80,443,984,0,alive,EZE,UY,200.108.214.68,AS20255 Tecnowind S.A.,Tecnowind S.A.,isp,2026-10-19 12:45:55,EDT-Pages
+https://123.108.164.102:443,https,123.108.164.102,443,993,0,alive,ICN,KR,123.108.164.102,AS7562 HCN Dongjak,HCN Dongjak,isp,2026-10-21 15:52:42,EDT-Pages
+https://41.77.152.84:443,https,41.77.152.84,443,993,0,alive,CPT,ZA,41.77.152.84,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-10-25 16:44:06,@user
+https://27.254.162.98:443,https,27.254.162.98,443,1009,0,alive,BKK,TH,27.254.162.98,AS9891 CS LOXINFO Public Company Limited.,CS LOXINFO Public Company Limited.,isp,2026-12-22 11:11:22,proxifly
+https://180.166.128.182:34001,https,180.166.128.182,34001,1026,0,alive,FRA,CN,58.34.88.74,AS4812 China Telecom (Group),China Telecom (Group),isp,2026-12-09 08:17:28,proxygenerator
+https://87.120.103.226:9443,https,87.120.103.226,9443,1043,0,alive,TIA,AL,87.120.103.238,AS198890 Albanian Fiber Telecommunications SHPK,Albanian Fiber Telecommunications SHPK,isp,2026-11-28 08:16:36,EDT-Pages
+https://46.170.93.122:443,https,46.170.93.122,443,1071,0,alive,WAW,PL,46.170.93.122,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-03 08:16:48,EDT-Pages
+https://72.28.165.185:8090,https,72.28.165.185,8090,1071,0,alive,ATL,US,72.28.165.185,"AS11776 Atlantic Broadband, LLC","Atlantic Broadband, LLC",isp,2026-11-12 15:18:03,EDT-Pages
+https://161.248.65.133:443,https,161.248.65.133,443,1073,0,alive,BOM,IN,161.248.64.1,AS134331 Smartlink Solutions Pvt. Ltd.,Smartlink Solutions Pvt. Ltd.,isp,2026-11-26 08:16:35,EDT-Pages
+https://41.77.155.154:443,https,41.77.155.154,443,1079,0,alive,CPT,ZA,41.77.155.154,AS32653 eNetworks (Pty) Ltd,eNetworks (Pty) Ltd,isp,2026-10-25 16:44:06,@user
+https://120.193.185.169:8118,https,120.193.185.169,8118,1081,0,alive,LHR,CN,120.193.185.169,AS9808 China Mobile,China Mobile,isp,2026-12-08 22:03:27,@user
+https://151.192.214.38:443,https,151.192.214.38,443,1089,0,alive,SIN,SG,151.192.214.38,AS9506 Singtel Fibre Broadband,Singtel Fibre Broadband,isp,2026-12-22 18:21:09,proxygenerator
+https://123.108.164.103:443,https,123.108.164.103,443,1105,0,alive,ICN,KR,123.108.164.103,AS7562 HCN Dongjak,HCN Dongjak,isp,2026-10-21 15:52:42,EDT-Pages
+https://180.166.128.182:34000,https,180.166.128.182,34000,1133,0,alive,LAX,CN,58.34.88.74,AS4812 China Telecom (Group),China Telecom (Group),isp,2026-12-10 08:16:49,proxygenerator
+https://103.86.116.118:443,https,103.86.116.118,443,1244,0,alive,CGK,ID,103.86.116.118,AS150552 PT Link Data Sumber Barokah,PT Link Data Sumber Barokah,isp,2026-10-09 00:00:00,EDT-Pages
+https://43.132.188.221:8443,https,43.132.188.221,8443,1249,0,alive,BOS,US,158.104.247.145,AS6079 RCN,RCN,isp,2026-12-03 08:16:48,EDT-Pages
+https://110.38.225.213:443,https,110.38.225.213,443,1250,0,alive,KHI,PK,110.38.225.213,AS38264 Wateen Telecom Limited,Wateen Telecom Limited,isp,2026-10-25 14:07:00,EDT-Pages
+https://103.142.225.37:443,https,103.142.225.37,443,1258,0,alive,DEL,IN,103.142.225.37,AS138231 Indian Institute Of Information Technology Allahabad,Indian Institute Of Information Technology Allahabad,education,2026-10-15 10:08:09,EDT-Pages
+https://103.86.117.202:443,https,103.86.117.202,443,1267,0,alive,CGK,ID,103.86.116.118,AS150552 PT Link Data Sumber Barokah,PT Link Data Sumber Barokah,isp,2026-10-09 00:00:00,EDT-Pages
+https://112.1.69.236:5443,https,112.1.69.236,5443,1279,0,alive,LHR,CN,112.1.69.236,AS56046 China Mobile Communications Corporation,China Mobile Communications Corporation,isp,2026-12-08 22:03:27,@user
+https://65.49.68.84:55903,https,65.49.68.84,55903,1310,0,alive,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
+https://65.49.68.84:24789,https,65.49.68.84,24789,1314,0,alive,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
+https://14.225.71.128:443,https,14.225.71.128,443,1344,0,alive,HKG,VN,14.225.71.128,AS135905 Vietnam Posts and Telecommunications Group,Vietnam Posts and Telecommunications Group,isp,2026-10-09 00:00:00,EDT-Pages
+https://161.248.64.25:443,https,161.248.64.25,443,1369,0,alive,BOM,IN,161.248.64.1,AS134331 Smartlink Solutions Pvt. Ltd.,Smartlink Solutions Pvt. Ltd.,isp,2026-11-26 08:16:35,EDT-Pages
+https://196.21.60.44:443,https,196.21.60.44,443,1375,0,alive,DUR,ZA,196.21.61.122,AS2018 TENET,TENET,education,2026-12-13 12:49:13,proxygenerator
+https://196.21.61.67:443,https,196.21.61.67,443,1383,0,alive,DUR,ZA,196.21.61.107,AS2018 TENET,TENET,education,2026-10-15 10:08:09,EDT-Pages
+https://120.193.185.169:8443,https,120.193.185.169,8443,1400,0,alive,LHR,CN,120.193.185.169,AS9808 China Mobile,China Mobile,isp,2026-12-08 22:03:27,@user
+https://58.220.95.12:10878,https,58.220.95.12,10878,1413,0,alive,LAX,CN,58.220.95.60,AS137697 CHINANET jiangsu province network,CHINANET jiangsu province network,isp,2026-12-18 07:41:13,proxygenerator
+https://94.246.130.82:5443,https,94.246.130.82,5443,1448,0,alive,WAW,PL,94.246.130.82,AS33923 ART-COM Sp. z o.o.,ART-COM Sp. z o.o.,isp,2026-10-15 10:08:09,EDT-Pages
+https://58.220.95.11:11143,https,58.220.95.11,11143,1490,0,alive,FRA,CN,58.220.95.68,AS137697 CHINANET jiangsu province network,CHINANET jiangsu province network,isp,2026-12-09 08:17:28,proxygenerator
+https://94.246.130.82:443,https,94.246.130.82,443,1491,0,alive,WAW,PL,94.246.130.82,AS33923 ART-COM Sp. z o.o.,ART-COM Sp. z o.o.,isp,2026-10-15 10:08:09,EDT-Pages
+https://107.91.88.249:8443,https,107.91.88.249,8443,1519,0,alive,SJC,US,107.91.88.249,"AS20057 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-11-13 14:54:12,proxifly
+https://107.91.88.78:8443,https,107.91.88.78,8443,1546,0,alive,SJC,US,107.91.88.78,"AS20057 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-11-07 14:03:05,EDT-Pages
+https://24.142.229.178:8090,https,24.142.229.178,8090,1563,0,alive,IAD,US,24.142.229.178,AS11426 Charter Communications Inc,Charter Communications Inc,isp,2026-12-05 08:17:02,EDT-Pages
+https://211.144.19.13:10878,https,211.144.19.13,10878,1642,0,alive,LAX,CN,211.144.19.76,AS4808 China Unicom Beijing Province Network,China Unicom Beijing Province Network,isp,2026-12-09 08:17:28,proxygenerator
+https://211.144.19.24:11143,https,211.144.19.24,11143,1648,0,alive,HKG,CN,211.144.19.68,AS4808 China Unicom Beijing Province Network,China Unicom Beijing Province Network,isp,2026-12-09 08:17:28,proxygenerator
+https://211.144.19.13:11143,https,211.144.19.13,11143,1661,0,alive,LAX,CN,211.144.19.76,AS4808 China Unicom Beijing Province Network,China Unicom Beijing Province Network,isp,2026-12-09 08:17:28,proxygenerator
+https://211.144.19.24:10878,https,211.144.19.24,10878,1806,0,alive,HKG,CN,211.144.19.68,AS4808 China Unicom Beijing Province Network,China Unicom Beijing Province Network,isp,2026-12-09 08:17:28,proxygenerator
+https://164.160.240.37:443,https,164.160.240.37,443,1825,0,alive,LHR,GH,164.160.240.2,AS328439 Ghana Institute of Management and Public Administration - Gimpa,Ghana Institute of Management and Public Administration - Gimpa,education,2026-10-15 10:08:09,EDT-Pages
+https://80.24.34.107:8090,https,80.24.34.107,8090,1843,0,alive,MAD,ES,80.24.34.107,AS3352 Red de servicios IP,Red de servicios IP,isp,2026-11-07 14:03:05,EDT-Pages
+https://107.91.88.6:8443,https,107.91.88.6,8443,1874,0,alive,SJC,US,107.91.88.6,"AS20057 AT&T Enterprises, LLC","AT&T Enterprises, LLC",isp,2026-10-09 00:00:00,EDT-Pages
+https://58.220.95.11:10878,https,58.220.95.11,10878,1974,0,alive,FRA,CN,58.220.95.68,AS137697 CHINANET jiangsu province network,CHINANET jiangsu province network,isp,2026-12-18 07:41:13,proxygenerator
+https://65.49.68.84:27976,https,65.49.68.84,27976,2511,0,alive,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
+https://43.136.120.141:7777,https,43.136.120.141,7777,2530,0,alive,HKG,HK,58.152.22.140,AS4760 HKT,HKT,isp,2026-12-06 08:16:38,proxifly
+https://65.49.2.84:27227,https,65.49.2.84,27227,2978,0,alive,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
+https://81.180.222.73:443,https,81.180.222.73,443,3058,0,alive,OTP,RO,81.180.222.73,AS2614 Universitatea Tehnica Gheorghe Asachi din Iasi,Universitatea Tehnica Gheorghe Asachi din Iasi,education,2026-10-15 10:08:09,EDT-Pages
+https://65.49.2.84:41931,https,65.49.2.84,41931,3194,0,alive,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
+https://64.62.219.84:36593,https,64.62.219.84,36593,3205,0,alive,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
+https://65.49.68.84:35270,https,65.49.68.84,35270,3536,0,alive,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
+https://134.59.1.187:443,https,134.59.1.187,443,3638,0,alive,CDG,FR,134.59.1.71,AS2200 Universite Nice Sophia Antipolis,Universite Nice Sophia Antipolis,education,2026-10-19 12:45:55,EDT-Pages
+https://166.141.204.129:9443,https,166.141.204.129,9443,3662,0,alive,DFW,US,166.141.204.129,AS6167 Verizon Business,Verizon Business,isp,2026-11-23 08:16:10,proxifly
+https://180.166.128.182:11200,https,180.166.128.182,11200,4244,0,alive,LAX,CN,58.34.88.74,AS4812 China Telecom (Group),China Telecom (Group),isp,2026-12-09 08:17:28,proxygenerator
+https://65.49.14.154:59085,https,65.49.14.154,59085,4273,0,alive,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
+https://77.85.175.148:443,https,77.85.175.148,443,4528,0,alive,SOF,BG,80.72.66.116,AS35654 Cores Networks EOOD,Cores Networks EOOD,isp,2026-12-22 11:11:22,proxygenerator
+https://41.191.232.21:443,https,41.191.232.21,443,4770,0,alive,HRE,ZW,41.191.232.21,AS37123 Telco Applications servers and hosted facilities,Telco Applications servers and hosted facilities,isp,2026-10-15 10:08:09,EDT-Pages
+https://79.188.239.44:8443,https,79.188.239.44,8443,4790,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-07 08:16:54,EDT-Pages
+https://64.62.219.84:28902,https,64.62.219.84,28902,4821,0,alive,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
+https://83.13.36.250:443,https,83.13.36.250,443,4837,0,alive,WAW,PL,83.13.36.250,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-10-15 10:08:09,EDT-Pages
+https://65.49.68.84:27326,https,65.49.68.84,27326,4924,0,alive,SJC,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
+https://23.153.24.11:443,https,23.153.24.11,443,5451,0,alive,SJC,US,23.153.24.11,AS394144 LTY CONNECT,LTY CONNECT,isp,2026-12-18 07:41:13,EDT-Pages
+https://213.98.90.68:8080,https,213.98.90.68,8080,5653,0,alive,MAD,ES,213.98.90.68,AS3352 Telefonica de Espana SAU,Telefonica de Espana SAU,isp,2026-10-25 16:44:06,@user
+https://183.111.240.139:443,https,183.111.240.139,443,6024,0,alive,ICN,KR,211.38.95.10,AS4766 Korea Telecom,Korea Telecom,isp,2026-10-19 12:45:55,EDT-Pages
+https://79.188.239.40:8443,https,79.188.239.40,8443,6505,0,alive,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-10 08:16:49,EDT-Pages
+https://65.183.178.67:443,https,65.183.178.67,443,6830,0,alive,ORD,US,65.183.178.66,"AS12129 123.Net, Inc.","123.Net, Inc.",isp,2026-12-18 07:41:13,proxifly
+https://104.36.250.217:443,https,104.36.250.217,443,99,1,timeout,SJC,US,104.36.250.120,"AS30548 ARUBA NETWORKS, INC.","ARUBA NETWORKS, INC.",business,2026-11-08 14:06:45,proxifly
+https://207.5.30.9:443,https,207.5.30.9,443,374,1,timeout,ATL,US,207.5.30.9,"AS22646 Hargray Communications Group, Inc.","Hargray Communications Group, Inc.",isp,2026-10-09 00:00:00,EDT-Pages
+https://74.103.66.15:443,https,74.103.66.15,443,459,1,timeout,PHL,US,74.103.66.19,AS701 Verizon Business,Verizon Business,isp,2026-12-11 08:16:31,proxifly
+https://66.153.187.90:8090,https,66.153.187.90,8090,509,1,timeout,ATL,US,66.153.187.90,AS21565 Nations Title Agency Carolina s,Nations Title Agency Carolina s,isp,2026-11-05 14:53:11,EDT-Pages
+https://80.72.66.116:443,https,80.72.66.116,443,581,1,timeout,SOF,BG,80.72.66.116,AS35654 Cores Networks EOOD,Cores Networks EOOD,isp,2026-11-13 14:54:12,proxifly
+https://83.211.198.117:443,https,83.211.198.117,443,585,1,timeout,FCO,IT,83.211.198.117,AS3302 Retelit Digital Services S.p.A.,Retelit Digital Services S.p.A.,isp,2026-10-27 13:10:20,EDT-Pages
+https://94.102.226.59:443,https,94.102.226.59,443,740,1,timeout,BEG,ME,94.102.226.59,AS47881 One Crna Gora DOO,One Crna Gora DOO,isp,2026-10-15 10:08:09,EDT-Pages
+https://184.188.139.2:8090,https,184.188.139.2,8090,832,1,timeout,IAD,US,184.188.139.2,AS22773 Cox Communications Inc.,Cox Communications Inc.,isp,2026-12-10 08:16:49,EDT-Pages
+https://84.237.50.68:444,https,84.237.50.68,444,855,1,timeout,ARN,RU,84.237.50.68,AS3335 NSU,NSU,education,2026-10-15 10:08:09,EDT-Pages
+https://166.139.68.3:9443,https,166.139.68.3,9443,1025,1,timeout,DFW,US,166.139.68.3,AS6167 Verizon Business,Verizon Business,isp,2026-12-11 08:16:31,proxifly
+https://64.62.219.84:20040,https,64.62.219.84,20040,1208,1,timeout,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
+https://58.220.95.12:12417,https,58.220.95.12,12417,1415,1,conn_reset,FRA,CN,58.220.95.62,AS137697 CHINANET jiangsu province network,CHINANET jiangsu province network,isp,2026-12-18 07:41:13,proxygenerator
+https://65.49.14.154:42897,https,65.49.14.154,42897,1875,1,conn_reset,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
+https://65.49.2.84:16622,https,65.49.2.84,16622,2023,1,timeout,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
+https://64.62.219.84:48189,https,64.62.219.84,48189,2385,1,timeout,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
+https://58.220.95.12:11143,https,58.220.95.12,11143,2460,1,conn_reset,FRA,CN,58.220.95.62,AS137697 CHINANET jiangsu province network,CHINANET jiangsu province network,isp,2026-12-22 11:11:22,proxygenerator
+https://79.188.239.45:8443,https,79.188.239.45,8443,3334,1,timeout,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-09 08:17:28,proxygenerator
+https://65.49.14.154:17697,https,65.49.14.154,17697,4154,1,conn_reset,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
+https://65.49.14.154:18930,https,65.49.14.154,18930,5796,1,conn_reset,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
+https://64.62.219.84:47632,https,64.62.219.84,47632,5987,1,conn_reset,SJC,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
+https://79.188.239.47:8443,https,79.188.239.47,8443,8299,1,timeout,WAW,PL,79.188.239.41,AS5617 Orange Polska Spolka Akcyjna,Orange Polska Spolka Akcyjna,isp,2026-12-13 12:49:13,EDT-Pages
+https://85.154.30.90:4343,https,85.154.30.90,4343,0,1,timeout,,OM,85.154.30.90,AS28885 Oman Telecommunications Company (S.A.O.G),Oman Telecommunications Company (S.A.O.G),isp,2026-12-22 18:21:09,proxygenerator
+https://217.192.241.88:443,https,217.192.241.88,443,0,1,timeout,,CH,217.192.241.88,AS3303 Bluewin,Bluewin,isp,2026-12-22 18:21:09,proxygenerator
+https://162.251.67.243:443,https,162.251.67.243,443,174,2,timeout,DFW,US,162.251.67.251,AS53315 Nexus IS,Nexus IS,business,2026-12-18 07:41:13,proxygenerator
+https://212.243.240.120:443,https,212.243.240.120,443,292,2,timeout,ZRH,CH,212.243.240.120,AS3303 Bluewin,Bluewin,isp,2026-10-15 10:08:09,EDT-Pages
+https://71.43.26.234:443,https,71.43.26.234,443,332,2,timeout,MIA,US,71.43.26.234,"AS33363 Charter Communications, Inc","Charter Communications, Inc",isp,2026-11-06 14:52:45,EDT-Pages
+https://82.64.255.151:443,https,82.64.255.151,443,501,2,timeout,MRS,FR,2a01:e0a:ea5:74b0:be24:11ff:fe75:8c7f,AS12322 Free SAS,Free SAS,isp,2026-12-01 08:17:35,proxifly
+https://77.81.71.62:443,https,77.81.71.62,443,505,2,timeout,OTP,RO,77.81.71.62,AS56654 Infinity Telecom SRL,Infinity Telecom SRL,isp,2026-10-15 10:08:09,EDT-Pages
+https://88.197.53.165:443,https,88.197.53.165,443,558,2,timeout,ATH,GR,88.197.53.165,AS8643 NATIONAL AND KAPODISTRIAN UNIVERSITY OF ATHENS,NATIONAL AND KAPODISTRIAN UNIVERSITY OF ATHENS,education,2026-10-15 10:08:09,EDT-Pages
+https://31.32.19.111:8081,https,31.32.19.111,8081,596,2,timeout,CDG,FR,31.32.19.111,AS5410 Bouygues Telecom SA,Bouygues Telecom SA,isp,2026-10-09 00:00:00,EDT-Pages
+https://134.0.214.206:443,https,134.0.214.206,443,878,2,timeout,MCT,OM,134.0.214.206,AS28885 Oman Telecommunications Company (S.A.O.G),Oman Telecommunications Company (S.A.O.G),isp,2026-12-09 08:17:28,EDT-Pages
+https://45.220.173.35:443,https,45.220.173.35,443,915,2,timeout,JNB,ZA,45.220.173.35,AS32653 eNetworks cc,eNetworks cc,isp,2026-10-15 10:08:09,EDT-Pages
+https://93.42.177.250:443,https,93.42.177.250,443,1015,2,timeout,FCO,IT,93.42.177.250,AS12874 Fastweb SpA,Fastweb SpA,isp,2026-12-13 12:49:13,EDT-Pages
+https://65.49.14.154:21176,https,65.49.14.154,21176,1670,2,timeout,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
+https://64.62.219.84:20062,https,64.62.219.84,20062,1691,2,conn_reset,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
+https://83.206.1.225:8090,https,83.206.1.225,8090,1722,2,conn_reset,MRS,FR,83.206.1.225,AS3215 Orange,Orange,isp,2026-12-18 07:41:13,EDT-Pages
+https://65.49.2.84:32371,https,65.49.2.84,32371,1768,2,conn_reset,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,proxifly
+https://162.191.139.40:8443,https,162.191.139.40,8443,2051,2,timeout,ORD,US,162.191.139.40,"AS21928 T-Mobile USA, Inc.","T-Mobile USA, Inc.",isp,2026-10-09 00:00:00,EDT-Pages
+https://65.49.68.84:46319,https,65.49.68.84,46319,2464,2,timeout,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
+https://65.49.68.84:59146,https,65.49.68.84,59146,2557,2,conn_reset,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-13 12:49:13,EDT-Pages
+https://65.49.14.154:23565,https,65.49.14.154,23565,2605,2,timeout,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,proxifly
+https://65.49.14.154:51237,https,65.49.14.154,51237,2994,2,timeout,SJC,US,64.62.219.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-18 07:41:13,EDT-Pages
+https://64.62.219.84:34472,https,64.62.219.84,34472,0,2,conn_reset,,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
+https://65.49.2.84:59225,https,65.49.2.84,59225,0,2,conn_reset,,US,65.49.2.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
+https://65.49.2.84:58853,https,65.49.2.84,58853,0,2,timeout,,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
+https://65.49.68.84:35018,https,65.49.68.84,35018,0,2,conn_reset,,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
+https://65.49.14.154:20774,https,65.49.14.154,20774,0,2,timeout,,US,65.49.68.84,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,EDT-Pages
+https://65.49.14.154:30371,https,65.49.14.154,30371,0,2,timeout,,US,65.49.14.154,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly
+https://65.49.14.154:49124,https,65.49.14.154,49124,0,2,timeout,,US,65.49.14.154,AS6939 Hurricane Electric LLC,Hurricane Electric LLC,isp,2026-12-22 11:11:22,proxifly

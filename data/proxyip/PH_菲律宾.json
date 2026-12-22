@@ -22,28 +22,6 @@
     "source": "@danfeng_chat"
   },
   {
-    "proxy": "61.245.10.8:443",
-    "ip": "61.245.10.8",
-    "port": 443,
-    "tls": true,
-    "clientIp": "2602:fa63:800:6b::6",
-    "clientIps": [
-      "2602:fa63:800:6b::6"
-    ],
-    "clientIpv4": "",
-    "clientIpv6": "2602:fa63:800:6b::6",
-    "dual_stack": false,
-    "country": "PH",
-    "country_name": "菲律宾",
-    "country_cn": "菲律宾",
-    "country_emoji": "🇵🇭",
-    "asn": "19970",
-    "asOrganization": "R&R Managed Telecom Services",
-    "isp": "R&R Managed Telecom Services",
-    "net_type": "isp",
-    "source": "@danfeng_chat"
-  },
-  {
     "proxy": "111.125.75.92:443",
     "ip": "111.125.75.92",
     "port": 443,
@@ -64,6 +42,28 @@
     "isp": "Converge-ict Solution Inc",
     "net_type": "isp",
     "source": "@cmliussss_all"
+  },
+  {
+    "proxy": "61.245.10.8:443",
+    "ip": "61.245.10.8",
+    "port": 443,
+    "tls": true,
+    "clientIp": "2602:fa63:800:6b::6",
+    "clientIps": [
+      "2602:fa63:800:6b::6"
+    ],
+    "clientIpv4": "",
+    "clientIpv6": "2602:fa63:800:6b::6",
+    "dual_stack": false,
+    "country": "PH",
+    "country_name": "菲律宾",
+    "country_cn": "菲律宾",
+    "country_emoji": "🇵🇭",
+    "asn": "19970",
+    "asOrganization": "R&R Managed Telecom Services",
+    "isp": "R&R Managed Telecom Services",
+    "net_type": "isp",
+    "source": "@danfeng_chat"
   },
   {
     "proxy": "120.89.46.123:443",

@@ -1,14 +1,14 @@
 [
   {
-    "proxy": "194.5.98.83:8443",
-    "ip": "194.5.98.83",
-    "port": 8443,
+    "proxy": "194.5.98.105:2053",
+    "ip": "194.5.98.105",
+    "port": 2053,
     "tls": true,
-    "clientIp": "194.5.98.83",
+    "clientIp": "194.5.98.105",
     "clientIps": [
-      "194.5.98.83"
+      "194.5.98.105"
     ],
-    "clientIpv4": "194.5.98.83",
+    "clientIpv4": "194.5.98.105",
     "clientIpv6": "",
     "dual_stack": false,
     "country": "NO",
@@ -16,10 +16,10 @@
     "country_cn": "挪威",
     "country_emoji": "🇳🇴",
     "asn": "149020",
-    "asOrganization": "WebHorizon Internet Services",
-    "isp": "WebHorizon Internet Services",
+    "asOrganization": "WebHorizon Norway",
+    "isp": "WebHorizon Norway",
     "net_type": "isp",
-    "source": "@cmliussss_all"
+    "source": "@Xiaobei09/proxyip"
   },
   {
     "proxy": "194.5.98.105:8443",
@@ -44,28 +44,6 @@
     "source": "@danfeng_chat"
   },
   {
-    "proxy": "194.5.98.105:2053",
-    "ip": "194.5.98.105",
-    "port": 2053,
-    "tls": true,
-    "clientIp": "194.5.98.105",
-    "clientIps": [
-      "194.5.98.105"
-    ],
-    "clientIpv4": "194.5.98.105",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "NO",
-    "country_name": "挪威",
-    "country_cn": "挪威",
-    "country_emoji": "🇳🇴",
-    "asn": "149020",
-    "asOrganization": "WebHorizon Norway",
-    "isp": "WebHorizon Norway",
-    "net_type": "isp",
-    "source": "@Xiaobei09/proxyip"
-  },
-  {
     "proxy": "81.166.76.218:443",
     "ip": "81.166.76.218",
     "port": 443,
@@ -86,5 +64,27 @@
     "isp": "Lyse Tele",
     "net_type": "isp",
     "source": "@danfeng_chat"
+  },
+  {
+    "proxy": "194.5.98.83:8443",
+    "ip": "194.5.98.83",
+    "port": 8443,
+    "tls": true,
+    "clientIp": "194.5.98.83",
+    "clientIps": [
+      "194.5.98.83"
+    ],
+    "clientIpv4": "194.5.98.83",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "NO",
+    "country_name": "挪威",
+    "country_cn": "挪威",
+    "country_emoji": "🇳🇴",
+    "asn": "149020",
+    "asOrganization": "WebHorizon Internet Services",
+    "isp": "WebHorizon Internet Services",
+    "net_type": "isp",
+    "source": "@cmliussss_all"
   }
 ]
