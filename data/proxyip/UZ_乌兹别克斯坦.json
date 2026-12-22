@@ -1,27 +1,5 @@
 [
   {
-    "proxy": "138.249.7.124:443",
-    "ip": "138.249.7.124",
-    "port": 443,
-    "tls": true,
-    "clientIp": "138.249.7.124",
-    "clientIps": [
-      "138.249.7.124"
-    ],
-    "clientIpv4": "138.249.7.124",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "UZ",
-    "country_name": "乌兹别克斯坦",
-    "country_cn": "乌兹别克斯坦",
-    "country_emoji": "🇺🇿",
-    "asn": "35682",
-    "asOrganization": "BEST INTERNET SOLUTION XK",
-    "isp": "BEST INTERNET SOLUTION XK",
-    "net_type": "isp",
-    "source": "@Xiaobei09/proxyip"
-  },
-  {
     "proxy": "89.236.217.103:2053",
     "ip": "89.236.217.103",
     "port": 2053,
@@ -42,5 +20,27 @@
     "isp": "East Telecom Networks",
     "net_type": "isp",
     "source": "@cmliussss_all"
+  },
+  {
+    "proxy": "138.249.7.124:443",
+    "ip": "138.249.7.124",
+    "port": 443,
+    "tls": true,
+    "clientIp": "138.249.7.124",
+    "clientIps": [
+      "138.249.7.124"
+    ],
+    "clientIpv4": "138.249.7.124",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "UZ",
+    "country_name": "乌兹别克斯坦",
+    "country_cn": "乌兹别克斯坦",
+    "country_emoji": "🇺🇿",
+    "asn": "35682",
+    "asOrganization": "BEST INTERNET SOLUTION XK",
+    "isp": "BEST INTERNET SOLUTION XK",
+    "net_type": "isp",
+    "source": "@Xiaobei09/proxyip"
   }
 ]

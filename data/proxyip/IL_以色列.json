@@ -44,9 +44,31 @@
     "source": "@Xiaobei09/proxyip"
   },
   {
-    "proxy": "82.166.137.24:2083",
+    "proxy": "82.166.137.24:2096",
     "ip": "82.166.137.24",
-    "port": 2083,
+    "port": 2096,
+    "tls": true,
+    "clientIp": "82.166.137.24",
+    "clientIps": [
+      "82.166.137.24"
+    ],
+    "clientIpv4": "82.166.137.24",
+    "clientIpv6": "",
+    "dual_stack": false,
+    "country": "IL",
+    "country_name": "以色列",
+    "country_cn": "以色列",
+    "country_emoji": "🇮🇱",
+    "asn": "1680",
+    "asOrganization": "ADSL_VIP",
+    "isp": "ADSL_VIP",
+    "net_type": "isp",
+    "source": "@Xiaobei09/proxyip"
+  },
+  {
+    "proxy": "82.166.137.24:2087",
+    "ip": "82.166.137.24",
+    "port": 2087,
     "tls": true,
     "clientIp": "82.166.137.24",
     "clientIps": [
@@ -88,31 +110,9 @@
     "source": "@danfeng2"
   },
   {
-    "proxy": "82.166.137.24:2087",
+    "proxy": "82.166.137.24:2083",
     "ip": "82.166.137.24",
-    "port": 2087,
-    "tls": true,
-    "clientIp": "82.166.137.24",
-    "clientIps": [
-      "82.166.137.24"
-    ],
-    "clientIpv4": "82.166.137.24",
-    "clientIpv6": "",
-    "dual_stack": false,
-    "country": "IL",
-    "country_name": "以色列",
-    "country_cn": "以色列",
-    "country_emoji": "🇮🇱",
-    "asn": "1680",
-    "asOrganization": "ADSL_VIP",
-    "isp": "ADSL_VIP",
-    "net_type": "isp",
-    "source": "@Xiaobei09/proxyip"
-  },
-  {
-    "proxy": "82.166.137.24:2096",
-    "ip": "82.166.137.24",
-    "port": 2096,
+    "port": 2083,
     "tls": true,
     "clientIp": "82.166.137.24",
     "clientIps": [
